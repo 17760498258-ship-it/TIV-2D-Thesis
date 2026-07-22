@@ -1,0 +1,11 @@
+TIV_Project Function Shadowing Audit
+Generated: 22-Jul-2026 17:39:59
+
+DUPLICATE: plate_solver_2D_robust in:
+  - grillage_screening_solver.m
+  - plate_solver_2D_robust.m
+
+DUPLICATE: run_tiv_2d_case in:
+  - solve_2D_TIV_response_legacy.m
+  - run_tiv_2d_case.m
+
