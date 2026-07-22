@@ -16,8 +16,8 @@ try
         x = A \ b;
     end
 catch
-    % 完全奇异 → 伪逆兜底 (后处理会标记 FAILED)
-    x = pinv(A) * b;
+    % 完全奇异 → 伪逆兜底 (转换满矩阵, 后处理会标记 FAILED)
+    x = pinv(full(A)) * full(b);
 end
 if any(isnan(x)) || any(isinf(x))
     x = zeros(size(b));
