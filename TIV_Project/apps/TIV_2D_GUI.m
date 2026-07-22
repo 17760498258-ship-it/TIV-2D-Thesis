@@ -522,29 +522,6 @@ store=struct('R',[],'da',[],'freq',[]);
         p.thermal.heat_mode=hfD.Value; p.thermal.I_max=imE.Value;
         p.thermal.tau_r=trE.Value; p.thermal.sun_angle=saE.Value; p.thermal.T0=t0E.Value;
         p.solver.dt=dtE.Value; p.solver.t_end=teE.Value; p.solver.coupled=cpC.Value;
-    end
-end
-
-%% ═══════════════════════════════════════════════════════════════════
-function addSec(parent,r,text,color)
-    l=uilabel(parent,'Text',text,'FontWeight','bold','FontSize',11,'FontColor',color);
-    l.Layout.Row=r;
-end
-function [lb,fd]=addRow(parent,r,label,val,lim)
-    g=uigridlayout(parent,[1,2],'ColumnWidth',{100,'1x'},'Padding',[0 0 0 0]);
-    g.Layout.Row=r; g.Layout.Column=[1 2];
-    lb=uilabel(g,'Text',label,'FontSize',10,'HorizontalAlignment','right');
-    fd=uieditfield(g,'numeric','Value',val,'Limits',lim,'FontSize',10);
-end
-function makeBtn(parent,text,color,cb)
-    uibutton(parent,'Text',text,'ButtonPushedFcn',cb,'BackgroundColor',color,...
-        'FontSize',10,'FontWeight','bold','FontColor','white');
-end
-function s=iif2(cond,t,f),if cond,s=t;else,s=f;end,end
-
-%% ═══════════════════════════════════════════════════════════════════
-%% v6 NEW: build_case_def_2d + showAll_v6 (M4-M5)
-%% ═══════════════════════════════════════════════════════════════════
 function cd=build_case_def_2d()
     cd.geometry.Lx=LxE.Value; cd.geometry.Ly=LyE.Value; cd.geometry.h=hE.Value/1000;
     cd.mesh.nx=round(nxE.Value); cd.mesh.ny=round(nyE.Value);
@@ -566,7 +543,6 @@ function cd=build_case_def_2d()
     cd.gravity.enabled=grC.Value; if cd.gravity.enabled, cd.gravity.g_value=9.81; end
     cd.damping.type='RAYLEIGH'; cd.damping.a0=0.1; cd.damping.a1=1e-5;
 end
-
 function showAll_v6(R)
     if ~strcmp(R.status,'OK'), repTxt.Value={'COMPUTATION FAILED',strjoin(R.failures,'; ')}; return; end
     t_vec=R.t_vec; mesh=R.mesh; nx=R.caseDef.mesh.nx; ny=R.caseDef.mesh.ny;
@@ -600,3 +576,28 @@ function showAll_v6(R)
     repTxt.Value=strsplit(R.summary,'\n');
     tg.SelectedTab=t1; drawnow;
 end
+    end
+end
+
+%% ═══════════════════════════════════════════════════════════════════
+function addSec(parent,r,text,color)
+    l=uilabel(parent,'Text',text,'FontWeight','bold','FontSize',11,'FontColor',color);
+    l.Layout.Row=r;
+end
+function [lb,fd]=addRow(parent,r,label,val,lim)
+    g=uigridlayout(parent,[1,2],'ColumnWidth',{100,'1x'},'Padding',[0 0 0 0]);
+    g.Layout.Row=r; g.Layout.Column=[1 2];
+    lb=uilabel(g,'Text',label,'FontSize',10,'HorizontalAlignment','right');
+    fd=uieditfield(g,'numeric','Value',val,'Limits',lim,'FontSize',10);
+end
+function makeBtn(parent,text,color,cb)
+    uibutton(parent,'Text',text,'ButtonPushedFcn',cb,'BackgroundColor',color,...
+        'FontSize',10,'FontWeight','bold','FontColor','white');
+end
+function s=iif2(cond,t,f),if cond,s=t;else,s=f;end,end
+
+%% ═══════════════════════════════════════════════════════════════════
+%% v6 NEW: build_case_def_2d + showAll_v6 (M4-M5)
+%% ═══════════════════════════════════════════════════════════════════
+
+
