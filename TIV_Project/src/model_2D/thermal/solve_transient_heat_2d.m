@@ -1,185 +1,207 @@
-%% solve_transient_heat_2d.m — 二维瞬态板厚温度场求解器
-%  提取自: plate_solver_2D_robust.m Block 1
-%  物理模型: 两节点板厚瞬态热模型 (顶面+底面)
-%
-%  控制方程:
-%    顶面: C_half · dT_top/dt = α_s·I_sun − εσ(T_top⁴ − T_space⁴) − k/h·(T_top − T_bot)
-%    底面: C_half · dT_bot/dt =            − εσ(T_bot⁴ − T_space⁴) + k/h·(T_top − T_bot)
-%    其中 C_half = ρ·c·h/2 (半板厚单位面积热容, J/(m²·K))
-%
-%  参考文献:
-%    Hamza-Cherif & Houmat (2012): 二维热传导模型
-%    Boley (1956): 热致振动基础理论
+%% solve_transient_heat_2d.m — Crank-Nicolson 瞬态热求解器 (M2)
+%  C_T·Tdot + K_T·T + R_rad(T) = Q_abs(t)
+%  Crank-Nicolson (θ=0.5) 或 广义-θ 法
 
-function thermal = solve_transient_heat_2d(pp, I_sun_t, t_vec, options)
-% solve_transient_heat_2d — 瞬态板厚温度场求解
+function thermal = solve_transient_heat_2d(thermal_sys, t_vec, heatFlux_func, options)
+% solve_transient_heat_2d — 瞬态热场求解
 %
 % 输入:
-%   pp      — plate_params 输出结构体
-%   I_sun_t — 有效热流时间历程 (1×nSteps, W/m²)
-%   t_vec   — 时间向量 (s)
-%   options — 选项结构体:
-%     .enable_inplane   — 面内热传导开关 (默认 true)
-%     .enable_radiation — 辐射散热开关 (默认 true)
-%     .verbose          — 详细输出 (默认 true)
+%   thermal_sys   — assemble_thermal_2d 输出
+%   t_vec         — 时间向量 (1×nSteps, s)
+%   heatFlux_func — 热流函数句柄 @(t) struct('q_solar', val)
+%   options       — .theta (默认 0.5), .maxNewtonIter, .newtonTol, .T0, .verbose
 %
-% 输出 thermal 结构体:
-%   .T_top, .T_bot — 顶面/底面温度场 (nNodes × nSteps, K)
-%   .T_avg          — 平均温度场 (nNodes × nSteps, K)
-%   .T_diff         — 板厚温差 (nNodes × nSteps, K), T_top − T_bot
-%   .T_max, .T_min  — 末端最高/最低平均温度 (K)
-%   .tau_th         — 热特征时间 (s), τ_th = ρ·c·(h/2)²/k
-%   .nan_flag       — 是否触发 NaN 回退
+% 输出 thermal:
+%   .T_field       — (2*nNodes × nSteps, K)
+%   .T_top, .T_bot — (nNodes × nSteps, K)
+%   .T_avg, .T_diff — 平均温度, 板厚温差
+%   .energyBalance — 能量平衡记录
+%   .status        — 'OK' | 'FAILED'
+%   .diagnostic    — 诊断信息
 
 if nargin < 4, options = struct(); end
-if ~isfield(options, 'enable_inplane'),   options.enable_inplane  = true; end
-if ~isfield(options, 'enable_radiation'), options.enable_radiation = true; end
-if ~isfield(options, 'verbose'),          options.verbose = true; end
+if ~isfield(options,'theta'),         options.theta = 0.5; end
+if ~isfield(options,'maxNewtonIter'), options.maxNewtonIter = 10; end
+if ~isfield(options,'newtonTol'),     options.newtonTol = 1e-4; end
+if ~isfield(options,'T0'),            options.T0 = 293; end
+if ~isfield(options,'verbose'),       options.verbose = true; end
 
-%% ── 参数提取 ────────────────────────────────────────────────────────
-g  = pp.geom;   m  = pp.matl;   th = pp.thermal;   s  = pp.solver;
-h  = g.h;       dx = g.dx;      dy = g.dy;
-nx = g.nx;      ny = g.ny;
-nNodes  = g.nNodes;
-nSteps  = length(t_vec);
-dt_s    = s.dt;
-nNodesX = nx + 1;   nNodesY = ny + 1;
+theta  = options.theta;
+nSteps = length(t_vec);
+dt     = t_vec(2) - t_vec(1);
+nDOF   = thermal_sys.nThermalDOF;
+nNodes = nDOF / 2;
 
-sigma_SB = 5.67e-8;   % Stefan-Boltzmann 常数
-T_sp     = 4;         % 空间背景温度 (K)
+C_T   = thermal_sys.C_T;
+K_T   = thermal_sys.K_T;
+R_func = thermal_sys.R_rad_func;
+Q_abs_ref = thermal_sys.Q_abs;  % 单位热流 (q_solar=1 W/m²) 的吸收载荷
 
-% 半板厚单位面积热容
-C_half = m.rho * m.c * (h / 2);   % J/(m²·K)
-% 板厚方向导热系数
-k_cond = m.k / h;                  % W/(m²·K)
+% 初始化
+T = ones(nDOF, nSteps) * options.T0;
+T(:,1) = options.T0;
 
-%% ── CFL 稳定性自适应子步 ────────────────────────────────────────────
-alpha_diff = m.k / (m.rho * m.c);
-dt_CFL = 0.2 * min(dx^2, dy^2) / max(alpha_diff, 1e-10);
-nSub = max(1, ceil(dt_s / dt_CFL));
-nSub = min(nSub, 200);
-dt_sub = dt_s / nSub;
+% 能量平衡记录
+energy = struct();
+energy.E_absorbed     = zeros(1, nSteps);
+energy.E_radiated_top = zeros(1, nSteps);
+energy.E_radiated_bot = zeros(1, nSteps);
+energy.E_stored       = zeros(1, nSteps);
+energy.residual       = zeros(1, nSteps);
 
-if options.verbose
-    fprintf('  [solve_transient_heat_2d] CFL check: dt=%.4fs, dt_CFL=%.4fs, nSub=%d\n', ...
-        dt_s, dt_CFL, nSub);
-end
-
-%% ── 热特征时间 ──────────────────────────────────────────────────────
-tau_th = m.rho * m.c * (h / 2)^2 / m.k;   % s
-
-%% ── 初始化 ──────────────────────────────────────────────────────────
-T_top  = ones(nNodes, nSteps) * th.T0;
-T_bot  = ones(nNodes, nSteps) * th.T0;
-T_avg  = ones(nNodes, nSteps) * th.T0;
-T_diff = zeros(nNodes, nSteps);
-nan_flag = false;
-
-%% ── 显式 Euler 时间推进 (主子步循环) ─────────────────────────────────
-for ti = 2:nSteps
-    Tt = T_top(:, ti - 1);
-    Tb = T_bot(:, ti - 1);
-    I_cur = I_sun_t(ti);
-
-    if any(isnan(Tt)) || any(isnan(Tb))
-        nan_flag = true; break;
-    end
-
-    for sub = 1:nSub
-        Tt_safe = max(min(Tt, 1000), 1);
-        Tb_safe = max(min(Tb, 1000), 1);
-
-        % 顶面: 吸收 − 辐射 − 传导
-        Q_abs = th.a_sr * I_cur;
-        if options.enable_radiation
-            Q_rad_top = m.epsilon * sigma_SB * (Tt_safe.^4 - T_sp^4);
-            Q_rad_bot = m.epsilon * sigma_SB * (Tb_safe.^4 - T_sp^4);
-        else
-            Q_rad_top = 0; Q_rad_bot = 0;
-        end
-        Q_cond = k_cond * (Tt - Tb);
-
-        % 面内热传导 (5 点 Laplacian, 仅当 enable_inplane=true)
-        lap_Tt = zeros(nNodes, 1); lap_Tb = zeros(nNodes, 1);
-        if options.enable_inplane
-            Tt2D = reshape(Tt, nNodesX, nNodesY)';
-            Tb2D = reshape(Tb, nNodesX, nNodesY)';
-            for iy = 2:nNodesY - 1
-                for ix = 2:nNodesX - 1
-                    nid = (iy - 1) * nNodesX + ix;
-                    lap_Tt(nid) = (Tt2D(iy, ix+1) + Tt2D(iy, ix-1) - 2*Tt2D(iy, ix)) / dx^2 ...
-                                + (Tt2D(iy+1, ix) + Tt2D(iy-1, ix) - 2*Tt2D(iy, ix)) / dy^2;
-                    lap_Tb(nid) = (Tb2D(iy, ix+1) + Tb2D(iy, ix-1) - 2*Tb2D(iy, ix)) / dx^2 ...
-                                + (Tb2D(iy+1, ix) + Tb2D(iy-1, ix) - 2*Tb2D(iy, ix)) / dy^2;
-                end
-            end
-        end
-        Q_cond_xy_t = m.k * lap_Tt;
-        Q_cond_xy_b = m.k * lap_Tb;
-
-        dT_top = (Q_abs - Q_rad_top - Q_cond + h * Q_cond_xy_t) * dt_sub / C_half;
-        dT_bot = (-Q_rad_bot + Q_cond + h * Q_cond_xy_b) * dt_sub / C_half;
-
-        Tt = Tt + dT_top;
-        Tb = Tb + dT_bot;
-        Tt = max(min(Tt, 2000), 1);
-        Tb = max(min(Tb, 2000), 1);
-    end
-
-    if nan_flag, break; end
-    T_top(:, ti) = Tt;
-    T_bot(:, ti) = Tb;
-    T_avg(:, ti) = (Tt + Tb) / 2;
-    T_diff(:, ti) = Tt - Tb;
-end
-
-%% ── NaN 回退 (简化模式: 无面内传导) ──────────────────────────────────
-if nan_flag
-    warning('solve_transient_heat_2d: 温度场出现 NaN, 回退到简化模式 (无面内传导)');
-    T_top = ones(nNodes, nSteps) * th.T0;
-    T_bot = ones(nNodes, nSteps) * th.T0;
-    T_avg = ones(nNodes, nSteps) * th.T0;
-    T_diff = zeros(nNodes, nSteps);
-    for ti = 2:nSteps
-        Tt = T_top(:, ti - 1); Tb = T_bot(:, ti - 1); I_cur = I_sun_t(ti);
-        Tt_s = max(min(Tt, 1000), 1); Tb_s = max(min(Tb, 1000), 1);
-        Q_abs = th.a_sr * I_cur;
-        if options.enable_radiation
-            Q_rt = m.epsilon * sigma_SB * (Tt_s.^4 - T_sp^4);
-            Q_rb = m.epsilon * sigma_SB * (Tb_s.^4 - T_sp^4);
-        else, Q_rt = 0; Q_rb = 0; end
-        Q_cd = k_cond * (Tt - Tb);
-        Tt = Tt + (Q_abs - Q_rt - Q_cd) * dt_s / C_half;
-        Tb = Tb + (-Q_rb + Q_cd) * dt_s / C_half;
-        Tt = max(min(Tt, 2000), 1); Tb = max(min(Tb, 2000), 1);
-        T_top(:, ti) = Tt; T_bot(:, ti) = Tb;
-        T_avg(:, ti) = (Tt + Tb) / 2; T_diff(:, ti) = Tt - Tb;
-    end
-end
-
-%% ── 诊断输出 ────────────────────────────────────────────────────────
-T_max = max(T_avg(:, end));
-T_min = min(T_avg(:, end));
-T_diff_max = max(T_diff(:, end));
-T_diff_min = min(T_diff(:, end));
+status = 'OK';
+newton_iters = zeros(1, nSteps);
 
 if options.verbose
-    fprintf('  [solve_transient_heat_2d] T_avg: max=%.2f K, min=%.2f K | ΔT: %.4f ~ %.4f K\n', ...
-        T_max, T_min, T_diff_min, T_diff_max);
-    fprintf('    τ_th = %.4f s (ρ·c·(h/2)²/k)\n', tau_th);
+    fprintf('  [solve_transient_heat_2d] θ=%.1f, %d steps, dt=%.4fs, %d DOF\n', ...
+        theta, nSteps, dt, nDOF);
 end
 
-%% ── 打包输出 ────────────────────────────────────────────────────────
+%% ── Crank-Nicolson 时间推进 ──────────────────────────────────────────
+%  (C_T/dt + θ·K_T)·T_{n+1} = (C_T/dt - (1-θ)·K_T)·T_n + Q_eff + R_eff
+%  Q_eff = θ·Q_{n+1} + (1-θ)·Q_n
+%  R_eff: 非线性辐射需 Newton 迭代
+
+% 预分解左侧矩阵 (假设 K_T 不变, 辐射线性化部分已在 K_T 中)
+A_lhs = C_T / dt + theta * K_T;
+
+for n = 1:nSteps-1
+    T_n = T(:, n);
+
+    % 当前和下一时刻的热流
+    hf_n   = heatFlux_func(t_vec(n));
+    hf_np1 = heatFlux_func(t_vec(n+1));
+
+    q_n   = hf_n.q_solar;
+    q_np1 = hf_np1.q_solar;
+
+    % 缩放 Q_abs (Q_abs_ref = 单位热流下的吸收, 乘以实际 q_solar)
+    Q_n   = Q_abs_ref * q_n;
+    Q_np1 = Q_abs_ref * q_np1;
+
+    % 右侧: (C_T/dt - (1-θ)·K_T)·T_n + θ·Q_{n+1} + (1-θ)·Q_n
+    b_linear = (C_T/dt - (1-theta)*K_T) * T_n + theta*Q_np1 + (1-theta)*Q_n;
+
+    % ── Newton 迭代处理非线性辐射 ─────────────────────────────────────
+    T_guess = T_n;
+    converged = false;
+
+    for iter = 1:options.maxNewtonIter
+        R_val  = R_func(T_guess);
+        R_eff  = theta * R_val + (1-theta) * R_func(T_n);
+
+        % Jacobian of radiation: dR/dT (对角, 每节点 4·ε·σ·T³·A)
+        J_rad = radiation_jacobian(T_guess, thermal_sys.rad_params, thermal_sys.A_node);
+
+        % 总 Jacobian: A_lhs + θ·J_rad
+        A_total = A_lhs + theta * J_rad;
+
+        % 残差
+        resid = A_lhs * T_guess - b_linear + R_eff;
+        resid_norm = norm(resid) / max(norm(T_guess), eps);
+
+        if resid_norm < options.newtonTol
+            converged = true;
+            break;
+        end
+
+        % Newton 修正
+        dT = stable_linear_solve(A_total, -resid);
+        T_guess = T_guess + dT;
+        T_guess = max(min(T_guess, 2000), 1);  % 物理限幅
+    end
+
+    newton_iters(n+1) = iter;
+
+    if ~converged
+        status = 'FAILED';
+        if options.verbose
+            warning('solve_transient_heat_2d: Newton failed at step %d, resid=%.2e', n, resid_norm);
+        end
+        T(:, n+1) = T_n;  % 保底: 保持上一步
+    else
+        T(:, n+1) = T_guess;
+    end
+
+    % ── 能量平衡 ─────────────────────────────────────────────────────
+    T_avg_n = (T_n + T(:, n+1)) / 2;  % 半步均值
+
+    % 吸收能量
+    Q_abs_avg = (Q_n + Q_np1) / 2;
+    energy.E_absorbed(n+1) = sum(Q_abs_avg) * dt;
+
+    % 辐射能量 (顶面+底面)
+    R_n = R_func(T_avg_n);
+    energy.E_radiated_top(n+1) = sum(R_n(1:2:end)) * dt;
+    energy.E_radiated_bot(n+1) = sum(R_n(2:2:end)) * dt;
+
+    % 储存能量
+    dT_vec = T(:, n+1) - T_n;
+    energy.E_stored(n+1) = dT_vec' * C_T * dT_vec / dt;  % 近似: C·ΔT/Δt
+
+    % 残差
+    E_total = energy.E_absorbed(n+1) - energy.E_radiated_top(n+1) ...
+              - energy.E_radiated_bot(n+1) - energy.E_stored(n+1);
+    energy.residual(n+1) = abs(E_total) / max(abs(energy.E_absorbed(n+1)), eps);
+end
+
+%% ── 提取 T_top, T_bot, T_avg, T_diff ─────────────────────────────────
+T_top  = T(1:2:end, :);   % nNodes × nSteps
+T_bot  = T(2:2:end, :);
+T_avg  = (T_top + T_bot) / 2;
+T_diff = T_top - T_bot;
+
+T_max_val = max(T_avg(:, end));
+T_min_val = min(T_avg(:, end));
+dT_max_val = max(abs(T_diff(:, end)));
+
+max_energy_residual = max(energy.residual(2:end));
+
+%% ── 打包输出 ─────────────────────────────────────────────────────────
 thermal = struct();
-thermal.T_top      = T_top;
-thermal.T_bot      = T_bot;
-thermal.T_avg      = T_avg;
-thermal.T_diff     = T_diff;
-thermal.T_max      = T_max;
-thermal.T_min      = T_min;
-thermal.T_diff_max = T_diff_max;
-thermal.T_diff_min = T_diff_min;
-thermal.tau_th     = tau_th;
-thermal.nan_flag   = nan_flag;
-thermal.nSub       = nSub;
+thermal.T_field  = T;
+thermal.T_top    = T_top;
+thermal.T_bot    = T_bot;
+thermal.T_avg    = T_avg;
+thermal.T_diff   = T_diff;
+thermal.T_max    = T_max_val;
+thermal.T_min    = T_min_val;
+thermal.dT_max   = dT_max_val;
+thermal.energyBalance = energy;
+thermal.maxEnergyResidual = max_energy_residual;
+thermal.status   = status;
+thermal.newton_iters = newton_iters;
+thermal.nSteps   = nSteps;
+thermal.dt       = dt;
+thermal.theta    = theta;
+
+if options.verbose
+    fprintf('  [solve_transient_heat_2d] T: %.1f~%.1f K | dT_max=%.3f K | ', ...
+        T_min_val, T_max_val, dT_max_val);
+    fprintf('E_resid=%.2e | status=%s\n', max_energy_residual, status);
+end
+end
+
+%% ── 辐射 Jacobian ────────────────────────────────────────────────────
+function J_rad = radiation_jacobian(T, rad_params, A_node)
+nDOF = length(T);
+J_rad = sparse(nDOF, nDOF);
+
+if strcmp(rad_params.model, 'LINEARIZED')
+    return;  % 已在 K_T 中
+end
+
+sigma_SB = rad_params.sigma_SB;
+eps_top  = rad_params.eps_top;
+eps_bot  = rad_params.eps_bot;
+nNodes   = rad_params.nNodes;
+
+for i = 1:nNodes
+    dof_top = 2*(i-1) + 1;
+    dof_bot = 2*(i-1) + 2;
+    Tt = max(T(dof_top), 1);
+    Tb = max(T(dof_bot), 1);
+    J_rad(dof_top, dof_top) = 4 * eps_top * sigma_SB * Tt^3 * A_node;
+    J_rad(dof_bot, dof_bot) = 4 * eps_bot * sigma_SB * Tb^3 * A_node;
+end
 end
