@@ -77,6 +77,9 @@ sol_opts = struct('theta',0.5,'maxNewtonIter',10,'newtonTol',1e-4,...
 thermal = solve_transient_heat_2d(thermal_sys, t_vec, hf_func, sol_opts);
 result.thermal = thermal;
 
+% 存储热流时间历程 (供 GUI/plotting 使用)
+result.heatFluxTimeHistory = arrayfun(@(t) heat_flux_value(t,qMax,t0,tauRise,modelType,cos_factor), t_vec);
+
 if strcmp(thermal.status,'FAILED')
     result.status = 'FAILED';
     result.failures = {'Thermal solver failed to converge'};

@@ -553,10 +553,10 @@ store=struct('R',[],'da',[],'freq',[]);
         t_vec=R.t_vec; mesh=R.mesh; nx=R.caseDef.mesh.nx; ny=R.caseDef.mesh.ny;
         nX=nx+1; nY=ny+1; Lx=R.caseDef.geometry.Lx; Ly=R.caseDef.geometry.Ly;
         [X2,Y2]=meshgrid(linspace(0,Lx,nX),linspace(0,Ly,nY));
-        nidC=round(nY/2)*nX+round(nX/2); nidK=nX*nY;
-        T_avg=R.thermal.T_avg; W_total=R.dyn.W_total*1000;
+        nidC=(round(nY/2)-1)*nX+round(nX/2); nidK=nX*nY; nidC=max(1,min(nidC,mesh.nNodes)); nidK=max(1,min(nidK,mesh.nNodes));
+        T_avg=R.thermal.T_avg; W_total=R.dyn.W_total*1000; q_t=R.heatFluxTimeHistory;
         %% Tab1 Overview
-        cla(axO1); plot(axO1,t_vec,R.thermal_sys.Q_abs(1:2:end),'r-','LineWidth',2);
+        cla(axO1); plot(axO1,t_vec,R.heatFluxTimeHistory,'r-','LineWidth',2);
         xlabel(axO1,'Time (s)'); ylabel(axO1,'Heat Flux'); title(axO1,'q(t)');
         cla(axO2); plot(axO2,t_vec,W_total(nidK,:),'b-','LineWidth',2);
         xlabel(axO2,'Time (s)'); ylabel(axO2,'mm'); title(axO2,'w_{corner}(t)');
