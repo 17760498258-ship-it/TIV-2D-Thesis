@@ -1,0 +1,41 @@
+%% build_case_def_2d.m — GUI参数 → caseDef 转换 (独立函数, M5)
+function cd = build_case_def_2d(LxE,LyE,hE,nxE,nyE,EE,rE,nE,aE,kE,cE,epE,t0E,imE,trE,saE,dtE,teE,hfD,bcD,grC)
+cd.geometry.Lx = LxE.Value;
+cd.geometry.Ly = LyE.Value;
+cd.geometry.h  = hE.Value / 1000;
+cd.mesh.nx = round(nxE.Value);
+cd.mesh.ny = round(nyE.Value);
+cd.material.E   = EE.Value * 1e9;
+cd.material.nu  = nE.Value;
+cd.material.rho = rE.Value;
+cd.material.alpha = aE.Value;
+cd.material.kx = kE.Value;
+cd.material.ky = kE.Value;
+cd.material.kz = kE.Value;
+cd.material.cp = cE.Value;
+cd.surface.top.absorptivity = 0.5;
+cd.surface.top.emissivity   = epE.Value;
+cd.surface.bottom.absorptivity = 0;
+cd.surface.bottom.emissivity   = epE.Value;
+cd.boundary.type = bcD.Value;
+cd.thermal.T0 = t0E.Value;
+hfVal = hfD.Value;
+if contains(hfVal,'ramp')||contains(hfVal,'linear'); hm='RAMP';
+elseif contains(hfVal,'sin'); hm='SINUSOIDAL';
+elseif contains(hfVal,'exp'); hm='EXPONENTIAL';
+else hm='STEP';
+end
+cd.heatFlux.temporalModel = hm;
+cd.heatFlux.qMax       = imE.Value;
+cd.heatFlux.startTime  = 0;
+cd.heatFlux.riseTime   = trE.Value;
+cd.heatFlux.sunAngleDeg = saE.Value;
+cd.solver.dt   = dtE.Value;
+cd.solver.tEnd = teE.Value;
+cd.solver.radiationModel = 'NONLINEAR_T4';
+cd.gravity.enabled = grC.Value;
+if cd.gravity.enabled, cd.gravity.g_value = 9.81; end
+cd.damping.type = 'RAYLEIGH';
+cd.damping.a0 = 0.1;
+cd.damping.a1 = 1e-5;
+end

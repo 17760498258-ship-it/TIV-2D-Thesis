@@ -185,10 +185,10 @@ store=struct('R',[],'da',[],'freq',[]);
 
     function runCB(~,~)
         stL.Text='Solving...'; drawnow; tic;
-        cd=build_case_def_2d();
+        p=buildP();
         try
-            store.R=run_tiv_2d_case(cd);
-            if strcmp(store.R.status,'OK'), showAll_v6(store.R); end
+            store.R=performThermalAnalysis2D_Enhanced(p);
+            showAll(store.R);
             stL.Text=sprintf('Done. qs=%.1fmm | DAF=%.3f | f1=%.2fHz | t=%.1fs',...
                 store.R.quasiStatic.qs_corner,store.R.DAF.DAF_corner,...
                 store.R.modal.f1,toc);
@@ -202,7 +202,7 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function prevCB(~,~)
-        cd=build_case_def_2d(); Dv=p.material.E*p.geometry.h^3/(12*(1-p.material.nu^2));
+        p=buildP(); Dv=p.material.E*p.geometry.h^3/(12*(1-p.material.nu^2));
         f1e=3.472*sqrt(Dv/(p.material.rho*p.geometry.h))/(2*pi*p.geometry.Lx^2);
         tau_th=p.material.rho*p.material.c*(p.geometry.h/2)^2/p.material.k; B0=2*pi*f1e*tau_th;
         repTxt.Value={sprintf('f1(est)=%.4f Hz, tau_th=%.4f s, B0=%.4f, DAF(est)=%.4f',f1e,tau_th,B0,1+1/sqrt(1+B0^2))};
@@ -210,7 +210,7 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function multiCB(~,~)
-        stL.Text='Multi-model...'; drawnow; cd=build_case_def_2d();
+        stL.Text='Multi-model...'; drawnow; p=buildP();
         models={'step','ramp (linear)','sinusoidal','exponential'}; nms={'Step','Linear','Sine','Exp'};
         cols={[0 0 0],[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]}; lns={'-','--','-.',':'};
         cla(axMC1);hold(axMC1,'on');cla(axMC2);hold(axMC2,'on');
@@ -228,7 +228,7 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function bcCB(~,~)
-        stL.Text='BC compare...'; drawnow; cd=build_case_def_2d();
+        stL.Text='BC compare...'; drawnow; p=buildP();
         bcs={'cantilever','simply_supported','clamped'}; nms={'Cantilever','Simply','Clamped'};
         cols={[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]};
         cla(axBC1);hold(axBC1,'on'); fqs=zeros(1,3);
@@ -247,7 +247,7 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function sensCB(~,~)
-        stL.Text='Sensitivity...'; drawnow; cd=build_case_def_2d(); p.geometry.nx=8;p.geometry.ny=4;p.solver.t_end=10;
+        stL.Text='Sensitivity...'; drawnow; p=buildP(); p.geometry.nx=8;p.geometry.ny=4;p.solver.t_end=10;
         hVals=[1 2 3 5 8]/1000; aVals=[10 23.6 40 60 80]*1e-6; qsH=zeros(size(hVals)); qsA=zeros(size(aVals));
         for ih=1:length(hVals),p2=p;p2.geometry.h=hVals(ih);try;r2=performThermalAnalysis2D_Enhanced(p2);qsH(ih)=r2.quasiStatic.qs_corner;catch;end;end
         for ia=1:length(aVals),p2=p;p2.geometry.h=0.003;p2.material.alpha=aVals(ia);try;r2=performThermalAnalysis2D_Enhanced(p2);qsA(ia)=r2.quasiStatic.qs_corner;catch;end;end
@@ -523,79 +523,8 @@ store=struct('R',[],'da',[],'freq',[]);
         p.thermal.tau_r=trE.Value; p.thermal.sun_angle=saE.Value; p.thermal.T0=t0E.Value;
         p.solver.dt=dtE.Value; p.solver.t_end=teE.Value; p.solver.coupled=cpC.Value;
     end
-    function cd=build_case_def_2d()
-    cd.geometry.Lx=LxE.Value; cd.geometry.Ly=LyE.Value; cd.geometry.h=hE.Value/1000;
-    cd.mesh.nx=round(nxE.Value); cd.mesh.ny=round(nyE.Value);
-    cd.material.E=EE.Value*1e9; cd.material.nu=nE.Value; cd.material.rho=rE.Value;
-    cd.material.alpha=aE.Value; cd.material.kx=kE.Value; cd.material.ky=kE.Value;
-    cd.material.kz=kE.Value; cd.material.cp=cE.Value;
-    cd.surface.top.absorptivity=0.5; cd.surface.top.emissivity=epE.Value;
-    cd.surface.bottom.absorptivity=0; cd.surface.bottom.emissivity=epE.Value;
-    cd.boundary.type=bcD.Value;
-    cd.thermal.T0=t0E.Value;
-    hfVal=hfD.Value; if contains(hfVal,'ramp')||contains(hfVal,'linear'); hm='RAMP';
-    elseif contains(hfVal,'sin'); hm='SINUSOIDAL'; elseif contains(hfVal,'exp'); hm='EXPONENTIAL';
-    else hm='STEP'; end
-    cd.heatFlux.temporalModel=hm; cd.heatFlux.qMax=imE.Value;
-    cd.heatFlux.startTime=0; cd.heatFlux.riseTime=trE.Value;
-    cd.heatFlux.sunAngleDeg=saE.Value;
-    cd.solver.dt=dtE.Value; cd.solver.tEnd=teE.Value;
-    cd.solver.radiationModel='NONLINEAR_T4';
-    cd.gravity.enabled=grC.Value; if cd.gravity.enabled, cd.gravity.g_value=9.81; end
-    cd.damping.type='RAYLEIGH'; cd.damping.a0=0.1; cd.damping.a1=1e-5;
-    end  % build_case_def_2d
+end
 
-    function showAll_v6(R)
-        if ~strcmp(R.status,'OK')
-            repTxt.Value={'COMPUTATION FAILED',strjoin(R.failures,'; ')};
-            return;
-        end
-        t_vec=R.t_vec; mesh=R.mesh; nx=R.caseDef.mesh.nx; ny=R.caseDef.mesh.ny;
-        nX=nx+1; nY=ny+1; Lx=R.caseDef.geometry.Lx; Ly=R.caseDef.geometry.Ly;
-        [X2,Y2]=meshgrid(linspace(0,Lx,nX),linspace(0,Ly,nY));
-        nidC=(round(nY/2)-1)*nX+round(nX/2); nidK=nX*nY; nidC=max(1,min(nidC,mesh.nNodes)); nidK=max(1,min(nidK,mesh.nNodes));
-        T_avg=R.thermal.T_avg; W_total=R.dyn.W_total*1000; q_t=R.heatFluxTimeHistory;
-        %% Tab1 Overview
-        cla(axO1); plot(axO1,t_vec,R.heatFluxTimeHistory,'r-','LineWidth',2);
-        xlabel(axO1,'Time (s)'); ylabel(axO1,'Heat Flux'); title(axO1,'q(t)');
-        cla(axO2); plot(axO2,t_vec,W_total(nidK,:),'b-','LineWidth',2);
-        xlabel(axO2,'Time (s)'); ylabel(axO2,'mm'); title(axO2,'w_{corner}(t)');
-        cla(axO3); plot(axO3,t_vec,T_avg(nidC,:),'r-',t_vec,T_avg(nidK,:),'b--','LineWidth',2);
-        xlabel(axO3,'Time (s)'); ylabel(axO3,'K'); title(axO3,'T(t)'); legend(axO3,'Center','Corner');
-        %% Tab4 Contours
-        cla(axFC1); surf(axFC1,X2,Y2,reshape(W_total(:,end),nX,nY)','FaceColor','interp','EdgeColor','none');
-        colormap(axFC1,'parula'); colorbar(axFC1); view(axFC1,135,25);
-        xlabel(axFC1,'x'); ylabel(axFC1,'y'); zlabel(axFC1,'w (mm)'); title(axFC1,'Displacement');
-        cla(axFC2); surf(axFC2,X2,Y2,reshape(T_avg(:,end),nX,nY)','FaceColor','interp','EdgeColor','none');
-        colormap(axFC2,'hot'); colorbar(axFC2); view(axFC2,135,25);
-        xlabel(axFC2,'x'); ylabel(axFC2,'y'); zlabel(axFC2,'T (K)'); title(axFC2,'Temperature');
-        %% Tab5 FFT
-        cla(axFFT); fs=R.frequency.freq(R.frequency.freq<=min(10,max(R.frequency.freq)*0.8));
-        Ps=R.frequency.amplitude(1:length(fs));
-        area(axFFT,fs,Ps,'FaceColor',[0.7 0.85 1],'EdgeColor','b');
-        xlabel(axFFT,'Hz'); ylabel(axFFT,'Amp');
-        title(axFFT,sprintf('FFT (f=%.3f Hz)',R.frequency.f_main));
-        %% Tab12 Data
-        resTbl.Data={...
-            '═══ TIV Results v6 ═══','','';...
-            'Status',R.status,'';...
-            'f1 (Hz)',sprintf('%.3f',R.modal.f1),'';...
-            'T_max (K)',sprintf('%.1f',R.thermal.T_max),'';...
-            'DAF_point',sprintf('%.3f',R.DAF.point),'';...
-            'DAF_field',sprintf('%.3f',R.DAF.field),'';...
-            'DAF_theory',sprintf('%.3f',R.DAF.theoretical),'';...
-            'Boley B_eff',sprintf('%.2f',R.boley.B_effective),'';...
-            'Identity resid',sprintf('%.2e',R.dyn.identity_residual_max),'';...
-            'Elapsed (s)',sprintf('%.1f',R.elapsed),''};
-        %% Tab13 Report
-        repTxt.Value=strsplit(R.summary,'\n');
-        tg.SelectedTab=t1; drawnow;
-    end
-
-end  % TIV_2D_GUI main function
-
-%% ═══════════════════════════════════════════════════════════════════
-%% Local utility functions (outside main, no access to UI handles)
 %% ═══════════════════════════════════════════════════════════════════
 function addSec(parent,r,text,color)
     l=uilabel(parent,'Text',text,'FontWeight','bold','FontSize',11,'FontColor',color);
