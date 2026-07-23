@@ -1,0 +1,30 @@
+===== 轨道热激励时间尺度筛查 (v24) =====
+
+结构: f1=0.055747 Hz, omega1=0.3503 rad/s
+热特征时间 tau_th = 25.26 s
+经典 B_classical = 8.85, DAF_classical = 1.1123
+
+--- 基于半影持续时间的 B_RSS 筛查 ---
+
+临界半影时间 tau_r_crit (B_RSS=10) ≈ 13.3 s。
+
+--- LEO/SSO (penumbra 9-10 s) ---
+tau_r << tau_th, B_RSS ~9-10, 过渡区, 惯性效应不可忽略。
+LEO与SSO的B_RSS差异不显著。
+
+--- MEO (penumbra 45 s) ---
+B_RSS ~18, 已进入准静态主导区, 但DAF仍>1.05, 不可完全忽略动态响应。
+
+--- GEO/DRO (penumbra 150-2196 s) ---
+tau_r >> tau_th, B_RSS > 50, 深度准静态区。
+
+--- 数据来源 ---
+LEO/GEO/DRO: LITERATURE_REPLAY (Jiang et al. 2025 AST)
+SSO/MEO: REPRESENTATIVE_PRESET — 非 Jiang 文献验证点
+GEO 高度: 36000 km (Jiang 2025), 非标准 GEO 35786 km
+
+--- 重要提示 ---
+1. 本分析仅为时间尺度筛查 (SCREENING_ONLY), 不是最终 TIV 风险结论。
+2. B_RSS/DAF_RSS 基于 penumbra duration 近似。
+3. 真实 TIV 评估需完整轨道热流时程 + 瞬态热-结构 FEM。
+4. 不得仅凭 B_RSS 排名宣称某轨道最危险。

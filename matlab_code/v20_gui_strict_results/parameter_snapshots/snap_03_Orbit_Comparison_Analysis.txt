@@ -1,0 +1,20 @@
+GUI Parameter Snapshot
+========================
+Function: Orbit Comparison Analysis
+Time: 2026-07-08 13:37:47
+------------------------
+edit_80_8                                     = [1, 0, sqrt(3)]
+edit_118_6                                    = [0, -1, 0]
+dropdown_85_110                               = 闭口圆形 (Closed)
+dropdown_85_138                               = 热致振动分析
+dropdown_175_24                               = 在轨微重力
+dropdown_50_42                                = 手动设置
+dropdown_65_86                                = 阶跃(constant)
+dropdown_65_54                                = User (用户自定义)
+checkbox_95_34                                = false
+checkbox_10_24                                = false
+checkbox_10_6                                 = false
+checkbox_10_25                                = false
+checkbox_185_54                               = false
+radiogroup_10_58                              = 力热耦合计算
+========================

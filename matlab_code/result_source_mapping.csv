@@ -1,0 +1,17 @@
+OutputVariable,Module,SourceType,Definition,Unit
+modal.frequencies,All,FEM,solve_structural_modes eig(K,M),Hz
+boley.B_classical,Boley,Analytical,omega1*tau_th_classical,-
+boley.B_effective_analytical,Boley,Engineering approx,omega1*sqrt(tau_th^2+tau_r^2),-
+boley.B_effective_fem,Boley,FEM,omega1*T_eff from TD 63.2pct,-
+boley.DAF_theory,Boley,Analytical,1+1/sqrt(1+B^2),-
+boley.DAF_fem,Boley,FEM,u_max/abs(u_static_mean),-
+damp.zeta1,Damping,Analytical,0.5*(aM/omega1+aK*omega1),-
+gcf.Cf,Gravity,Experimental/Analytical,f_orbit/f_ground,-
+thermal.T,Thermal,FEM,Backward Euler+Newton solution,K
+rad.Qs,Radiation,Database+Analytical,alpha_s*S*sin(theta),W/m^2
+rad.Qe,Radiation,Database+Analytical,alpha_e*E_earth*Xe,W/m^2
+lam.A,Composite,Analytical,sum(Qbar_k*t_k),N/m
+lam.B,Composite,Analytical,sum(Qbar_k*t_k*zbar_k),N
+lam.D,Composite,Analytical,sum(Qbar_k*(t_k*zbar_k^2+t_k^3/12)),Nm
+hb.f1_hub,Hub-Beam,Analytical,sqrt(eig(K_hb,M_hb))/2pi,Hz
+esc.t_esc,Escape,Engineering,Amplitude envelope threshold crossing,s or NaN

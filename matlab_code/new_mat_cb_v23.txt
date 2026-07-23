@@ -1,0 +1,75 @@
+%% ===== 材料属性对比分析回调 (v23) =====
+function materialAnalysisCallback(~, ~)
+% [v23] Table mapping fixed, Be-Cu unverified, CFRP directional, no dual axis
+params = getAnalysisParameters();
+T_ref = 293;
+
+% Pure computation (4 standard materials)
+result = compute_material_screening_v23(params, {'304SS','Be-Cu','Al-6061','CFRP'}, T_ref);
+
+n_mat = length(result.names);
+colors = lines(n_mat);
+
+% ==== Figure (a): Thermal Diffusivity ====
+cla(ax_mat_k); hold(ax_mat_k, 'on');
+for i = 1:n_mat
+    bar(ax_mat_k, i, result.diffusivity(i), 'FaceColor', colors(i,:));
+    text(ax_mat_k, i, result.diffusivity(i)*1.1, sprintf('%.2e',result.diffusivity(i)), ...
+        'HorizontalAlignment','center','FontSize',7);
+end
+set(ax_mat_k, 'XTick', 1:n_mat, 'XTickLabel', result.names);
+set(ax_mat_k, 'YScale', 'log');
+ylabel(ax_mat_k, 'a = k/(\rho C_p) (m^2/s)');
+title(ax_mat_k, sprintf('(a) Thermal Diffusivity at %d K', T_ref));
+grid(ax_mat_k, 'on'); hold(ax_mat_k, 'off');
+
+% ==== Figure (b): CTE ====
+cla(ax_mat_alpha); hold(ax_mat_alpha, 'on');
+for i = 1:n_mat
+    bar(ax_mat_alpha, i, result.alpha(i)*1e6, 'FaceColor', colors(i,:));
+    if ~result.is_isotropic(i)
+        text(ax_mat_alpha, i, result.alpha(i)*1e6+0.5, result.direction{i}, ...
+            'HorizontalAlignment','center','FontSize',7,'Color','r');
+    end
+end
+yline(ax_mat_alpha, 0, 'k--', 'LineWidth', 0.5);
+set(ax_mat_alpha, 'XTick', 1:n_mat, 'XTickLabel', result.names);
+ylabel(ax_mat_alpha, '\alpha (10^{-6}/K)');
+title(ax_mat_alpha, sprintf('(b) CTE at %d K', T_ref));
+grid(ax_mat_alpha, 'on'); hold(ax_mat_alpha, 'off');
+
+% ==== Figure (c): Specific Modulus ====
+cla(ax_mat_ratio); hold(ax_mat_ratio, 'on');
+for i = 1:n_mat
+    bar(ax_mat_ratio, i, result.specific_modulus(i)/1e6, 'FaceColor', colors(i,:));
+end
+set(ax_mat_ratio, 'XTick', 1:n_mat, 'XTickLabel', result.names);
+ylabel(ax_mat_ratio, 'E/\rho (10^6 m^2/s^2)');
+title(ax_mat_ratio, sprintf('(c) Specific Modulus at %d K', T_ref));
+grid(ax_mat_ratio, 'on'); hold(ax_mat_ratio, 'off');
+
+% ==== Table (correctly mapped) ====
+T = cell(n_mat, 14);
+for i = 1:n_mat
+    T{i,1} = result.names{i};
+    T{i,2} = sprintf('%d', T_ref);
+    T{i,3} = sprintf('%.0f', result.rho(i));
+    T{i,4} = sprintf('%.0f', result.E(i)/1e9);
+    T{i,5} = sprintf('%.1f', result.k(i));
+    T{i,6} = sprintf('%.2e', result.diffusivity(i));
+    T{i,7} = sprintf('%.2f', result.tau_classical(i));
+    T{i,8} = sprintf('%.2f', result.B_RSS(i));
+    if result.B_RSS(i)<1; T{i,9}='Dynamic';
+    elseif result.B_RSS(i)<10; T{i,9}='Transition';
+    else; T{i,9}='Quasi-static'; end
+    T{i,10} = result.data_quality{i};
+end
+matResultTable.Data = T;
+
+% ==== Summary ====
+matDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = materialTab;
+statusText.Value = {sprintf('[Material v23] T=%dK | B_RSS:%.1f-%.1f | Be-Cu: unverified, excluded from ranking', ...
+    T_ref, min(result.B_RSS(result.valid_for_ranking)), max(result.B_RSS(result.valid_for_ranking)))};
+end

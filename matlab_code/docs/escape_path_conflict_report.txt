@@ -1,0 +1,222 @@
+======================================================================
+ESCAPE MODULE — PATH & CALL CHAIN CONFLICT REPORT
+======================================================================
+Date: 2026-07-16
+Project: TIV_manuscript_Code\matlab_code
+======================================================================
+
+1. WHICH ThermalResponseAnalysisSystem IS THE OFFICIAL ONE?
+----------------------------------------------------------------------
+Active:  ThermalResponseAnalysisSystem_v22.m  (205,933 B, Jul 16 2026)
+The GUI tab for escape analysis (Tab 26, line 1087) calls
+escapeTimeAnalysisCallback which delegates to compute_escape_analysis_v23.
+This is the ONLY version currently used for production.
+
+2. DUPLICATE FILES AND SHADOWING
+----------------------------------------------------------------------
+- ThermalResponseAnalysisSystem_v21_verified.m — older version, NOT active
+- ThermalResponseAnalysisSystem_v22_separation_verified.m — fork, NOT active
+- legacy_v20\ThermalResponseAnalysisSystem_v20.m — archived, NOT on path
+- backup_v21_refactor_20260711_122402\*.bak — 50 backup files, NOT on path
+- backup_before_separation_fix\ — 4 pre-fix backups, NOT on path
+- backup_before_v20_validation_20260710_112457\ — 1 old backup, NOT on path
+
+RISK: If genpath(workDir) is used, .bak files are .m extension (some .bak
+files have .m.bak extension) and WON'T be added. The legacy_v20/ folder
+WILL be added by genpath, putting ThermalResponseAnalysisSystem_v20.m on
+path. But since the GUI is launched explicitly from matlab_code/, this
+does not shadow the active v22.
+
+Current workspace (test_escape_callback.m):
+  addpath(genpath(workDir)) where workDir = matlab_code
+  This adds legacy_v20/ to path → v20 GUI is on path but not called.
+
+3. compute_escape_analysis_v23 — TRUE LOCATION
+----------------------------------------------------------------------
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_escape_analysis_v23.m
+  Single file, no duplicates, no shadowing. On path via matlab_code/.
+
+4. u_dyn — SOURCE
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 32:
+  u_dyn = (tip_tot - u0_tot) - (tip_qs - u0_qs);
+  Where:
+    tip_tot = u_fem(end-3, :)'           — tip translational DOF total disp
+    tip_qs  = extra.displacement_info.tip_quasi_static or movmean approx
+    u0_tot, u0_qs = pre-heat medians or first-sample values
+  u_dyn is the "dynamic-only" component: total minus quasi-static,
+  both referenced to their pre-heating baselines.
+
+5. cyc_A — DEFINITION
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 41:
+  cyc_A(ic) = (max(u_dyn(idx)) - min(u_dyn(idx))) / 2;
+  Peak-to-valley half-amplitude in FIXED-SIZE windows of width
+  ws_cyc = max(4, round(T1/dt)) samples.
+  NOT cycle-aligned to zero-crossings or peaks.
+
+6. gamma — FITTING INTERVAL
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m lines 45-50:
+  t_fit_start = t0 + ps.heat_flux_rise_time + 3*T1;
+  fit_idx = cyc_t > t_fit_start;
+  p = polyfit(cyc_t(fit_idx), log(max(cyc_A(fit_idx), 1e-20)), 1);
+  gamma = p(1);
+  Ordinary least-squares on log amplitude. No robust regression.
+  No confidence interval. No autocorrelation check.
+
+7. gamma10 — STRICT DEFINITION
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 51:
+  gamma10 = 100 * (exp(gamma * 10 * T1) - 1);
+  This is: 10-period percentage amplitude change.
+  Formula IS correct. But GUI displays only "gamma10=2.0%" without
+  labeling it as "10-cycle amplitude change (%)".
+
+8. A_floor — DEFINITION AND USAGE
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 69:
+  A_min = max(1e-7*L, ps.dt*1e-6);
+  Comment says "amplitude floor (NOT escape threshold)".
+  BUT it IS used as event detection threshold at line 74:
+    if cyc_A(ic) > A_min ...
+  This conflates the numerical log-floor with the physical event threshold.
+
+9. EVENT THRESHOLD — TRUE DEFINITION
+----------------------------------------------------------------------
+  Uses A_min (structural-scale floor ~1e-7*L ≈ 6e-7 m for L=5.91).
+  This is ~0.6 μm — NOT a physically meaningful engineering limit.
+  No user-defined A_crit, displacement limit, or stress/strain limit exists.
+  The string "A_crit" does NOT appear anywhere in the codebase.
+
+10. t_event — TRUE DEFINITION
+----------------------------------------------------------------------
+  First cycle where cyc_A exceeds A_min for 5+ consecutive windows,
+  conditional on gamma > 0.0005 AND gamma10 > 2%.
+  Hard-coded gate: weak but positive growth (gamma between 0 and 0.0005)
+  will NEVER trigger t_event detection.
+
+11. censored — DETERMINATION
+----------------------------------------------------------------------
+  censored = true when:
+    - gamma <= 0.0005 OR gamma10 <= 2  (detection gate closed)
+    - No 5-cycle exceedance found
+    - performThermalAnalysis_Enhanced throws error
+  censored = false only when all conditions met.
+
+12. weak_growth — THRESHOLD SOURCE
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m lines 61-62:
+    elseif gamma10 >= 2 && gamma10 < 20
+        resp_type = 'weak_growth';
+  Threshold: 2% ≤ gamma10 < 20%. No literature source cited.
+  gamma10 = 2% corresponds to gamma*10*T1 ≈ 0.0198, or gamma ≈ 3.5e-5 /s
+  for T1 = 17.9 s.
+
+13. FLUX SWEEP t_end
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 104:
+    p2.t_end = 500;
+  Hardcoded 500 s for ALL flux sweep cases. Different from base case (1000 s).
+  Result: all cases except 3000 W/m² are right-censored at 500 s.
+
+14. DAMPING SWEEP t_end
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 126:
+    p3.t_end = 500;
+  Hardcoded 500 s. All damping cases are right-censored at 500 s.
+
+15. 3000 W/m² — HARDCODED?
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 101:
+    flux_list = [500, 1000, 1372, 2000, 3000];
+  Yes, hardcoded. No user input, no experiment reference.
+  3000 is ~2.2× the solar constant (1372 W/m²).
+
+16. mu — PHYSICAL DEFINITION
+----------------------------------------------------------------------
+  build_rayleigh_damping.m lines 38-39:
+    zeta_default = params.mu;
+  The GUI label says "阻尼 μ" but build_rayleigh_damping interprets it as
+  MODAL DAMPING RATIO ζ (zeta). It is then converted to Rayleigh aM, aK
+  coefficients via the 2-DOF formula.
+  The codebase uses THREE different names for the same quantity:
+    params.mu (GUI), zeta_default (build_rayleigh_damping),
+    damping_ratio (output struct).
+
+17. TEMPERATURE AND THERMAL MOMENT STABILITY CHECK
+----------------------------------------------------------------------
+  NOT PERFORMED. compute_escape_analysis_v23 does not:
+    - Check if cross-section ΔT has stabilized
+    - Check if thermal_moment has stopped growing
+    - Detect t_flux_stable, t_DeltaT_stable, t_thermal_moment_stable
+  The fit window only uses t_fit_start = t0 + rise_time + 3*T1,
+  which is a TIMING heuristic, NOT a thermal-state check.
+
+18. TRUE THERMAL-STRUCTURAL FEEDBACK
+----------------------------------------------------------------------
+  YES, when params.is_coupled = true:
+    - Incident heat flux angle depends on tip rotation (Graham criterion)
+    - Thermal moment depends on temperature distribution
+    - Displacement depends on thermal moment
+  But coupling is LINEAR/quasi-linear:
+    - Small-angle approximation for incident angle
+    - No geometric stiffness from thermal stress
+    - No temperature-dependent tangent stiffness (except material DB lookup)
+  This is 1-way weak coupling with angle feedback.
+
+19. STABILITY EIGENVALUES
+----------------------------------------------------------------------
+  NOT COMPUTED in the escape analysis path. No state-space matrix A_th
+  is formed. No eigenvalues are computed. The stability analyses in
+  evaluate_stability_v22.m and analyze_thermal_response_stability_v22.m
+  are NOT called by the escape callback.
+
+20. result.table — TRUE COLUMNS
+----------------------------------------------------------------------
+  Cell array (max 12 rows × 7 columns):
+  Col 1: Case label (string)
+  Col 2: resp_type or 'censored'/'observed' (string)
+  Col 3: gamma formatted string (e.g., '1.12e-04')
+  Col 4: gamma10 formatted string (e.g., '2.0%')
+  Col 5: t_event or '>1000' (string)
+  Col 6: RMS_dyn_mm (string, base only)
+  Col 7: 'YES' or 'NO' (string, base only, escape support)
+
+21. GUI OLD TABLE HEADERS
+----------------------------------------------------------------------
+  ThermalResponseAnalysisSystem_v22.m line 1123:
+  {'工况', 't_esc(s)', 'A_noise', 'γ_dormant', 'γ_post', '休眠比', '严重程度'}
+  These are v21-era headers from detect_escape_time_v21 output schema.
+  COMPLETELY MISMATCHED with v23 result.table columns.
+
+22. BASE ROW "20.37" — TRUE PHYSICAL MEANING
+----------------------------------------------------------------------
+  20.37 = result.base.RMS_dyn_mm = dynamic RMS displacement in mm.
+  RMS_dyn = sqrt(mean(u_dyn.^2)) * 1000.
+  It is placed in column 6 of the cell array, but the GUI header for
+  column 6 says "休眠比" (dormant ratio). So the GUI shows "20.37"
+  under the "休眠比" column — complete misalignment.
+
+23. "Escape delay: DISABLED (beam)" — CODE REASON
+----------------------------------------------------------------------
+  compute_escape_analysis_v23.m line 9:
+    result.model_supports_escape = false;
+  GUI line 4482: hardcoded status string "Escape delay: DISABLED (beam)"
+  The v23 author correctly recognizes that escape delay is an ANCF thick
+  plate phenomenon, not applicable to Euler-Bernoulli beam. But the tab
+  is STILL labeled "逃逸时间分析" (Escape Time Analysis).
+
+24. WHY IS MODULE STILL CALLED "ESCAPE TIME"?
+----------------------------------------------------------------------
+  Historical: The module originated in v20/v21 using detect_escape_time
+  which implemented the Zhang Shuo (2022) escape time concept directly.
+  v23 renamed the computation to "Growth-onset & escape analysis" but
+  the GUI tab, button, axes titles, and status bar still use "escape time"
+  or "逃逸时间" terminology.
+  The internal variable `model_supports_escape = false` was added as a
+  compromise but the UI was never updated to match.
+
+======================================================================
+END OF REPORT
+======================================================================

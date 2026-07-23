@@ -1,0 +1,57 @@
+{
+  "case_id": "case_001",
+  "source": {
+    "title": "TIV Manuscript Baseline — 5.91m Stainless Steel Thin-Walled Tube",
+    "authors": "This work",
+    "year": 2026,
+    "reference": "Manuscript Table 10"
+  },
+  "structure": {
+    "type": "1D_beam_thin_walled_tube",
+    "geometry": {
+      "L": {"value": 5.91, "unit": "m", "source": "literature"},
+      "d": {"value": 0.02184, "unit": "m", "source": "literature"},
+      "thick": {"value": 0.000235, "unit": "m", "source": "literature"},
+      "ne": {"value": 10, "unit": "-", "source": "literature"},
+      "A": {"value": null, "unit": "m2", "source": "derived", "formula": "pi*d*thick"},
+      "Iy": {"value": null, "unit": "m4", "source": "derived", "formula": "pi*d^3*thick/8"},
+      "BC": "cantilever",
+      "Mtip": {"value": 5, "unit": "kg", "source": "literature"},
+      "Jtip": {"value": 200, "unit": "kg_m2", "source": "literature"}
+    }
+  },
+  "material": {
+    "E": {"value": 193e9, "unit": "Pa", "source": "literature"},
+    "rho": {"value": 7010, "unit": "kg_m3", "source": "literature"},
+    "nu": {"value": 0.3, "unit": "-", "source": "literature"},
+    "mu": {"value": 0.02, "unit": "-", "source": "literature"},
+    "alpha": {"value": 1.613e-5, "unit": "per_K", "source": "literature"},
+    "k": {"value": 16.61, "unit": "W_per_mK", "source": "literature"},
+    "c": {"value": 502, "unit": "J_per_kgK", "source": "literature"},
+    "epsilon": {"value": 0.13, "unit": "-", "source": "literature"},
+    "T0": {"value": 173, "unit": "K", "source": "literature"}
+  },
+  "thermal_load": {
+    "mode": "constant",
+    "I_max": {"value": 1372, "unit": "W_per_m2", "source": "literature"},
+    "rise_time": {"value": 0.01, "unit": "s", "source": "literature"},
+    "sun_angle": "60_deg",
+    "cyclic": false,
+    "include_radiation": true
+  },
+  "solver": {
+    "dt": {"value": 0.1, "unit": "s", "source": "literature"},
+    "t_end": {"value": 1000, "unit": "s", "source": "literature"},
+    "coupled": true,
+    "analysis_type": "vibration"
+  },
+  "target_results": {
+    "steady_deflection": {"value": 224, "unit": "mm", "tolerance_pct": 15},
+    "dynamic_amplitude": {"value": 30, "unit": "mm", "tolerance_pct": 15},
+    "frequency": {"value": 0.0567, "unit": "Hz", "tolerance_pct": 10},
+    "DAF_range": [1.0, 2.0],
+    "response_type": "thermally_induced_vibration"
+  },
+  "uncertain_parameters": [],
+  "reproducibility": "strict_numerical"
+}

@@ -1,0 +1,24 @@
+========================================
+GUI Parameter Snapshot
+========================================
+Function: Separation Metric Comparison
+Stage: before
+Timestamp: 2026-07-06 21:42:52.860
+----------------------------------------
+edit_x80_y8                                        = "[1, 0, sqrt(3)]"
+edit_x118_y6                                       = "[0, -1, 0]"
+dd_x85_y110                                        = "闭口圆形 (Closed)"
+dd_x85_y138                                        = "热致振动分析"
+dd_x175_y24                                        = "在轨微重力"
+dd_x50_y42                                         = "手动设置"
+dd_x65_y86                                         = "阶跃(constant)"
+dd_x65_y54                                         = "User (用户自定义)"
+chk_x95_y34                                        = false
+chk_x10_y24                                        = false
+chk_x10_y6                                         = false
+chk_x10_y25                                        = false
+chk_x185_y54                                       = false
+rg_x10_y58                                         = "力热耦合计算"
+----------------------------------------
+Source: GUI controls at runtime.
+========================================

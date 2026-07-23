@@ -1,0 +1,144 @@
+══════════════════════════════════════════════
+  二维板热致振动综合分析系统
+  日期: 08-Jul-2026 23:42:47
+══════════════════════════════════════════════
+
+=== Part 1: 一维→二维理论映射 ===
+  v20 一维梁              →  二维板
+  ─────────────────────────────────────
+  端位移 u_tip(t)          →  板中心挠度 w_center(t)
+  最大位移 max|u|          →  全场最大挠度 max|w(x,y,t)|
+  截面温差 ΔT_cs          →  板厚温差 ΔT_thickness
+  热流 q(t)               →  二维热流 q(x,y,t)
+  f1 (EB梁)               →  f1,f2,f3 (板FEM特征值)
+  DAF = 1+f/√(f²+B₀²)     →  DAF_corner = max|w|/|w^qs|
+  α = τr/(ρcR²/k)         →  α_th = τr/(ρc(h/2)²/k)
+  |H(ω)| SDOF             →  |H_multi(ω)| MDOF
+  FFT(u_tip)              →  FFT(q) + FFT(F_th) + FFT(w)
+
+=== Part 2: 热流模型验证 ===
+  Step        : max=1212.4, NaN=0, OK=1
+  Ramp        : max=1212.4, NaN=0, OK=1
+  Sinusoidal  : max=1212.4, NaN=0, OK=1
+  Exponential : max=1212.4, NaN=0, OK=1
+  Fig1 saved
+
+=== Part 3: 二维板 TIV 响应 ===
+  Step...  [plate_params] 板: 1.00×0.50 m, h=5.0 mm, 网格: 10×5
+  [plate_params] 材料: E=8 GPa, ρ=1800 kg/m³, α=4.0e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=28, corner=66, mid_edge=33
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+ qs=355.6mm DAF=1.219 dT=1.811K f1=4.47Hz E_f1=0.0%
+  Ramp...  [plate_params] 板: 1.00×0.50 m, h=5.0 mm, 网格: 10×5
+  [plate_params] 材料: E=8 GPa, ρ=1800 kg/m³, α=4.0e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=28, corner=66, mid_edge=33
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+[警告: daf_f_spectral: 未知模型类型 "ramp"，返回 f=1。] 
+[> 位置：daf_f_spectral (第 69 行)
+位置: computeFrequencyEnergy2D (第 148 行)
+位置: run_2D_TIV_optimized (第 90 行)
+位置: run (第 112 行)] 
+[警告: daf_f_spectral: 未知模型类型 "ramp"，返回 f=1。] 
+[> 位置：daf_f_spectral (第 69 行)
+位置: computeFrequencyEnergy2D (第 148 行)
+位置: run_2D_TIV_optimized (第 90 行)
+位置: run (第 112 行)] 
+[警告: daf_f_spectral: 未知模型类型 "ramp"，返回 f=1。] 
+[> 位置：daf_f_spectral (第 69 行)
+位置: computeFrequencyEnergy2D (第 148 行)
+位置: run_2D_TIV_optimized (第 90 行)
+位置: run (第 112 行)] 
+ qs=304.4mm DAF=1.289 dT=1.640K f1=4.47Hz E_f1=0.0%
+  Sinusoidal...  [plate_params] 板: 1.00×0.50 m, h=5.0 mm, 网格: 10×5
+  [plate_params] 材料: E=8 GPa, ρ=1800 kg/m³, α=4.0e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=28, corner=66, mid_edge=33
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+ qs=319.5mm DAF=1.266 dT=1.691K f1=4.47Hz E_f1=0.0%
+  Exponential...  [plate_params] 板: 1.00×0.50 m, h=5.0 mm, 网格: 10×5
+  [plate_params] 材料: E=8 GPa, ρ=1800 kg/m³, α=4.0e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=28, corner=66, mid_edge=33
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+ qs=331.5mm DAF=1.249 dT=1.731K f1=4.47Hz E_f1=0.0%
+
+=== Part 4: DAF-α + 频域联合 ===
+  Model       DAF     E_f1(%  Step         1.2191    0.00    1.8113  0.04
+  Ramp         1.2888    0.00    1.6403  35.79
+  Sinusoidal   1.2659    0.00    1.6909  35.79
+  Exponential  1.2491    0.00    1.7310  35.79
+
+=== Part 5: 轨道适用性 ===
+══════════════════════════════════════════
+  四类热流模型 — 轨道适用性分类
+══════════════════════════════════════════
+
+模型\\轨道         LEO (500km)        GEO (36000km)      HEO (Molniya)      DRO (月球)           Deep Space          论文角色                                              
+------------------------------------------------------------------------------------------------------------------------------------------------------
+Step           ★★☆☆☆              ★★☆☆☆              ★★☆☆☆              ★★☆☆☆              ★☆☆☆☆               极端保守对照 — 界定不可超越的位移/DAF上界                          
+Ramp           ★★★★☆              ★★★☆☆              ★★★☆☆              ★★★☆☆              ★☆☆☆☆               LEO工程简化 — 半影时间短时的线性近似                             
+Sinusoidal     ★★★★★              ★★★★★              ★★★★★              ★★★★☆              ★☆☆☆☆               平滑半影过渡 — 最接近物理真实的地影热流模型                           
+Exponential    ★★★☆☆              ★★★☆☆              ★★★☆☆              ★★★★☆              ★★★★★               热惯性等效 — 材料热容平滑效应, 非轨道几何模型                         
+
+=== 论文推荐配置 ===
+  主分析模型:      Sinusoidal (C¹连续, 最接近半影物理)
+  保守上界对照:    Step (理论最坏情况, Boley基准)
+  工程简化对照:    Ramp (展示简化带来的误差)
+  热惯性补充:      Exponential (区别于几何模型的热响应等效)
+
+  DAF-α 曲线:      四类模型全部保留, 通过 α 扫描展示差异
+  二维板主分析:    Sinusoidal + 全板均匀受热 (默认)
+                   Sinusoidal + gradient_x (展开方向, 进阶)
+
+=== 各轨道推荐热流模型 ===
+  LEO (τr≈8s):    主=Sinusoidal, 对照=Step, 简化=Ramp
+  GEO (τr≈120s):  主=Sinusoidal, 对照=Step (Ramp失真较大)
+  HEO (τr≈600s):  主=Sinusoidal, 对照=Step, 拟合=Exponential
+  DRO (τr≈2196s): 主=Sinusoidal, 热惯性=Exponential
+  Deep Space:      Exponential (无地影, 仅姿态/热控变化)
+
+══════════════════════════════════════════
+  分类完成
+══════════════════════════════════════════
+
+=== Part 6: 最终验证 ===
+  Step        : disp=1 DAF=1 freq=1 → ✅ OK
+  Ramp        : disp=1 DAF=1 freq=1 → ✅ OK
+  Sinusoidal  : disp=1 DAF=1 freq=1 → ✅ OK
+  Exponential : disp=1 DAF=1 freq=1 → ✅ OK
+
+  综合: ✅ OK
+
+=== 论文图清单 ===
+  Fig1_heatFlux_q_t:         四类热流 q(t) → Methodology
+  Fig2_w_corner_4models:     位移响应对比 → Results 核心
+  Fig3_spectrum_4models:     位移频谱+固有频率 → Results
+  Fig4_DAF_alpha_frequency:  DAF vs α_dyn + energyRatio → Discussion
+
+  results_data.mat saved.
+
+══════════════════════════════════════════════
+  完成!
+══════════════════════════════════════════════

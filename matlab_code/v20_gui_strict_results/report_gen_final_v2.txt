@@ -1,0 +1,58 @@
+﻿===== Result Summary =====
+
+[01] Boley ��������: 3 images, data=1KB, snap=OK  [PASS]
+[02] �������Է���: 3 images, data=1KB, snap=OK  [PASS]
+[03] ����Աȷ���: 3 images, data=0KB, snap=OK  [PASS]
+[04] ������������: 3 images, data=0KB, snap=OK  [PASS]
+[05] ��������Ա�: 3 images, data=1KB, snap=OK  [PASS]
+[06] ��������ȷ���: 3 images, data=2KB, snap=OK  [PASS]
+[07] �������ܷ���: 3 images, data=167KB, snap=OK  [PASS]
+[08] ����ʱ�����: 3 images, data=116KB, snap=OK  [PASS]
+[09] �����Դ����: 3 images, data=1KB, snap=OK  [PASS]
+[10] ���ϲ��Ϸ���: 3 images, data=1KB, snap=OK  [PASS]
+[11] Hub-Beam ��Ϸ���: 4 images, data=1KB, snap=OK  [PASS]
+
+===== Parameter Comparison =====
+
+Parameter                 | GUI Default               | Previous Script           | Match?
+----------------------------------------------------------------------------------------------------
+���� L                      | 5.91 m                    | 5.91 m                    | MATCH
+ֱ�� D                      | 0.02184 m                 | 0.02184 m                 | MATCH
+��� t                      | 0.000235 m                | 0.0006 m                  | DIFFERENT
+��Ԫ�� Ne                    | 10                        | 10                        | MATCH
+����ģ�� E                    | 193.0 GPa                 | 19.3 GPa                  | DIFFERENT
+�ܶ� rho                    | 7010 kg/m^3               | 7010 kg/m^3               | MATCH
+���ɱ� nu                    | 0.3                       | 0.3                       | MATCH
+����� mu                    | 0.02                      | 0.001                     | DIFFERENT
+������ c                     | 502 J/(kg.K)              | 500 J/(kg.K)              | DIFFERENT
+����ϵ�� k                    | 16.61 W/(m.K)             | 16 W/(m.K)                | DIFFERENT
+������ϵ�� alpha               | 1.613e-5 /K               | 1.692e-5 /K               | DIFFERENT
+������ epsilon               | 0.13                      | 0.13                      | MATCH
+��ʼ�¶� T0                   | 173 K                     | 290 K                     | DIFFERENT
+�������ֵ                     | 1372 W/m^2                | 1350 W/m^2                | DIFFERENT
+��������ʱ��                    | 100 s                     | 100 s                     | MATCH
+ʱ�䲽�� dt                   | 0.1 s                     | 0.25 s                    | DIFFERENT
+����ʱ�� t_end                | 1000 s                    | 200 s                     | DIFFERENT
+����ģʽ                      | ��Ծ(constant)              | constant                  | DIFFERENT
+��������                      | ������ϼ���                    | ������ϼ���                    | MATCH
+��������                      | �ر�                        | �ر�                        | MATCH
+�������ٶ� g                   | 9.81 m/s^2                | 9.81 m/s^2                | MATCH
+���Ԥ��                      | �ֶ�����                      | ֱ�ӵ���presets               | DIFFERENT
+��������                      | �տ�Բ��(Closed)              | closed                    | DIFFERENT
+��������                      | �����񶯷���                    | �Ȳ������                     | DIFFERENT
+����ѡ��                      | User                      | 304SS                     | DIFFERENT
+
+15 parameters differ out of 25.
+
+===== Generating Report =====
+Falling back to Markdown...
+matlab.exe : Word COM failed: Interface.00020952_0000_0000_C000_000000000046 ���Ծ��ж�����: 'Color'��
+At line:1 char:11
++ $output = & "D:\Program Files\MATLAB\R2024a\bin\matlab.exe" -nosplash ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Word COM failed...����: 'Color'��:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Markdown report saved: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\GUI_Reproduction_Report.md
+
+===== Done =====

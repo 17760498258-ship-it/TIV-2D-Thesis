@@ -1,0 +1,12 @@
+=== Validation Report — Iter 1 ===
+
+[Numerical]
+ NaN: 1, Inf: 1
+
+[Physical]
+ qs=43.0163 mm (target 44.0, err 2.3%, pass=1)
+ dyn=0.1769 mm (target 1.177, err 85.0%, pass=0)
+ f_main=8.2958 Hz (target 0.9000, err 821.8%, pass=0)
+ DAF=1.0106, Tmax=388.5 K
+
+[Verdict] ALL_PASS=0

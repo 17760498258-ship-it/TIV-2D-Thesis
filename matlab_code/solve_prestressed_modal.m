@@ -1,0 +1,107 @@
+function result = solve_prestressed_modal(params, N_func, options)
+%SOLVE_PRESTRESSED_MODAL  Prestressed modal analysis for a cantilever beam
+%
+% Solves (K_material + K_geometric) φ = ω² M φ
+% for a beam under variable axial force N(x).
+%
+% Input:
+%   params  — standard parameter struct (from getAnalysisParameters)
+%   N_func  — function handle N(x) returning axial force at position x [N]
+%             (positive = tension, x measured from fixed end)
+%   options — (optional) struct:
+%     .include_geometric_stiffness — default: true
+%     .n_elements  — override params.ne (default: params.ne)
+%
+% Output:
+%   result.frequencies — natural frequencies [Hz] (sorted ascending)
+%   result.omega       — angular frequencies [rad/s]
+%   result.f1_hz       — fundamental frequency [Hz]
+%   result.valid       — true if all frequencies positive
+%   result.Kg_assembled — true if geometric stiffness was used
+%   result.warning     — warning string (empty if OK)
+
+if nargin < 3, options = struct(); end
+
+use_Kg = true;
+if isfield(options, 'include_geometric_stiffness')
+    use_Kg = options.include_geometric_stiffness;
+end
+
+ne = params.ne;
+if isfield(options, 'n_elements'), ne = options.n_elements; end
+
+L_beam = params.l;
+L_elem = L_beam / ne;
+E = params.E;
+rho_val = params.rho;
+A = params.A;
+Iy = pi * params.d^3 * params.thick / 8;  % thin-wall inertia
+
+n_dof = (ne + 1) * 2;  % 2 DOFs per node (v, θ)
+K_mat = zeros(n_dof, n_dof);
+M_mat = zeros(n_dof, n_dof);
+K_geo = zeros(n_dof, n_dof);
+
+% Element stiffness and mass matrices (Euler-Bernoulli beam)
+Ke = (E * Iy / L_elem^3) * ...
+    [12,      6*L_elem,  -12,      6*L_elem;
+     6*L_elem, 4*L_elem^2, -6*L_elem, 2*L_elem^2;
+    -12,     -6*L_elem,   12,     -6*L_elem;
+     6*L_elem, 2*L_elem^2, -6*L_elem, 4*L_elem^2];
+
+Me_consistent = (rho_val * A * L_elem / 420) * ...
+    [156,      22*L_elem,  54,      -13*L_elem;
+     22*L_elem, 4*L_elem^2, 13*L_elem, -3*L_elem^2;
+     54,       13*L_elem, 156,      -22*L_elem;
+    -13*L_elem,-3*L_elem^2,-22*L_elem, 4*L_elem^2];
+
+% Assemble global matrices
+for ie = 1:ne
+    idx = (ie-1)*2+1 : (ie-1)*2+4;
+    K_mat(idx, idx) = K_mat(idx, idx) + Ke;
+    M_mat(idx, idx) = M_mat(idx, idx) + Me_consistent;
+
+    if use_Kg
+        x_start = (ie - 1) * L_elem;  % global x of left node
+        Kg_elem = assemble_geometric_stiffness_beam(L_elem, N_func, x_start);
+        K_geo(idx, idx) = K_geo(idx, idx) + Kg_elem;
+    end
+end
+
+% Add tip mass and rotary inertia to the last node
+tip_dof = (n_dof-1):n_dof;  % last node's v and θ
+M_mat(tip_dof(1), tip_dof(1)) = M_mat(tip_dof(1), tip_dof(1)) + params.Mtip;
+M_mat(tip_dof(2), tip_dof(2)) = M_mat(tip_dof(2), tip_dof(2)) + params.Jtip;
+
+% Apply boundary condition: fixed at x=0 (remove first node DOFs)
+free_dofs = 3:n_dof;
+K_free = K_mat(free_dofs, free_dofs) + K_geo(free_dofs, free_dofs);
+M_free = M_mat(free_dofs, free_dofs);
+
+% Solve generalized eigenvalue problem
+[~, D] = eig(K_free, M_free);
+omega2 = real(diag(D));
+omega2 = omega2(omega2 > 0);  % discard negative eigenvalues (buckled modes)
+omega = sqrt(omega2);
+freq = omega / (2 * pi);
+
+% Sort ascending
+[freq, idx] = sort(freq);
+omega = omega(idx);
+
+result = struct();
+result.valid = ~isempty(freq) && all(isfinite(freq)) && freq(1) > 0;
+result.frequencies = freq;
+result.omega = omega;
+result.f1_hz = NaN;
+if result.valid, result.f1_hz = freq(1); end
+result.Kg_assembled = use_Kg;
+result.n_modes = length(freq);
+result.warning = '';
+
+if ~result.valid
+    result.warning = 'No positive eigenvalues found — structure may be buckled or unstable.';
+elseif any(omega2(free_dofs(1)-2:end) < 0)
+    result.warning = 'Some eigenvalues negative — geometric stiffness may cause instability.';
+end
+end

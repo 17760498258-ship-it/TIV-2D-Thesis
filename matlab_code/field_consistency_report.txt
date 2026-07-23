@@ -1,0 +1,21 @@
+=== V22 FIELD CONSISTENCY REPORT ===
+
+Hub fields accessed in v22 GUI: f1_hub, freq_ratio, stability_note
+hb_info fields in performThermalAnalysis: f1_hub, has_coupling, has_hub_coupling, omega_hub
+
+--- v22 function output fields ---
+compute_hub_beam_frequency_v22 outputs: I_hub, K_HB, K_hb, M_HB, M_hb, f1_cantilever, f1_hub, freq_ratio, has_coupling, has_hub_coupling, hub_participation, k_sada, method, modal_participation, mode_shapes, model_level, n_modes_used, omega_beam, omega_cant, omega_hub, phi_root, stability_note, tip_modal_contrib, version, warning
+
+--- Naming conflict check ---
+  has_hub_coupling vs has_coupling: A=4 files, B=4 files, both=2
+    Files using both: compute_hub_beam_frequency_v22.m, performThermalAnalysis_Enhanced.m
+  M_HB vs M_hb: A=2 files, B=5 files, both=1
+    Files using both: compute_hub_beam_frequency_v22.m
+  K_HB vs K_hb: A=1 files, B=3 files, both=1
+    Files using both: compute_hub_beam_frequency_v22.m
+  energy_static vs disp_sq_static_fraction: A=6 files, B=3 files, both=3
+    Files using both: compute_separation_metrics.m, compute_separation_metrics_v21.m, test_separation_v22.m
+  energy_dynamic vs disp_sq_dynamic_fraction: A=8 files, B=8 files, both=6
+    Files using both: ThermalResponseAnalysisSystem_v22_separation_verified.m, compute_separation_metrics.m, compute_separation_metrics_v21.m, new_separation_callback.m, test_compute_separation_metrics.m, test_separation_v22.m
+
+=== SCAN COMPLETE ===

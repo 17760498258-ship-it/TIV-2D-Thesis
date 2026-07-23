@@ -1,0 +1,151 @@
+%% ===== 轨道对比分析回调 (v22 final) =====
+function orbitComparisonCallback(~, ~)
+% [v22] Fixed: table alignment, literature reference mode, time units, risk language
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+f1 = modal.frequencies(1); omega1 = modal.omega(1);
+
+% Use literature reference mode for better accuracy
+orbit_mode = 'literature_reference';  % or 'geometry_model'
+
+orbits = {'LEO','SSO','MEO','GEO','DRO'};
+orb_labels = {'LEO','SSO','MEO','GEO','DRO'};
+nO = length(orbits);
+
+% Pre-allocate
+period_min = zeros(1,nO); umbra_min = zeros(1,nO);
+penumbra_s = zeros(1,nO); tau_r_used = zeros(1,nO);
+B_cla = zeros(1,nO); B_RSS = zeros(1,nO);
+DAF_cla = zeros(1,nO); DAF_RSS = zeros(1,nO);
+regions = cell(1,nO); data_src = cell(1,nO); valid_fl = true(1,nO);
+warnings = cell(1,nO);
+
+% Compute once
+tau_th = evaluate_boley(params, modal).tau_th_classical;
+B_classical = omega1 * tau_th;
+DAF_classical = 1 + 1/sqrt(1+B_classical^2);
+
+for i = 1:nO
+    orb_name = orbits{i};
+    switch orb_name
+        case 'LEO'
+            % Jiang et al. reference values
+            period_min(i) = 5687/60;   % ~94.8 min
+            umbra_min(i)  = 2146/60;   % ~35.8 min
+            penumbra_s(i) = 9;         % 9 s
+            data_src{i} = 'Jiang reference';
+        case 'SSO'
+            % Representative SSO
+            period_min(i) = 5800/60;
+            umbra_min(i)  = 2100/60;
+            penumbra_s(i) = 10;
+            data_src{i} = 'Representative SSO (NOT Jiang)';
+        case 'MEO'
+            period_min(i) = 43200/60;
+            umbra_min(i)  = 4500/60;
+            penumbra_s(i) = 45;
+            data_src{i} = 'Representative GPS orbit (NOT Jiang)';
+        case 'GEO'
+            period_min(i) = 86400/60;
+            umbra_min(i)  = 3860/60;
+            penumbra_s(i) = 150;
+            data_src{i} = 'Jiang reference';
+        case 'DRO'
+            % WARNING: DRO is a three-body orbit, NOT a simple Earth-centered circle
+            period_min(i) = 1209600/60;  % ~14 days
+            umbra_min(i)  = 17280/60;
+            penumbra_s(i) = 2196;
+            data_src{i} = 'Jiang reference (CR3BP, NOT two-body)';
+            warnings{i} = 'DRO is Earth-Moon CR3BP orbit. Do NOT use two-body formula.';
+        otherwise
+            valid_fl(i) = false;
+    end
+
+    tau_r_used(i) = penumbra_s(i);
+    B_cla(i) = B_classical;
+    DAF_cla(i) = DAF_classical;
+
+    % RSS computation
+    tau_RSS = hypot(tau_th, tau_r_used(i));
+    B_RSS(i) = omega1 * tau_RSS;
+    DAF_RSS(i) = 1 + 1/sqrt(1+B_RSS(i)^2);
+
+    % Region
+    if B_RSS(i) < 1; regions{i} = 'Dynamic';
+    elseif B_RSS(i) < 10; regions{i} = 'Transition';
+    else; regions{i} = 'Quasi-static'; end
+end
+
+% ==== Figure (a): Boley Number ====
+cla(ax_orb_boley); hold(ax_orb_boley, 'on');
+yline(ax_orb_boley, B_classical, 'b--', sprintf('Classical B=%.1f',B_classical), 'LineWidth',1.5);
+bar(ax_orb_boley, 1:nO, B_RSS, 'FaceColor', [0.8 0.3 0.3]);
+yline(ax_orb_boley, 1, 'r--', 'B=1', 'LineWidth',1);
+yline(ax_orb_boley, 10, 'k:', 'B=10', 'LineWidth',1);
+set(ax_orb_boley, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+set(ax_orb_boley, 'YScale', 'log');
+ylabel(ax_orb_boley, 'Boley Number');
+legend(ax_orb_boley, {sprintf('Classical B=%.1f',B_classical),'RSS B'}, 'Location','best','Box','off');
+title(ax_orb_boley, '(a) Boley Number (RSS, tau_r=penumbra)');
+grid(ax_orb_boley, 'on'); hold(ax_orb_boley, 'off');
+
+% ==== Figure (b): DAF ====
+cla(ax_orb_daf); hold(ax_orb_daf, 'on');
+yline(ax_orb_daf, DAF_classical, 'b--', sprintf('Classical DAF=%.4f',DAF_classical), 'LineWidth',1.5);
+bar(ax_orb_daf, 1:nO, DAF_RSS, 'FaceColor', [0.3 0.5 0.8]);
+yline(ax_orb_daf, 1.0, 'k:', 'DAF=1', 'LineWidth',1);
+set(ax_orb_daf, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+ylim(ax_orb_daf, [0.99, 1.13]);
+ylabel(ax_orb_daf, 'DAF');
+legend(ax_orb_daf, {sprintf('Classical DAF=%.4f',DAF_classical),'RSS DAF'}, 'Location','best','Box','off');
+title(ax_orb_daf, '(b) DAF (RSS)');
+grid(ax_orb_daf, 'on'); hold(ax_orb_daf, 'off');
+
+% ==== Figure (c): Penumbra Duration ====
+cla(ax_orb_eclipse); hold(ax_orb_eclipse, 'on');
+bar(ax_orb_eclipse, 1:nO, penumbra_s, 'FaceColor', [0.9 0.5 0.1]);
+set(ax_orb_eclipse, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+set(ax_orb_eclipse, 'YScale', 'log');
+ylabel(ax_orb_eclipse, 'Penumbra Duration (s)');
+title(ax_orb_eclipse, '(c) Penumbra Duration (= tau_r used for B_RSS)');
+grid(ax_orb_eclipse, 'on'); hold(ax_orb_eclipse, 'off');
+
+% ==== Table ====
+T = cell(nO, 10);
+for i = 1:nO
+    T{i,1} = orb_labels{i};
+    T{i,2} = sprintf('%.0f', period_min(i));
+    T{i,3} = sprintf('%.0f', umbra_min(i));
+    T{i,4} = sprintf('%.0f', penumbra_s(i));
+    T{i,5} = sprintf('%.2f', B_cla(i));
+    T{i,6} = sprintf('%.2f', B_RSS(i));
+    T{i,7} = sprintf('%.4f', DAF_RSS(i));
+    T{i,8} = regions{i};
+    T{i,9} = data_src{i};
+    if ~isempty(warnings{i})
+        T{i,10} = warnings{i};
+    else
+        T{i,10} = '';
+    end
+end
+orbResultTable.Data = T;
+
+% ==== Summary ====
+orbDetailText.Value = {
+    '===== Orbit Comparison (v22) ====='; '';
+    sprintf('Classical: tau_th=%.1f s, B=%.2f, DAF=%.4f', tau_th, B_classical, DAF_classical);
+    sprintf('f1=%.6f Hz, omega1=%.4f rad/s', f1, omega1); '';
+    '--- Key notes ---';
+    '1. B_RSS uses penumbra duration as tau_r.';
+    '2. Timescale classification is NOT absolute TIV risk.';
+    '3. FEM response needed for actual dynamic assessment.';
+    '4. DRO uses Jiang CR3BP reference — NOT two-body.';
+    '5. SSO/MEO are representative examples.';
+    ''; '--- Journal ---';
+    'Jiang et al. Int. J. Aeronaut. Space Sci.';
+};
+
+tabGroup.SelectedTab = orbitCompTab;
+statusText.Value = {sprintf('[Orbit v22] tau_th=%.1fs | B_RSS: %.1f-%.1f | penumbra: %.0f-%.0fs', ...
+    tau_th, min(B_RSS), max(B_RSS), min(penumbra_s), max(penumbra_s))};
+end

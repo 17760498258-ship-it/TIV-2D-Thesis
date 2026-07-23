@@ -1,0 +1,22 @@
+﻿Starting GUI...
+Triggering: ִ��Hub��Ϸ���
+Axes found: 3
+OK: D:/CC����matlab/TIV_manuscript_Code/matlab_code/v20_gui_strict_results/figures/Fig11_Hub_Beam_Coupling_Analysis_test_2.png
+[����: ִ�� 'onCleanup' ����������ʱ���������´���:
+����ʹ�� matlab.graphics.internal.export.Exporter.errorIfFigureNotValid
+�޷���ӡ����������ͼ�������ݣ���Ϊͼ����Ч���ѹرա�
+
+���� matlab.graphics.internal.export.Exporter/postExportCleanup
+
+���� matlab.graphics.internal.export.Exporter>@()obj.postExportCleanup(pj)
+
+���� onCleanup/delete (�� 25 ��)
+            obj.task();
+
+���� matlab.graphics.internal.export.Exporter/process
+
+���� matlab.graphics.internal.export.exportTo
+
+���� exportgraphics] 
+FAIL: �޷���ӡ����������ͼ�������ݣ���Ϊͼ����Ч���ѹرա�
+DONE

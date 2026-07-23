@@ -1,0 +1,5 @@
+Model,RiseDef,RMS_qs_mm,RMS_dyn_mm,eta_post,Class,DAF_theory,DAF_ext,P_dyn_pct,C_dyn_pct,Valid,RecErr
+Step,step (0s),181.9647,18.4718,0.1015,Mixed,1.0509,1.1044,1.0200%,1.0058%,OK,0.00e+00
+Linear,linear ramp,172.3259,1.2374,0.0072,QS-dominated,N/A (non-step),N/A,0.0052%,0.0051%,OK,0.00e+00
+Sine,half-sine transition,180.7678,1.8641,0.0103,QS-dominated,N/A (non-step),N/A,0.0106%,0.0106%,OK,0.00e+00
+Exp,exponential (4*tau),213.4387,3.6404,0.0171,QS-dominated,N/A (non-step),N/A,0.0291%,0.0291%,OK,0.00e+00

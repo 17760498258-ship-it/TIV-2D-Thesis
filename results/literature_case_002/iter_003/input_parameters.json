@@ -1,0 +1,55 @@
+{
+  "case_id": "case_002",
+  "source": {
+    "title": "Experimental investigation of heat flux characteristics on the thermally induced vibration of a slender thin-walled beam",
+    "authors": "Fan C, Bi Y Q, Wang J, et al.",
+    "year": 2020,
+    "journal": "International Journal of Applied Mechanics, 12(5): 2050053",
+    "doi": "10.1142/S1758825120500532"
+  },
+  "structure": {
+    "type": "1D_beam_thin_walled_tube",
+    "geometry": {
+      "L": {"value": 2.05, "unit": "m", "source": "literature"},
+      "d": {"value": 0.015, "unit": "m", "source": "estimated", "note": "exact diameter from paper"},
+      "thick": {"value": 0.00015, "unit": "m", "source": "estimated", "note": "exact wall thickness from paper"},
+      "ne": {"value": 10, "unit": "-", "source": "convergence"},
+      "A": {"value": null, "unit": "m2", "source": "derived"},
+      "BC": "cantilever",
+      "Mtip": {"value": 0, "unit": "kg", "source": "literature"},
+      "Jtip": {"value": 0, "unit": "kg_m2", "source": "literature"}
+    }
+  },
+  "material": {
+    "E": {"value": 193e9, "unit": "Pa", "source": "estimated", "note": "stainless steel"},
+    "rho": {"value": 7010, "unit": "kg_m3", "source": "estimated"},
+    "nu": {"value": 0.3, "unit": "-", "source": "estimated"},
+    "mu": {"value": 0.005, "unit": "-", "source": "estimated"},
+    "alpha": {"value": 1.613e-5, "unit": "per_K", "source": "estimated"},
+    "k": {"value": 16.61, "unit": "W_per_mK", "source": "estimated"},
+    "c": {"value": 502, "unit": "J_per_kgK", "source": "estimated"},
+    "epsilon": {"value": 0.13, "unit": "-", "source": "estimated"},
+    "T0": {"value": 293, "unit": "K", "source": "estimated", "note": "room temperature"}
+  },
+  "thermal_load": {
+    "mode": "linear",
+    "I_max_T1": {"value": 2030, "unit": "W_per_m2", "source": "literature"},
+    "I_max_T2": {"value": 2706, "unit": "W_per_m2", "source": "literature"},
+    "rise_time": {"value": 5, "unit": "s", "source": "estimated", "note": "moving shutter method"},
+    "cyclic": false
+  },
+  "solver": {
+    "dt": {"value": 0.05, "unit": "s", "source": "convergence"},
+    "t_end": {"value": 300, "unit": "s", "source": "estimated"},
+    "coupled": true,
+    "analysis_type": "vibration"
+  },
+  "target_results": {
+    "Type1_dynamic_amplitude": {"value": 0.070, "unit": "mm", "tolerance_pct": 30, "note": "trend only, experimental conditions differ"},
+    "Type2_dynamic_amplitude": {"value": 0.118, "unit": "mm", "tolerance_pct": 30},
+    "frequency": {"value": 0.90, "unit": "Hz", "tolerance_pct": 15},
+    "response_type": "thermally_induced_vibration"
+  },
+  "uncertain_parameters": ["diameter", "wall_thickness", "rise_time", "damping"],
+  "reproducibility": "trend_only"
+}

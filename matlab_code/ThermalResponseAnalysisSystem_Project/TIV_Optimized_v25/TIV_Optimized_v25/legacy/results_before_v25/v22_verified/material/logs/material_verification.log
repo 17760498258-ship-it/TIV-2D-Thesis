@@ -1,0 +1,76 @@
+
+========== MATERIAL v24 VERIFICATION ==========
+
+Test 1: PROPERTY_AUDIT mode...
+  T_ref=293 K, T_range=[200,500], 5 materials
+  PASS
+
+Test 2: Table columns...
+  PASS (15 columns)
+
+Test 3: Temperature ranges...
+  wang2022_304ss            valid: [348, 398] K  pub=0
+  liyan2014_ss              valid: [200, 500] K  pub=1
+  al6061_ref                valid: [200, 500] K  pub=1
+  generic_cfrp_estimate     valid: [NaN, NaN] K  pub=0
+  becu_unverified           valid: [NaN, NaN] K  pub=0
+  PASS (304SS at 293K correctly flagged EXTRAPOLATED)
+
+Test 4: Publication-ready materials...
+  liyan2014_ss              PUBLICATION_READY
+  al6061_ref                PUBLICATION_READY
+  PASS
+
+Test 5: Thermal diffusivity formula...
+  PASS
+
+Test 6: Specific modulus formula...
+  PASS
+
+Test 7: NaN vs 0 handling...
+  PASS (Be-Cu all NaN)
+
+Test 8: B_RSS screening values...
+  liyan2014_ss              B_RSS=36.13  tau_th=25.26s  f1=0.055747Hz
+  al6061_ref                B_RSS=20.97  tau_th=1.85s  f1=0.033364Hz
+  PASS
+
+Test 9: CFRP not ranked with metals...
+  FAIL: CFRP must not be isotropic
+
+Test 10: SCI figure export...
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_material_sci_v24 (第 185 行)
+位置: run_material_verification_v24 (第 171 行)
+位置: run (第 112 行)] 
+[plot_material_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\material\figures\material_properties_T_dependent.{png,tif,pdf}
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_material_sci_v24 (第 185 行)
+位置: run_material_verification_v24 (第 171 行)
+位置: run (第 112 行)] 
+[plot_material_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\material\figures\material_derived_indicators.{png,tif,pdf}
+[plot_material_sci_v24] Done. 2 verified materials plotted.
+  material_properties_T_dependent.png: OK
+  material_derived_indicators.png: OK
+  PASS
+
+Test 11: CSV export...
+  PASS
+
+Test 12: MAT export...
+  PASS
+
+Test 13: Summary export...
+  PASS
+
+Test 14: No out-of-range as VERIFIED...
+  wang2022_304ss            correctly flagged (293K outside [348,398])
+  PASS
+
+========== RESULTS: 13 passed, 1 failed ==========

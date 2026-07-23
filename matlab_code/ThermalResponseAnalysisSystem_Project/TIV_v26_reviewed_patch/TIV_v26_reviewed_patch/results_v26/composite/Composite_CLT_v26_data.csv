@@ -1,0 +1,7 @@
+Layup,Nply,Thickness_mm,Ex_GPa,Ey_GPa,Gxy_GPa,nu_xy,alpha_x_uK,alpha_y_uK,alpha_xy_uK,kappa_x_per_mK,kappa_y_per_mK,kappa_xy_per_mK,chi_A,chi_B,chi_D,Symmetric,Balanced,Valid,Publishable,Warning
+UD [0]4,4,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD
+UD [90]4,4,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD
+[0/90]s,4,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD
+[+45/-45]s,4,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD
+[0/+45/-45/90]s,8,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD
+[0/90/0/90],4,0.2,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,NaN,0,0,0,0,MISSING_VERIFIED_PLY_CARD

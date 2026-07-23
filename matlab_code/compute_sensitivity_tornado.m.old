@@ -1,0 +1,108 @@
+function sens = compute_sensitivity_tornado(params, f1)
+% compute_sensitivity_tornado — 参数灵敏度 Tornado 分析 (v21 新增)
+%
+% 参考文献:
+%   范立佳 (2010). 大型柔性航天结构热致响应的稳健性优化设计. 清华大学博士论文.
+%   — PSFEM 识别关键灵敏参数, 优化后响应标准差降低 90-93%
+%
+%   王宇嘉 et al. (2025). 大型空间薄膜天线在轨热致振动分析.
+%   — 参数化排序: 阻尼 > 尺寸 > CTE > 密度
+%
+% 输入:
+%   params — 基准参数结构体
+%   f1     — 结构基频 (Hz)
+%
+% 输出:
+%   sens — 结构体: .names, .base_values, .B_low, .B_high,
+%          .DAF_low, .DAF_high, .eta_low, .eta_high,
+%          .ranking_B, .ranking_DAF, .recommendations
+
+% 8个关键参数及其变动比例
+sens.names = {'长度 L', '直径 D', '壁厚 t', '弹性模量 E', ...
+              '热膨胀 α', '导热系数 k', '阻尼比 μ', 'τ_r 上升时间'};
+sens.fields = {'l', 'd', 'thick', 'E', 'alpha', 'k', 'mu', 'heat_flux_rise_time'};
+sens.units  = {'m', 'm', 'm', 'GPa', '/K', 'W/mK', '-', 's'};
+
+delta = 0.30;  % ±30%
+nP = length(sens.fields);
+
+% 基准值
+base_vals = zeros(1, nP);
+for i = 1:nP
+    fld = sens.fields{i};
+    if isfield(params, fld)
+        base_vals(i) = params.(fld);
+    end
+end
+sens.base_values = base_vals;
+
+% 基准指标
+eb_base = compute_effective_boley_analytical(params, f1);
+B_base  = eb_base.B_effective;
+DAF_base = eb_base.DAF_effective;
+
+% 扫描
+sens.B_low   = zeros(1, nP);
+sens.B_high  = zeros(1, nP);
+sens.DAF_low = zeros(1, nP);
+sens.DAF_high = zeros(1, nP);
+sens.delta_B_pct = zeros(1, nP);
+sens.delta_DAF_pct = zeros(1, nP);
+
+for i = 1:nP
+    fld = sens.fields{i};
+    if ~isfield(params, fld); continue; end
+    base_val = params.(fld);
+
+    % 低值 (-30%)
+    ps_low = params;
+    if base_val ~= 0
+        ps_low.(fld) = base_val * (1 - delta);
+    end
+    % 特殊处理: A = pi*d*t 联动
+    if strcmp(fld, 'd') || strcmp(fld, 'thick')
+        ps_low.A = pi * ps_low.d * ps_low.thick;
+    end
+    eb_low = compute_effective_boley_analytical(ps_low, f1);
+    sens.B_low(i)   = eb_low.B_effective;
+    sens.DAF_low(i) = eb_low.DAF_effective;
+
+    % 高值 (+30%)
+    ps_high = params;
+    ps_high.(fld) = base_val * (1 + delta);
+    if strcmp(fld, 'd') || strcmp(fld, 'thick')
+        ps_high.A = pi * ps_high.d * ps_high.thick;
+    end
+    eb_high = compute_effective_boley_analytical(ps_high, f1);
+    sens.B_high(i)   = eb_high.B_effective;
+    sens.DAF_high(i) = eb_high.DAF_effective;
+
+    % 变动百分比
+    sens.delta_B_pct(i)   = abs(sens.B_high(i) - sens.B_low(i)) / max(B_base, 1e-6) * 100;
+    sens.delta_DAF_pct(i) = abs(sens.DAF_high(i) - sens.DAF_low(i)) / max(DAF_base, 1e-6) * 100;
+end
+
+% 排序 (按 Boley 灵敏度降序)
+[~, sens.ranking_B] = sort(sens.delta_B_pct, 'descend');
+[~, sens.ranking_DAF] = sort(sens.delta_DAF_pct, 'descend');
+
+% 工程建议
+sens.recommendations = cell(nP, 1);
+for i = 1:nP
+    rank_i = find(sens.ranking_B == i);
+    pct = sens.delta_B_pct(i);
+    if rank_i <= 2
+        sens.recommendations{i} = sprintf('★ 最敏感参数 #%d — 设计/制造需严格控制', rank_i);
+    elseif rank_i <= 4
+        sens.recommendations{i} = sprintf('● 中等敏感 #%d — 材料/工艺选型需关注', rank_i);
+    else
+        sens.recommendations{i} = sprintf('○ 低敏感 #%d — 对TIV影响较小', rank_i);
+    end
+end
+
+% 存储基准
+sens.B_base   = B_base;
+sens.DAF_base = DAF_base;
+sens.f1       = f1;
+sens.params   = params;
+end

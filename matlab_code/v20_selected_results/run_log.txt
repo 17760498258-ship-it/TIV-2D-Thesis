@@ -1,0 +1,92 @@
+╔══════════════════════════════════════════╗
+║  v20 指定功能批量运行 — 2026-07-06 14:08 ║
+╚══════════════════════════════════════════╝
+
+
+[1/11] Boley Parameter Analysis...
+  PASS: B_eff=9.3(DC1.0)->36.8(DC100.0), DAF=1.1068->1.0271
+
+[2/11] Material Property Analysis...
+  PASS
+
+[3/11] Orbit Comparison Analysis...
+  PASS
+
+[4/11] Gravity Correction Analysis...
+  PASS
+
+[5/11] Separation Metric Comparison...
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: run_v20_selected_functions (第 100 行)] 
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: run_v20_selected_functions (第 100 行)] 
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: run_v20_selected_functions (第 100 行)] 
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: run_v20_selected_functions (第 100 行)] 
+  PASS
+
+[6/11] Parameter Sensitivity Analysis...
+  PASS
+
+[7/11] Computational Performance Analysis...
+  PASS
+
+[8/11] Escape Time Analysis...
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>flutter_analysis_module (第 1737 行)
+位置: performThermalAnalysis_Enhanced (第 102 行)
+位置: run_v20_selected_functions (第 143 行)] 
+  PASS
+
+[9/11] Multi-Radiation Source Analysis...
+  PASS
+
+[10/11] Composite Material Analysis...
+  PASS
+
+[11/11] Hub-Beam Coupling Analysis...
+  PASS
+
+╔══════════════════════════════════════════╗
+║  BATCH RUN COMPLETE                       ║
+║  Figures: 20                              ║
+╚══════════════════════════════════════════╝
+
+Summary:
+  [1] PASS: B_eff range: 9.3-36.8
+  [2] PASS: 304SS k=15.8-16.8, Al k=120-180
+  [3] PASS: LEO B=9.8, GEO B=54.2, DRO B=782.4
+  [4] PASS: Horizontal Cf=2.24, Suspended Cf=0.98
+  [5] PASS: eta: Step=9.75, Exp=2.63, Linear=0.14
+  [6] PASS: #1 τ_r 上升时间=56%, #2 直径 D=8%
+  [7] PASS: Fixed=2400, Adaptive~1080, Speedup=2.2x
+  [8] PASS: has_escape=0, severity=无逃逸 — 全程稳定
+  [9] PASS: LEO total=1410 W/m2 (solar=964+IR=165+albedo=281)
+  [10] PASS: [45/-45]s: E=63 GPa, alpha=0.65e-6, alpha/k=0.07
+  [11] PASS: k=1e3: ratio=0.995, k=1e6: ratio=0.995
+
+Total: 11 passed, 0 failed

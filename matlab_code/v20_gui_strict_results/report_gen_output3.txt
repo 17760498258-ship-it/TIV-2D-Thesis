@@ -1,0 +1,13 @@
+﻿matlab.exe : {����ʹ�� struct
+At line:1 char:11
++ $output = & "D:\Program Files\MATLAB\R2024a\bin\matlab.exe" -nosplash ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({����ʹ�� struct:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+�ֶ����� "���� L" ��Ч��
+
+���� generate_final_report (�� 12 ��)
+    gui_defaults = struct(...
+} 
+ERROR: MATLAB error Exit Status: 0x00000001

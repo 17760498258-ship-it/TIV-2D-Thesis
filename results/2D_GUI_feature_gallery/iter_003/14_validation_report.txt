@@ -1,0 +1,63 @@
+========================================================
+  2D Plate TIV — Feature Gallery Validation Report
+  Iter 003  |  28-Jun-2026 00:36:50
+========================================================
+
+[Parameters]
+  Geometry: 2.00 x 1.00 m, h=3.00 mm, BC=cantilever, mesh 10 x 5
+  Material: E=70 GPa, k=237 W/(m.K), alpha=2.36e-05 /K
+  Thermal: I_max=1350 W/m2, mode=step, sun_angle=60 deg
+  Solver: dt=0.0200 s, t_end=15 s, steps=751
+
+[Model Assumptions]
+  1. Grillage (beam grid) for plate bending
+  2. Transient through-thickness 2-node thermal model
+  3. No in-plane heat conduction (uniform T)
+  4. One-way thermo-structural coupling
+
+[Results]
+  Max Temperature:          294.03 K
+  Max Total Displacement:   1.6286 mm
+  Steady Thermal Deflection: 1.5230 mm
+  Dynamic Vibration Amplitude: 0.0000 mm
+  Dominant Frequency (FFT):  24.2676 Hz
+  FEM f1:                   1.6209 Hz
+  Leissa f1 (est):          0.6453 Hz
+  Max Displacement Location: corner (2.00, 1.00) m
+  DAF (max/qs):             1.0693
+  Boley B0 (est):           0.0935 (Dynamic)
+  Compute Time:             0.27 s
+
+[Unit Check]
+  Length: m, Displacement: mm, Temperature: K, Heat flux: W/m2 — OK
+
+[Sanity]
+  qs > 0: 1
+  dyn >= 0: 1
+  max >= qs: 1
+  f > 0: 1
+  T_max > T0: 1
+
+[Known Issues]
+  1. Temperature field is uniform (no in-plane conduction)
+  2. dyn ~ 0 for thin Al plates at solar constant
+  3. Grillage stiffness ~2-3x higher than true plate
+  4. Gravity effect shown via coupled/uncoupled proxy
+  5. Eclipse mode = step (not separately implemented)
+
+[Feature Coverage]
+  01_*: GENERATED
+  02_*: GENERATED
+  03_*: GENERATED
+  04_*: GENERATED
+  05_*: GENERATED
+  06_*: GENERATED
+  07_*: GENERATED
+  08_*: GENERATED
+  09_*: GENERATED
+  10_*: GENERATED
+  11_*: GENERATED
+  12_*: GENERATED
+  13_*: GENERATED
+  14_*: GENERATED
+========================================================

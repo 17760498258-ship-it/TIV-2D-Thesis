@@ -1,0 +1,148 @@
+%% ===== 参数灵敏度分析回调 (v22) =====
+function sensitivityAnalysisCallback(~, ~)
+% [v22 FIXED] Tornado label ordering, color direction, signed sensitivity, CTE/damping N/A
+params = getAnalysisParamsSafe();
+modal = solve_structural_modes(params);
+
+delta = 0.30;
+param_names = {'Length L','Diameter D','Wall t','Young E','CTE alpha',...
+    'Conductivity k','Specific heat c','Density rho','Damping mu',...
+    'Emissivity eps','Tip mass Mt','Tip inertia Jt','Rise time tau_r','Heat flux max'};
+param_fields = {'l','d','thick','E','alpha','k','c','rho','mu',...
+    'epsilon','Mtip','Jtip','heat_flux_rise_time','heat_flux_max'};
+nP = length(param_fields);
+
+% Get baseline
+sens = compute_sensitivity_v22(params, modal, struct('delta',delta));
+B_base = sens.base.B; DAF_base = sens.base.DAF; f1_base = sens.base.f1;
+
+%% Build arrays
+B_low = sens.B_low; B_high = sens.B_high;
+delta_B_pct = sens.delta_B_pct;
+ranking_B = sens.ranking_B;
+
+% DAF from B
+DAF_low = 1 + 1./sqrt(1 + B_low.^2);
+DAF_high = 1 + 1./sqrt(1 + B_high.^2);
+delta_DAF_pct = abs(DAF_high - DAF_low) ./ max(DAF_base, 1e-6) * 100;
+
+% Signed sensitivity
+S_central = nan(1,nP);
+for i = 1:nP
+    if ~isnan(B_low(i)) && ~isnan(B_high(i)) && B_base > 0
+        S_central(i) = (B_high(i) - B_low(i)) / (2*delta*B_base);
+    end
+end
+
+% Determine which params are B-invariant
+B_invariant = {'alpha','mu'};  % These don't affect B but DO affect TIV response
+
+%% ==== Figure (a): B_RSS Tornado (FIXED label ordering) ====
+cla(ax_sens_B); hold(ax_sens_B, 'on');
+for r = 1:nP
+    i = ranking_B(r);
+    y_pos = r;  % [v22 FIX] top rank at top (y=1)
+    % Line from low to high
+    plot(ax_sens_B, [B_low(i), B_high(i)], [y_pos, y_pos], 'k-', 'LineWidth', 3);
+    plot(ax_sens_B, B_base, y_pos, 'k.', 'MarkerSize', 12);
+    % BLUE = low (always)
+    plot(ax_sens_B, B_low(i), y_pos, 's', 'Color', [0.2 0.4 0.8], ...
+        'MarkerSize', 8, 'MarkerFaceColor', [0.2 0.4 0.8]);
+    % RED = high (always)
+    plot(ax_sens_B, B_high(i), y_pos, 's', 'Color', [0.8 0.3 0.2], ...
+        'MarkerSize', 8, 'MarkerFaceColor', [0.8 0.3 0.2]);
+    % Numeric labels
+    text(ax_sens_B, B_low(i) - 0.02*(B_high(i)-B_low(i)+1), y_pos, ...
+        sprintf('%.1f', B_low(i)), 'HorizontalAlignment', 'right', 'FontSize', 7);
+    text(ax_sens_B, B_high(i) + 0.02*(B_high(i)-B_low(i)+1), y_pos, ...
+        sprintf('%.1f', B_high(i)), 'HorizontalAlignment', 'left', 'FontSize', 7);
+end
+xline(ax_sens_B, B_base, 'k--', 'LineWidth', 1);
+set(ax_sens_B, 'YTick', 1:nP, 'YTickLabel', param_names(ranking_B), 'YDir', 'reverse');
+title(ax_sens_B, sprintf('(a) B_{RSS} Sensitivity (S_central, B_0=%.1f, tau_r=%.0fs)', B_base, params.heat_flux_rise_time));
+xlabel(ax_sens_B, 'B_{RSS}  |  Blue=0.7p_0  Red=1.3p_0  Dot=baseline');
+grid(ax_sens_B, 'on'); hold(ax_sens_B, 'off');
+
+%% ==== Figure (b): DAF (derived from B — NOT independent) ====
+cla(ax_sens_DAF); hold(ax_sens_DAF, 'on');
+for r = 1:nP
+    i = ranking_B(r);
+    y_pos = r;
+    plot(ax_sens_DAF, [DAF_low(i), DAF_high(i)], [y_pos, y_pos], 'k-', 'LineWidth', 3);
+    plot(ax_sens_DAF, DAF_base, y_pos, 'k.', 'MarkerSize', 12);
+    plot(ax_sens_DAF, DAF_low(i), y_pos, 's', 'Color', [0.2 0.4 0.8], ...
+        'MarkerSize', 8, 'MarkerFaceColor', [0.2 0.4 0.8]);
+    plot(ax_sens_DAF, DAF_high(i), y_pos, 's', 'Color', [0.8 0.3 0.2], ...
+        'MarkerSize', 8, 'MarkerFaceColor', [0.8 0.3 0.2]);
+    d_range = DAF_high(i) - DAF_low(i) + 0.001;
+    text(ax_sens_DAF, DAF_low(i) - 0.02*d_range, y_pos, sprintf('%.4f', DAF_low(i)), ...
+        'HorizontalAlignment', 'right', 'FontSize', 7);
+    text(ax_sens_DAF, DAF_high(i) + 0.02*d_range, y_pos, sprintf('%.4f', DAF_high(i)), ...
+        'HorizontalAlignment', 'left', 'FontSize', 7);
+end
+xline(ax_sens_DAF, DAF_base, 'k--', 'LineWidth', 1);
+set(ax_sens_DAF, 'YTick', 1:nP, 'YTickLabel', param_names(ranking_B), 'YDir', 'reverse');
+title(ax_sens_DAF, '(b) DAF (algebraically derived from B — NOT independent metric)');
+xlabel(ax_sens_DAF, 'DAF = 1+1/sqrt(1+B^2)  |  Blue=0.7p_0  Red=1.3p_0');
+grid(ax_sens_DAF, 'on'); hold(ax_sens_DAF, 'off');
+
+%% ==== Figure (c): Signed sensitivity bar chart ====
+cla(ax_sens_rank);
+pct_sorted = delta_B_pct(ranking_B);
+names_sorted = param_names(ranking_B);
+S_sorted = S_central(ranking_B);
+cols_r = zeros(nP, 3);
+for r = 1:nP
+    absS = abs(S_sorted(r));
+    if absS >= 1; cols_r(r,:) = [0.8 0.2 0.2];
+    elseif absS >= 0.5; cols_r(r,:) = [0.9 0.7 0.1];
+    elseif absS >= 0.1; cols_r(r,:) = [0.2 0.6 0.2];
+    else; cols_r(r,:) = [0.6 0.6 0.6];
+    end
+end
+hold(ax_sens_rank, 'on');
+b = barh(ax_sens_rank, 1:nP, S_sorted, 'FaceColor', 'flat');
+for r = 1:nP; b.CData(r,:) = cols_r(r,:); end
+set(ax_sens_rank, 'YTick', 1:nP, 'YTickLabel', names_sorted, 'YDir', 'reverse');
+xlabel(ax_sens_rank, 'S_{central} = (B_{high}-B_{low})/(2\delta B_0)  (signed)');
+title(ax_sens_rank, sprintf('(c) Signed Normalized Sensitivity |delta|=%.0f%%', delta*100));
+xline(ax_sens_rank, 0, 'k-', 'LineWidth', 1);
+grid(ax_sens_rank, 'on'); hold(ax_sens_rank, 'off');
+
+%% ==== (d) Summary table ====
+Tbl = cell(nP, 10);
+for r = 1:nP
+    i = ranking_B(r);
+    Tbl{r,1} = sprintf('#%d', r);
+    Tbl{r,2} = param_names{i};
+    Tbl{r,3} = sprintf('%.1f', B_low(i));
+    Tbl{r,4} = sprintf('%.1f', B_high(i));
+    Tbl{r,5} = sprintf('%.0f%%', delta_B_pct(i));
+    Tbl{r,6} = sprintf('%+.2f', S_central(i));
+    Tbl{r,7} = iif_sens_str(ismember(param_fields{i}, B_invariant), 'N/A (B-invariant)', ...
+        iif_sens_str(abs(S_central(i))>=1,'High',...
+        iif_sens_str(abs(S_central(i))>=0.5,'Medium',...
+        iif_sens_str(abs(S_central(i))>=0.1,'Low','Negligible'))));
+    Tbl{r,8} = get_sens_note(param_fields{i});
+end
+sensResultTable.Data = Tbl;
+
+tabGroup.SelectedTab = sensitivityTab;
+statusText.Value = {sprintf('[Sensitivity v22] OAT +/-%.0f%% | B_RSS=%.1f | tau_r=%.0fs | Top: %s (S=%+.2f)', ...
+    delta*100, B_base, params.heat_flux_rise_time, param_names{ranking_B(1)}, S_central(ranking_B(1)))};
+end
+
+function s = iif_sens_str(cond, t, f)
+if cond; s = t; else; s = f; end
+end
+
+function note = get_sens_note(fld)
+switch fld
+    case 'alpha'; note = '[NOTE] B-invariant. Affects thermal moment & displacement.';
+    case 'mu';    note = '[NOTE] B-invariant. Affects dynamic RMS & decay time.';
+    case 'heat_flux_rise_time'; note = 'Dominates RSS tau_eff at tau_r=100s.';
+    case 'heat_flux_max'; note = 'B-invariant in current model (see T_ss).';
+    case 'epsilon'; note = 'Minor effect via radiation correction.';
+    otherwise; note = '';
+end
+end

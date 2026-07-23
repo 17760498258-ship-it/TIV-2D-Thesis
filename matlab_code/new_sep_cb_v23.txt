@@ -1,0 +1,68 @@
+%% ===== 分离度量对比回调 (v23) =====
+function separationMetricsCallback(~, ~)
+% [v23] Proper MS shares (no NaN), step DAF only, transient/steady windows
+params = getAnalysisParameters();
+result = compute_separation_comparison_v23(params);
+
+nM = length(result.cases); colors = [0.2 0.3 0.8; 0.2 0.6 0.4; 0.9 0.5 0.1; 0.6 0.2 0.6];
+labels = {'Step','Linear','Sine','Exp'};
+eta_t = zeros(1,nM); eta_s = zeros(1,nM);
+RMS_t = zeros(1,nM); pk_t = zeros(1,nM);
+P_dyn = zeros(1,nM); C_qs = zeros(1,nM); C_dyn = zeros(1,nM); C_cr = zeros(1,nM);
+peak_r = zeros(1,nM); DAF_th = nan(1,nM); valid_m = false(1,nM);
+
+for i = 1:nM
+    c = result.cases(i);
+    if c.valid
+        eta_t(i) = c.transient.eta; eta_s(i) = c.steady.eta;
+        RMS_t(i) = c.transient.RMS_dyn*1000;
+        pk_t(i) = c.transient.peak_dyn*1000;
+        P_dyn(i) = c.transient.P_dyn_comp;
+        C_qs(i) = c.transient.C_qs*100; C_dyn(i) = c.transient.C_dyn*100;
+        C_cr(i) = c.transient.C_cross*100;
+        peak_r(i) = c.transient.peak_resp_ratio;
+        DAF_th(i) = c.DAF_theory;
+        valid_m(i) = true;
+    end
+end
+
+% ==== (a) eta ====
+cla(ax_sep_eta); hold(ax_sep_eta,'on');
+b1=bar(ax_sep_eta,1:nM,[eta_t;eta_s]','grouped');
+yline(ax_sep_eta,0.1,'g--','eta=0.1'); yline(ax_sep_eta,0.5,'r--','eta=0.5');
+set(ax_sep_eta,'XTick',1:nM,'XTickLabel',labels);
+legend(ax_sep_eta,{'eta_{trans}','eta_{steady}'},'Location','best','Box','off');
+title(ax_sep_eta,'(a) RMS Separation Ratio');
+grid(ax_sep_eta,'on');hold(ax_sep_eta,'off');
+
+% ==== (b) Dynamic RMS ====
+cla(ax_sep_daf);hold(ax_sep_daf,'on');
+for i=1:nM
+    if valid_m(i);bar(ax_sep_daf,i,RMS_t(i),'FaceColor',colors(i,:));
+        text(ax_sep_daf,i,RMS_t(i)+0.1,sprintf('%.4f',RMS_t(i)),'HorizontalAlignment','center','FontSize',7);
+    else;text(ax_sep_daf,i,0.01,'FAIL','Color','r','FontSize',9,'HorizontalAlignment','center');end
+end
+set(ax_sep_daf,'XTick',1:nM,'XTickLabel',labels);
+ylabel(ax_sep_daf,'Dynamic RMS (mm)');
+title(ax_sep_daf,'(b) Absolute Dynamic RMS');
+grid(ax_sep_daf,'on');hold(ax_sep_daf,'off');
+
+% ==== (c) MS decomposition ====
+cla(ax_sep_energy);hold(ax_sep_energy,'on');
+bar(ax_sep_energy,1:nM,[C_qs;C_dyn;C_cr]','stacked');
+set(ax_sep_energy,'XTick',1:nM,'XTickLabel',labels);
+ylabel(ax_sep_energy,'Strict MS Share (%)');
+legend(ax_sep_energy,{'C_qs','C_dyn','C_cross'},'Location','best','Box','off','FontSize',7);
+title(ax_sep_energy,'(c) Strict Mean-Square Decomposition');
+grid(ax_sep_energy,'on');hold(ax_sep_energy,'off');
+
+% ==== Table ====
+sepResultTable.Data = result.table;
+
+% ==== Summary ====
+sepDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = sepMetricsTab;
+statusText.Value = {sprintf('[Separation v23] Step eta=%.4f | Peak resp=%.4f | DAF err=%.2f%% | P_dyn(comp)=%.4f%%',...
+    eta_t(1),peak_r(1),abs(DAF_th(1)-peak_r(1))/DAF_th(1)*100,P_dyn(1))};
+end

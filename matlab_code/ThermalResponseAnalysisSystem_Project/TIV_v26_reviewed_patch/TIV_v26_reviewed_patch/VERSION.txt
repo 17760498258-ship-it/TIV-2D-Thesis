@@ -1,0 +1,4 @@
+TIV v26 reviewed patch
+Generated: 2026-07-19
+Scope: full reviewed GUI + v26 analysis kernels and tests
+Runtime status: static syntax audit passed; MATLAB runtime validation required

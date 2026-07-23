@@ -1,0 +1,182 @@
+﻿�X�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�[
+�U  v20 �ϸ� GUI ���ֽű� (���հ�)                    �U
+�^�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�a
+
+[��ʼ��] ��� GUI...
+[��ʼ��] GUI ����
+
+===== [1/11] Boley Parameter Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 1.2s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig01_Boley_Parameter_Analysis_(c)_Effective_Thermal_Characteristic_Time.png
+    ? �ѵ���: Fig01_Boley_Parameter_Analysis_(b)_DAF_Classical_vs_Effective.png
+    ? �ѵ���: Fig01_Boley_Parameter_Analysis_(a)_Boley_Number_Classical_vs_Effective.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig01_Boley_Parameter_Analysis_data.mat
+  [4/4] ? ���
+
+===== [2/11] Material Property Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.2s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig02_Material_Property_Analysis_(c)_��k_��ֵ_vs_�¶�_(TIV�ؼ�����).png
+    ? �ѵ���: Fig02_Material_Property_Analysis_(b)_������ϵ��_��_vs_�¶�.png
+    ? �ѵ���: Fig02_Material_Property_Analysis_(a)_����ϵ��_k_vs_�¶�.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig02_Material_Property_Analysis_data.mat
+  [4/4] ? ���
+
+===== [3/11] Orbit Comparison Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.3s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig03_Orbit_Comparison_Analysis_(c)_Eclipse_Duration.png
+    ? �ѵ���: Fig03_Orbit_Comparison_Analysis_(b)_DAF_by_Orbit.png
+    ? �ѵ���: Fig03_Orbit_Comparison_Analysis_(a)_Boley_Number_by_Orbit.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig03_Orbit_Comparison_Analysis_data.mat
+  [4/4] ? ���
+
+===== [4/11] Gravity Correction Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.1s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig04_Gravity_Correction_Analysis_(c)_Boley_Gravity_vs_Orbit.png
+    ? �ѵ���: Fig04_Gravity_Correction_Analysis_(b)_Ground_vs_Orbit_Frequency.png
+    ? �ѵ���: Fig04_Gravity_Correction_Analysis_(a)_Frequency_Correction_Factor.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig04_Gravity_Correction_Analysis_data.mat
+  [4/4] ? ���
+
+===== [5/11] Separation Metric Comparison =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+[����: MinPeakHeight ��Ч��û�д��� MinPeakHeight �����ݵ㡣] 
+[> λ�ã�findpeaks>removePeaksBelowMinPeakHeight (�� 512 ��)
+λ��: findpeaks (�� 146 ��)
+λ��: performThermalAnalysis_Enhanced>extract_frequency_high_precision (�� 559 ��)
+λ��: performThermalAnalysis_Enhanced>vibration_analysis_module (�� 686 ��)
+λ��: performThermalAnalysis_Enhanced (�� 78 ��)
+λ��: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (�� 4299 ��)
+λ��: strict_gui_final (�� 82 ��)] 
+[����: MinPeakHeight ��Ч��û�д��� MinPeakHeight �����ݵ㡣] 
+[> λ�ã�findpeaks>removePeaksBelowMinPeakHeight (�� 512 ��)
+λ��: findpeaks (�� 146 ��)
+λ��: performThermalAnalysis_Enhanced>extract_frequency_high_precision (�� 559 ��)
+λ��: performThermalAnalysis_Enhanced>vibration_analysis_module (�� 686 ��)
+λ��: performThermalAnalysis_Enhanced (�� 78 ��)
+λ��: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (�� 4299 ��)
+λ��: strict_gui_final (�� 82 ��)] 
+[����: MinPeakHeight ��Ч��û�д��� MinPeakHeight �����ݵ㡣] 
+[> λ�ã�findpeaks>removePeaksBelowMinPeakHeight (�� 512 ��)
+λ��: findpeaks (�� 146 ��)
+λ��: performThermalAnalysis_Enhanced>extract_frequency_high_precision (�� 559 ��)
+λ��: performThermalAnalysis_Enhanced>vibration_analysis_module (�� 686 ��)
+λ��: performThermalAnalysis_Enhanced (�� 78 ��)
+λ��: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (�� 4299 ��)
+λ��: strict_gui_final (�� 82 ��)] 
+    ��ʱ: 2.1s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig05_Separation_Metric_Comparison_(c)_Energy_Partition.png
+    ? �ѵ���: Fig05_Separation_Metric_Comparison_(b)_DAF_Extracted_vs_Theory.png
+    ? �ѵ���: Fig05_Separation_Metric_Comparison_(a)_RMS_Separation_Ratio_��.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig05_Separation_Metric_Comparison_data.mat
+  [4/4] ? ���
+
+===== [6/11] Parameter Sensitivity Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.2s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig06_Parameter_Sensitivity_Analysis_(c)_���������_��BB_base_.png
+    ? �ѵ���: Fig06_Parameter_Sensitivity_Analysis_(b)_DAF_�����_(��׼_DAF10272).png
+    ? �ѵ���: Fig06_Parameter_Sensitivity_Analysis_(a)_Boley_�����_(��׼_B367).png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig06_Parameter_Sensitivity_Analysis_data.mat
+  [4/4] ? ���
+
+===== [7/11] Computational Performance Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.8s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig07_Computational_Performance_Analysis_(c)_�̶�_vs_����Ӧ_����ʱ��Ա�.png
+    ? �ѵ���: Fig07_Computational_Performance_Analysis_(b)_�¶ȱ仯��_vs_ʱ��.png
+    ? �ѵ���: Fig07_Computational_Performance_Analysis_(a)_����Ӧ�����ֲ�Ԥ��.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig07_Computational_Performance_Analysis_data.mat
+  [4/4] ? ���
+
+===== [8/11] Escape Time Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 3.6s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig08_Escape_Time_Analysis_(c)_t_esc_vs_Heat_Flux__Damping.png
+    ? �ѵ���: Fig08_Escape_Time_Analysis_(b)_Envelope__��_dorm00000_��_post-00003.png
+    ? �ѵ���: Fig08_Escape_Time_Analysis_(a)_Displacement__������__ȫ���ȶ�.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig08_Escape_Time_Analysis_data.mat
+  [4/4] ? ���
+
+===== [9/11] Multi Radiation Source Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.1s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig09_Multi_Radiation_Source_Analysis_(c)_LEO_��̫��_vs_ȫ����Դ.png
+    ? �ѵ���: Fig09_Multi_Radiation_Source_Analysis_(b)_����Դռ��_(Stacked).png
+    ? �ѵ���: Fig09_Multi_Radiation_Source_Analysis_(a)_������������Ա�.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig09_Multi_Radiation_Source_Analysis_data.mat
+  [4/4] ? ���
+
+===== [10/11] Composite Material Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.1s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig10_Composite_Material_Analysis_(c)_��k_��ֵ_(TIV_��в���).png
+    ? �ѵ���: Fig10_Composite_Material_Analysis_(b)_��Ч������ϵ��_��_eff.png
+    ? �ѵ���: Fig10_Composite_Material_Analysis_(a)_��Ч����ģ��_E_eff.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig10_Composite_Material_Analysis_data.mat
+  [4/4] ? ���
+
+===== [11/11] Hub Beam Coupling Analysis =====
+  [1/4] ��������...
+  [2/4] ���� callback...
+    ��ʱ: 0.1s
+  [3/4] ���� UIAxes ͼƬ & ����...
+    ��ǰ Tab ���� 3 �� axes
+    ? �ѵ���: Fig11_Hub_Beam_Coupling_Analysis_(c)_Boley_Number_Hub_vs_Cantilever.png
+    ? �ѵ���: Fig11_Hub_Beam_Coupling_Analysis_(b)_f1_ratio_vs_Hub_Inertia.png
+    ? �ѵ���: Fig11_Hub_Beam_Coupling_Analysis_(a)_f1_ratio_vs_SADA_Stiffness.png
+    �����ѱ���: D:\CC����matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig11_Hub_Beam_Coupling_Analysis_data.mat
+  [4/4] ? ���
+
+
+�X�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�[
+�U  ����ժҪ                                         �U
+�^�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�T�a
+
+  ? [01] Boley Parameter Analysis                 1.2s, 3 images
+  ? [02] Material Property Analysis               0.2s, 3 images
+  ? [03] Orbit Comparison Analysis                0.3s, 3 images
+  ? [04] Gravity Correction Analysis              0.1s, 3 images
+  ? [05] Separation Metric Comparison             2.1s, 3 images
+  ? [06] Parameter Sensitivity Analysis           0.2s, 3 images
+  ? [07] Computational Performance Analysis       0.8s, 3 images
+  ? [08] Escape Time Analysis                     3.6s, 3 images
+  ? [09] Multi Radiation Source Analysis          0.1s, 3 images
+  ? [10] Composite Material Analysis              0.1s, 3 images
+  ? [11] Hub Beam Coupling Analysis               0.1s, 3 images
+
+ͨ��: 11/11, ʧ��: 0/11
+����ѱ���: final_results.mat

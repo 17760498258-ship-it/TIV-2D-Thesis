@@ -1,0 +1,199 @@
+%% ===== 逃逸/稳定性分析回调 (v22 final) =====
+function escapeTimeAnalysisCallback(~, ~)
+% [v22] Thermal Response Stability & Growth-Onset Analysis
+% Beam model: supports_escape_delay=false. Only amplitude stability evaluated.
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+f1 = modal.frequencies(1); T1 = 1/f1;
+
+% Model applicability
+model_supports_escape = false;
+
+% --- Base case ---
+ps_base = params; ps_base.t_end = max(params.t_end, 1000);
+try
+    [~, u_fem, ~, ~, extra] = performThermalAnalysis_Enhanced(ps_base);
+    n_dof = size(u_fem,1); Nt = size(u_fem,2);
+    t_sim = (0:ps_base.dt:(Nt-1)*ps_base.dt)';
+    tip_total = u_fem(n_dof-3,:)';
+    if isfield(extra,'displacement_info')&&isfield(extra.displacement_info,'tip_quasi_static')
+        tip_qs = extra.displacement_info.tip_quasi_static(:);
+    else
+        tip_qs = movmean(tip_total, max(10,round(length(t_sim)/20)));
+    end
+    u_dyn = tip_total - tip_qs;
+
+    % Cycle amplitude
+    ws = max(4, round(T1/ps_base.dt));
+    n_cyc = floor(Nt/ws);
+    cyc_t = zeros(n_cyc,1); cyc_A = zeros(n_cyc,1);
+    for ic = 1:n_cyc
+        idx = (ic-1)*ws+1:min(ic*ws,Nt);
+        cyc_t(ic) = mean(t_sim(idx));
+        cyc_A(ic) = (max(u_dyn(idx))-min(u_dyn(idx)))/2;
+    end
+
+    % Growth rate (robust: skip first 3 cycles for thermal transient)
+    t0_eff = ps_base.heat_flux_start_time + ps_base.heat_flux_rise_time;
+    fit_idx = cyc_t > t0_eff + 3*T1;
+    if sum(fit_idx) > 5
+        p = polyfit(cyc_t(fit_idx), log(max(cyc_A(fit_idx),1e-20)), 1);
+        gamma = p(1);
+        A_fit = exp(polyval(p, cyc_t));
+    else
+        gamma = NaN; A_fit = NaN(size(cyc_t));
+    end
+    growth_ratio = exp(gamma * (t_sim(end)-t_sim(1))) - 1;
+    growth_10cyc = exp(gamma * 10*T1) - 1;
+
+    % Classification
+    if isnan(gamma)
+        resp_type = 'indeterminate';
+    elseif gamma < -0.0005 && growth_10cyc < -0.01
+        resp_type = 'stable_decay';
+    elseif abs(growth_10cyc) < 0.05 && abs(growth_ratio) < 0.10
+        resp_type = 'bounded_periodic';
+    elseif abs(growth_10cyc) < 0.05 && abs(growth_ratio) >= 0.10
+        resp_type = 'bounded_periodic_with_slow_drift';
+    elseif gamma > 0 && growth_10cyc < 0.20
+        resp_type = 'weak_growth';
+    elseif gamma > 0 && growth_10cyc >= 0.20
+        resp_type = 'unstable_growth';
+    else
+        resp_type = 'indeterminate';
+    end
+
+    % Minimum valid amplitude (NOT escape threshold)
+    A_min = max(ps_base.dt*1e-6, 1e-4*modal.L);
+    t_growth_onset = NaN; censored = true; censor_time = t_sim(end);
+
+    if gamma > 0.0005 && growth_10cyc > 0.05
+        exceed_count = 0;
+        for ic = 1:n_cyc
+            if cyc_A(ic) > A_min && cyc_t(ic) > t0_eff
+                exceed_count = exceed_count + 1;
+                if exceed_count >= 5 && isnan(t_growth_onset)
+                    t_growth_onset = cyc_t(ic-exceed_count+1);
+                    censored = false;
+                end
+            else; exceed_count = 0;
+            end
+        end
+    end
+
+    % --- Plot (a): Displacement ---
+    cla(ax_esc_disp); hold(ax_esc_disp,'on');
+    plot(ax_esc_disp, t_sim, tip_total*1000, 'k-','LineWidth',1);
+    plot(ax_esc_disp, t_sim, tip_qs*1000, 'b--','LineWidth',1);
+    plot(ax_esc_disp, t_sim, u_dyn*1000, 'r-','LineWidth',0.5);
+    xlabel(ax_esc_disp,'Time (s)'); ylabel(ax_esc_disp,'Disp (mm)');
+    legend(ax_esc_disp,{'Total','QS','Dynamic'},'Location','best','Box','off');
+    title(ax_esc_disp, sprintf('(a) Displacement | Type: %s',strrep(resp_type,'_','\_')));
+    grid(ax_esc_disp,'on'); hold(ax_esc_disp,'off');
+
+    % --- Plot (b): Cycle amplitude ---
+    cla(ax_esc_env); hold(ax_esc_env,'on');
+    plot(ax_esc_env, cyc_t, cyc_A*1000, 'b-o','LineWidth',1.5,'MarkerSize',4);
+    if ~isnan(gamma) && ~isnan(A_fit(1))
+        plot(ax_esc_env, cyc_t, A_fit*1000, 'r--','LineWidth',1.5);
+    end
+    yline(ax_esc_env, A_min*1000, 'k:','Min.valid amp.','LineWidth',1);
+    if ~censored
+        xline(ax_esc_env, t_growth_onset, 'r-','Growth onset','LineWidth',1.5);
+    end
+    xlabel(ax_esc_env,'Time (s)'); ylabel(ax_esc_env,'Cycle Amplitude (mm)');
+    set(ax_esc_env,'YScale','log');
+    title(ax_esc_env, sprintf('(b) Cycle Amp | gamma=%.2e/s grow10=%.1f%% grow_all=%.1f%%',gamma,growth_10cyc*100,growth_ratio*100));
+    grid(ax_esc_env,'on'); hold(ax_esc_env,'off');
+
+    % --- Parameter scans ---
+    flux_list = [500, 1000, 1372, 2000, 3000];
+    nF = length(flux_list); f_events = nan(1,nF); f_cens = true(1,nF);
+    for i = 1:nF
+        ps2 = params; ps2.heat_flux_max = flux_list(i); ps2.t_end = 500;
+        try
+            [~,uf2] = performThermalAnalysis_Enhanced(ps2);
+            nd2=size(uf2,1); td2=uf2(nd2-3,:)'; ws2=max(4,round(T1/ps2.dt));
+            t2=(0:ps2.dt:(length(td2)-1)*ps2.dt)';
+            n2=floor(length(td2)/ws2); ca2=zeros(n2,1); ct2=zeros(n2,1);
+            for ic=1:n2; idx=(ic-1)*ws2+1:min(ic*ws2,length(td2)); ct2(ic)=mean(t2(idx)); ca2(ic)=(max(td2(idx))-min(td2(idx)))/2; end
+            fidx=ct2>t0_eff+3*T1;
+            if sum(fidx)>5; p2=polyfit(ct2(fidx),log(max(ca2(fidx),1e-20)),1); g2=p2(1);
+                if g2>0.0005&&exp(g2*10*T1)-1>0.05; exc=0;
+                    for ic=1:n2; if ca2(ic)>A_min&&ct2(ic)>t0_eff; exc=exc+1; if exc>=5&&isnan(f_events(i)); f_events(i)=ct2(ic-exc+1); f_cens(i)=false; end; else; exc=0; end; end
+                end
+            end
+        catch; end
+    end
+
+    damp_vals = [0.001, 0.005, 0.02, 0.05, 0.10];
+    nD = length(damp_vals); d_events = nan(1,nD); d_cens = true(1,nD);
+    for i = 1:nD
+        ps3 = params; ps3.mu = damp_vals(i); ps3.t_end = 500;
+        try
+            [~,uf3] = performThermalAnalysis_Enhanced(ps3);
+            nd3=size(uf3,1); td3=uf3(nd3-3,:)'; ws3=max(4,round(T1/ps3.dt));
+            t3=(0:ps3.dt:(length(td3)-1)*ps3.dt)';
+            n3=floor(length(td3)/ws3); ca3=zeros(n3,1); ct3=zeros(n3,1);
+            for ic=1:n3; idx=(ic-1)*ws3+1:min(ic*ws3,length(td3)); ct3(ic)=mean(t3(idx)); ca3(ic)=(max(td3(idx))-min(td3(idx)))/2; end
+            fidx3=ct3>t0_eff+3*T1;
+            if sum(fidx3)>5; p3=polyfit(ct3(fidx3),log(max(ca3(fidx3),1e-20)),1); g3=p3(1);
+                if g3>0.0005&&exp(g3*10*T1)-1>0.05; exc=0;
+                    for ic=1:n3; if ca3(ic)>A_min&&ct3(ic)>t0_eff; exc=exc+1; if exc>=5&&isnan(d_events(i)); d_events(i)=ct3(ic-exc+1); d_cens(i)=false; end; else; exc=0; end; end
+                end
+            end
+        catch; end
+    end
+
+    % --- Plot (c): Heat flux scan with right-censoring ---
+    cla(ax_esc_flux); hold(ax_esc_flux,'on');
+    for i = 1:nF
+        if f_cens(i)
+            plot(ax_esc_flux, flux_list(i), ps2.t_end, 'rv','MarkerSize',10,'LineWidth',2);
+            text(ax_esc_flux, flux_list(i), ps2.t_end+10, sprintf('>%d',round(ps2.t_end)),'FontSize',7,'HorizontalAlignment','center','Color','r');
+        else
+            plot(ax_esc_flux, flux_list(i), f_events(i), 'bo','MarkerSize',10,'MarkerFaceColor','b');
+        end
+    end
+    xlabel(ax_esc_flux,'Heat Flux (W/m^2)'); ylabel(ax_esc_flux,'t_{growth onset} (s)');
+    ylim(ax_esc_flux, [0, 1.15*ps2.t_end]);
+    title(ax_esc_flux,'(c) Growth Onset vs Heat Flux (censored at t_{end})');
+    grid(ax_esc_flux,'on'); hold(ax_esc_flux,'off');
+
+    % --- Plot (d): Damping scan ---
+    cla(ax_esc_damp); hold(ax_esc_damp,'on');
+    for i = 1:nD
+        if d_cens(i)
+            plot(ax_esc_damp, damp_vals(i), ps3.t_end, 'rv','MarkerSize',10,'LineWidth',2);
+            text(ax_esc_damp, damp_vals(i), ps3.t_end+10, sprintf('>%d',round(ps3.t_end)),'FontSize',7,'HorizontalAlignment','center','Color','r');
+        else
+            plot(ax_esc_damp, damp_vals(i), d_events(i), 'bs','MarkerSize',10,'MarkerFaceColor','b');
+        end
+    end
+    xlabel(ax_esc_damp,'Damping \mu'); ylabel(ax_esc_damp,'t_{growth onset} (s)');
+    ylim(ax_esc_damp, [0, 1.15*ps3.t_end]);
+    title(ax_esc_damp,'(d) Growth Onset vs Damping (censored at t_{end})');
+    grid(ax_esc_damp,'on'); hold(ax_esc_damp,'off');
+
+    % --- Table ---
+    T = cell(5, 6);
+    T{1,1}='Base'; T{1,2}=resp_type; T{1,3}=sprintf('%.2e',gamma);
+    T{1,4}=iif_esc3(censored,sprintf('>%.0f',censor_time),sprintf('%.1f',t_growth_onset));
+    T{1,5}=iif_esc3(model_supports_escape,'YES','NO'); T{1,6}='OK';
+    T{2,1}=sprintf('Flux=%d',flux_list(1)); T{2,2}=iif_esc3(f_cens(1),'censored','event');
+    T{3,1}=sprintf('Flux=%d',flux_list(end)); T{3,2}=iif_esc3(f_cens(end),'censored','event');
+    T{4,1}=sprintf('Damp=%.3f',damp_vals(1)); T{4,2}=iif_esc3(d_cens(1),'censored','event');
+    T{5,1}=sprintf('Damp=%.3f',damp_vals(end)); T{5,2}=iif_esc3(d_cens(end),'censored','event');
+    escResultTable.Data = T;
+
+    tabGroup.SelectedTab = escapeTab;
+    statusText.Value = {sprintf('[Stability v22] Type: %s | gamma=%.2e/s | grow10=%.1f%% | grow_all=%.1f%% | Escape delay: DISABLED (beam)',...
+        resp_type, gamma, growth_10cyc*100, growth_ratio*100)};
+catch ME
+    statusText.Value = {sprintf('[Stability v22] FAILED: %s', ME.message)};
+end
+end
+
+function s = iif_esc3(cond, t, f)
+if cond; s = t; else; s = f; end
+end

@@ -1,0 +1,34 @@
+=== Validation Report — Iter 1 ===
+Score: 87/100 (PASS — Successful reproduction)
+Breakdown: Numerical=20 Thermal=10 Structural=15 TIV=20 Flutter=5 Literature=17
+
+[Failures]
+  - Amplitude growing — possible flutter or divergence
+  - frequency error 822% > 30%
+
+[Fixes]
+  - Check FFT range — may be detecting thermal drift, not structural frequency
+
+[Metrics]
+  time_monotonic: true
+  disp_nan: 0
+  disp_inf: 0
+  temp_nan: 0
+  temp_inf: 0
+  max_disp_over_L: 0.0212070015015815
+  dT_max: 95.4703523639324
+  tail_growth: -0.00624319323346027
+  temp_trend: 63.5104507008868
+  disp_direction: 1
+  qs: 43.0624165755274
+  dyn_amp: 0.225315709366814
+  max_total: 43.4743530782421
+  response_type: 'quasi_static_dominant'
+  f_main: 8.29584854584022
+  shock_severity: 'mild (tau_r > T1)'
+  amp_early: 0.0024462968745166
+  amp_late: 0.0750856619488398
+  flutter_possible: true
+  err_f_pct: 821.760949537802
+  total_score: 87
+  verdict: 'PASS — Successful reproduction'

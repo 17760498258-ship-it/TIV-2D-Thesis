@@ -1,0 +1,140 @@
+function lam = laminate_effective_props(layers, varargin)
+% laminate_effective_props — 层合板/FGM等效属性 (v21 新增)
+%
+% 参考文献:
+%   吴剑晨 (2021). 基于等几何分析的梁板结构热致振动研究.
+%   — [45/-45/45/-45] 最优抗热冲击铺层
+%
+%   Pandey & Pradyumna (2017). Composite Structures.
+%   — FGM夹层板壳FEM, 等效单层理论
+%
+% 用法:
+%   lam = laminate_effective_props(layers)           % 层合板
+%   lam = laminate_effective_props([mat_t,mat_b,n], 'FGM') % FGM
+%
+% 层合板输入 layers: N×3 矩阵 [angle_deg, t_mm, material_name]
+%   例: layers = [0, 0.1, 'CFRP'; 90, 0.1, 'CFRP'; 0, 0.1, 'CFRP']
+%
+% FGM输入: [mat_top, mat_bottom, power_law_exponent]
+%
+% 输出:
+%   lam.E_eff     — 等效弹性模量 (Pa)
+%   lam.alpha_eff — 等效热膨胀系数 (/K)
+%   lam.k_eff     — 等效导热系数 (W/mK)
+%   lam.rho_eff   — 等效密度 (kg/m³)
+%   lam.total_thickness — 总厚度 (m)
+%   lam.layup_description — 铺层描述
+
+p = inputParser;
+p.addOptional('type', 'laminate', @ischar);
+p.parse(varargin{:});
+lam_type = p.Results.type;
+
+switch lower(lam_type)
+    case 'fgm'
+        lam = compute_FGM_props(layers);
+    otherwise
+        lam = compute_laminate_props(layers);
+end
+end
+
+%% ===== 层合板等效属性 (CLT) =====
+function lam = compute_laminate_props(layers)
+% layers: N×3 cell/array [angle(°), thickness(mm), material_name]
+
+n_ply = size(layers, 1);
+angles = zeros(1, n_ply);
+t_mm   = zeros(1, n_ply);
+mats   = cell(1, n_ply);
+
+for i = 1:n_ply
+    angles(i) = layers{i, 1};
+    t_mm(i)   = layers{i, 2};
+    mats{i}   = layers{i, 3};
+end
+
+t_total = sum(t_mm) * 1e-3;  % 总厚度 (m)
+
+% 获取每层属性
+E_k  = zeros(1, n_ply);
+a_k  = zeros(1, n_ply);
+k_k  = zeros(1, n_ply);
+rho_k = zeros(1, n_ply);
+t_k  = t_mm * 1e-3;  % m
+
+for i = 1:n_ply
+    mt = material_database(mats{i}, 293);
+    E_k(i)  = mt.E;
+    a_k(i)  = mt.alpha;
+    k_k(i)  = mt.k;
+    rho_k(i) = mt.rho;
+    % 单向板角度修正 (简化: cos²θ 降级)
+    cos_t = cosd(angles(i));
+    sin_t = sind(angles(i));
+    % 等效轴向模量 (偏轴修正)
+    if abs(angles(i)) < 5 || abs(angles(i)-180) < 5
+        % 0° — 纤维方向
+        E_k(i) = mt.E;
+    elseif abs(angles(i)-90) < 5
+        % 90° — 横向 (取1/10轴向)
+        E_k(i) = mt.E * 0.1;
+    else
+        % 偏轴 — cos⁴ 降级
+        E_k(i) = mt.E * (cos_t^4 * 1.0 + sin_t^4 * 0.1);
+    end
+    % CTE 偏轴修正
+    a_k(i) = mt.alpha * (cos_t^2 + 0.3*sin_t^2);
+end
+
+% 等效属性 (混合律)
+lam.E_eff     = sum(E_k .* t_k) / t_total;
+lam.alpha_eff = sum(E_k .* a_k .* t_k) / max(sum(E_k .* t_k), 1e-6);
+lam.k_eff     = sum(k_k .* t_k) / t_total;
+lam.rho_eff   = sum(rho_k .* t_k) / t_total;
+lam.nu_eff    = 0.30;  % 层合板典型值
+
+lam.total_thickness = t_total;
+lam.n_plies = n_ply;
+
+% 铺层描述
+angle_str = '';
+for i = 1:n_ply
+    angle_str = [angle_str, sprintf('%d/', round(angles(i)))];
+end
+angle_str = angle_str(1:end-1);
+lam.layup_description = sprintf('[%s] %d层, t=%.2fmm', angle_str, n_ply, t_total*1000);
+lam.angles = angles;
+lam.thicknesses = t_k;
+end
+
+%% ===== FGM 等效属性 (幂律模型) =====
+function lam = compute_FGM_props(fgm_params)
+% fgm_params: [mat_top_name, mat_bottom_name, power_n]
+
+mat_top    = fgm_params{1};
+mat_bottom = fgm_params{2};
+n_power    = fgm_params{3};
+
+mt = material_database(mat_top, 293);
+mb = material_database(mat_bottom, 293);
+
+% 厚度方向积分 (数值积分, 20点)
+z_pts = linspace(-0.5, 0.5, 20)';  % 无量纲厚度
+Vf = (z_pts + 0.5).^n_power;  % top材料体积分数
+
+E_int  = mean(mb.E  + (mt.E  - mb.E)  .* Vf);
+a_int  = mean(mb.alpha + (mt.alpha - mb.alpha) .* Vf);
+k_int  = mean(mb.k  + (mt.k  - mb.k)  .* Vf);
+rho_int = mean(mb.rho + (mt.rho - mb.rho) .* Vf);
+
+lam.E_eff     = E_int;
+lam.alpha_eff = a_int;
+lam.k_eff     = k_int;
+lam.rho_eff   = rho_int;
+lam.nu_eff    = 0.30;
+lam.total_thickness = 0.0006;  % 默认梁壁厚
+
+lam.layup_description = sprintf('FGM: %s→%s (n=%.1f)', mat_top, mat_bottom, n_power);
+lam.n_plies = Inf;
+lam.angles = [];
+end

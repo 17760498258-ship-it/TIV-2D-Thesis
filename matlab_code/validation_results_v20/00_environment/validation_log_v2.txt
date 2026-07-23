@@ -1,0 +1,54 @@
+=== Validation Start: 10-Jul-2026 11:45:25 ===
+
+Default parameters loaded.
+Base frequency f1 = 0.056654 Hz
+
+--- Module 1: Boley Analysis ---
+tau_th=25.3s, B_eff=[9.00..36.72], DAF_eff=[1.1104..1.0272]
+Module 1: PASSED
+
+--- Module 2: Material Analysis ---
+B_eff range: 35.61 to 37.17
+Module 2: PASSED
+
+--- Module 3: Orbit Comparison ---
+B_eff range: 9.55 (LEO) to 781.76 (DRO)
+Module 3: PASSED
+
+--- Module 4: Gravity Correction ---
+Freq corr range: 0.980 to 2.290
+Module 4: PASSED
+
+--- Module 5: Separation Metrics ---
+RMS ratio range: 310466.0425 to 310466.0425
+Module 5: PASSED
+
+--- Module 6: Sensitivity Analysis ---
+Most sensitive (B): τ_r 上升时间 (56.2%)
+Module 6: PASSED
+
+--- Module 7: Performance Analysis ---
+Freq time (ne=10): 0.09 ms, Boley time: 0.007 ms
+Module 7: PASSED
+
+--- Module 8: Escape Time ---
+[警告: 向量化内容可能需要很长时间才能创建，或者可能包含意外结果。将 'ContentType' 设置为 'image' 以提高性能。<a href="matlab:warning('off',
+'MATLAB:print:ContentTypeImageSuggested')">点击此处</a>以不再显示此消息。] 
+Module 8: PASSED
+
+--- Module 9: Multi-Radiation ---
+Total flux range: 965.9 to 1767.0 W/m2
+Module 9: PASSED
+
+--- Module 10: Composite Material ---
+E range: 63.3 to 230.0 GPa, B_eff range: 35.76 to 37.17
+Module 10: PASSED
+
+--- Module 11: Hub-Beam Coupling ---
+f1 range: 0.05591 to 0.05665 Hz, B_eff range: 36.23 to 36.72
+Module 11: PASSED
+
+========================================
+ALL 11 MODULES COMPLETED
+Results in: D:\CC——matlab\TIV_manuscript_Code\matlab_code\validation_results_v20
+Completed: 10-Jul-2026 11:46:11

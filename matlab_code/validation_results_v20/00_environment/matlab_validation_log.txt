@@ -1,0 +1,171 @@
+=== MATLAB Environment Check ===
+Date: 10-Jul-2026 11:26:29
+Working Directory: D:\CC——matlab\TIV_manuscript_Code\matlab_code
+
+--- Version Info ---
+MATLAB Version: 24.1.0.2537033 (R2024a)
+OS: PCWIN64
+
+--- Installed Toolboxes ---
+  5G Toolbox v24.1
+  AUTOSAR Blockset v24.1
+  Aerospace Blockset v24.1
+  Aerospace Toolbox v24.1
+  Antenna Toolbox v24.1
+  Audio Toolbox v24.1
+  Automated Driving Toolbox v24.1
+  Bioinformatics Toolbox v24.1
+  Bluetooth Toolbox v24.1
+  C2000 Microcontroller Blockset v24.1
+  Communications Toolbox v24.1
+  Computer Vision Toolbox v24.1
+  Control System Toolbox v24.1
+  Curve Fitting Toolbox v24.1
+  DDS Blockset v24.1
+  DSP HDL Toolbox v24.1
+  DSP System Toolbox v24.1
+  Data Acquisition Toolbox v24.1
+  Database Toolbox v24.1
+  Datafeed Toolbox v24.1
+  Deep Learning HDL Toolbox v24.1
+  Deep Learning Toolbox v24.1
+  Econometrics Toolbox v24.1
+  Embedded Coder v24.1
+  Filter Design HDL Coder v24.1
+  Financial Instruments Toolbox v24.1
+  Financial Toolbox v24.1
+  Fixed-Point Designer v24.1
+  Fuzzy Logic Toolbox v24.1
+  GPU Coder v24.1
+  Global Optimization Toolbox v24.1
+  HDL Coder v24.1
+  HDL Verifier v24.1
+  Image Acquisition Toolbox v24.1
+  Image Processing Toolbox v24.1
+  Industrial Communication Toolbox v24.1
+  Instrument Control Toolbox v24.1
+  LTE Toolbox v24.1
+  Lidar Toolbox v24.1
+  MATLAB v24.1
+  MATLAB Coder v24.1
+  MATLAB Compiler v24.1
+  MATLAB Compiler SDK v24.1
+  MATLAB Report Generator v24.1
+  MATLAB Test v24.1
+  Mapping Toolbox v24.1
+  Medical Imaging Toolbox v24.1
+  Mixed-Signal Blockset v24.1
+  Model Predictive Control Toolbox v24.1
+  Model-Based Calibration Toolbox v24.1
+  Motor Control Blockset v24.1
+  Navigation Toolbox v24.1
+  Optimization Toolbox v24.1
+  Parallel Computing Toolbox v24.1
+  Partial Differential Equation Toolbox v24.1
+  Phased Array System Toolbox v24.1
+  Powertrain Blockset v24.1
+  Predictive Maintenance Toolbox v24.1
+  RF Blockset v24.1
+  RF PCB Toolbox v24.1
+  RF Toolbox v24.1
+  ROS Toolbox v24.1
+  Radar Toolbox v24.1
+  Reinforcement Learning Toolbox v24.1
+  Requirements Toolbox v24.1
+  Risk Management Toolbox v24.1
+  Robotics System Toolbox v24.1
+  Robust Control Toolbox v24.1
+  Satellite Communications Toolbox v24.1
+  Sensor Fusion and Tracking Toolbox v24.1
+  SerDes Toolbox v24.1
+  Signal Integrity Toolbox v24.1
+  Signal Processing Toolbox v24.1
+  SimBiology v24.1
+  SimEvents v24.1
+  Simscape v24.1
+  Simscape Battery v24.1
+  Simscape Driveline v24.1
+  Simscape Electrical v24.1
+  Simscape Fluids v24.1
+  Simscape Multibody v24.1
+  Simulink v24.1
+  Simulink 3D Animation v24.1
+  Simulink Check v24.1
+  Simulink Code Inspector v24.1
+  Simulink Coder v24.1
+  Simulink Compiler v24.1
+  Simulink Control Design v24.1
+  Simulink Coverage v24.1
+  Simulink Design Optimization v24.1
+  Simulink Design Verifier v24.1
+  Simulink Desktop Real-Time v24.1
+  Simulink Fault Analyzer v24.1
+  Simulink PLC Coder v24.1
+  Simulink Real-Time v24.1
+  Simulink Report Generator v24.1
+  Simulink Test v24.1
+  SoC Blockset v24.1
+  Spreadsheet Link v24.1
+  Stateflow v24.1
+  Statistics and Machine Learning Toolbox v24.1
+  Symbolic Math Toolbox v24.1
+  System Composer v24.1
+  System Identification Toolbox v24.1
+  Text Analytics Toolbox v24.1
+  UAV Toolbox v24.1
+  Vehicle Dynamics Blockset v24.1
+  Vehicle Network Toolbox v24.1
+  Vision HDL Toolbox v24.1
+  WLAN Toolbox v24.1
+  Wavelet Toolbox v24.1
+  Wireless HDL Toolbox v24.1
+  Wireless Testbench v24.1
+
+--- Main Program Location ---
+D:\CC——matlab\TIV_manuscript_Code\matlab_code\ThermalResponseAnalysisSystem_v20.m
+D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_before_v20_validation_20260710_112457\ThermalResponseAnalysisSystem_v20.m  % Shadowed
+
+--- Dependency Check ---
+
+Required Files (15):
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\ThermalResponseAnalysisSystem_v20.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_effective_boley_analytical.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_heat_flux_profile.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_hub_beam_frequency.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_sensitivity_tornado.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_separation_metrics.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_theoretical_f1.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\daf_f_spectral.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\detect_escape_time.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\displayFrequencyDomainAnalysis.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\gravity_correction_factor.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\laminate_effective_props.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\material_database.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\orbit_presets.m
+  D:\CC——matlab\TIV_manuscript_Code\matlab_code\performThermalAnalysis_Enhanced.m
+
+Required Products (2):
+  MATLAB v24.1
+  Signal Processing Toolbox v24.1
+
+--- Key Function Locations ---
+  OK: compute_effective_boley_analytical -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_effective_boley_analytical.m
+  OK: material_database -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\material_database.m
+  OK: orbit_presets -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\orbit_presets.m
+  OK: gravity_correction_factor -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\gravity_correction_factor.m
+  OK: compute_separation_metrics -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_separation_metrics.m
+  OK: compute_sensitivity_tornado -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_sensitivity_tornado.m
+  OK: adapt_time_step -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\adapt_time_step.m
+  OK: detect_escape_time -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\detect_escape_time.m
+  OK: heatFluxModel -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\heatFluxModel.m
+  OK: laminate_effective_props -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\laminate_effective_props.m
+  OK: compute_hub_beam_frequency -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_hub_beam_frequency.m
+  OK: compute_theoretical_f1 -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_theoretical_f1.m
+  OK: daf_alpha_improved_v20 -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\daf_alpha_improved_v20.m
+  OK: performThermalAnalysis_Enhanced -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\performThermalAnalysis_Enhanced.m
+  OK: TIV_Model -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\TIV_Model.m
+  OK: TIV_solve -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\TIV_solve.m
+  OK: model_to_params -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\model_to_params.m
+  OK: element_factory -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\element_factory.m
+
+=== Environment Check Complete ===

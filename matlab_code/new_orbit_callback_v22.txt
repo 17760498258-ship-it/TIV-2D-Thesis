@@ -1,0 +1,133 @@
+%% ===== 轨道对比分析回调 (v22 升级) =====
+function orbitComparisonCallback(~, ~)
+% [v22] Orbit analysis with geometric shadow computation + Boley chain
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+
+orbits = {'LEO','SSO','MEO','GEO','DRO'};
+orb_labels = {'LEO (508km)','SSO (600km)','MEO (20200km)','GEO (35786km)','DRO (70000km)'};
+nO = length(orbits);
+
+% Pre-allocate
+B_cla_arr = zeros(1,nO); B_RSS_arr = zeros(1,nO); B_FEM_arr = nan(1,nO);
+DAF_cla_arr = zeros(1,nO); DAF_RSS_arr = zeros(1,nO);
+periods = zeros(1,nO); umbra_arr = zeros(1,nO); pen_arr = zeros(1,nO);
+tau_r_arr = zeros(1,nO); regions = cell(1,nO); risks = cell(1,nO);
+
+for i = 1:nO
+    res = compute_orbit_boley_v22({orbits{i}}, params, modal);
+    r = res(1);
+    B_cla_arr(i) = r.classical.B; B_RSS_arr(i) = r.rss.B;
+    DAF_cla_arr(i) = r.classical.DAF; DAF_RSS_arr(i) = r.rss.DAF;
+    if r.fem.valid; B_FEM_arr(i) = r.fem.B; end
+    periods(i) = r.environment.period_min;
+    umbra_arr(i) = r.environment.umbra_s;
+    pen_arr(i) = r.environment.penumbra_s;
+    tau_r_arr(i) = r.environment.tau_r_equiv;
+    regions{i} = r.summary.region;
+    risks{i} = r.summary.risk_level;
+end
+
+% ==== (a) Boley Number ====
+cla(ax_orb_boley); hold(ax_orb_boley, 'on');
+cols = [0.8 0.2 0.2; 0.2 0.5 0.2; 0.5 0.5 0.5; 0.8 0.4 0.1; 0.2 0.3 0.7];
+% Region background
+yl_b = [0 max([B_RSS_arr B_FEM_arr(isfinite(B_FEM_arr))])*1.2];
+fill(ax_orb_boley, [0 nO+1 nO+1 0], [0 0 1 1], [0.85 0.95 0.85], 'EdgeColor','none');
+fill(ax_orb_boley, [0 nO+1 nO+1 0], [1 1 10 10], [1 1 0.85], 'EdgeColor','none');
+fill(ax_orb_boley, [0 nO+1 nO+1 0], [10 10 yl_b(2) yl_b(2)], [0.95 0.85 0.85], 'EdgeColor','none');
+b1 = bar(ax_orb_boley, 1:nO, [B_cla_arr; B_RSS_arr]', 'grouped');
+b1(1).FaceColor = [0.3 0.3 0.8]; b1(2).FaceColor = [0.8 0.3 0.3];
+yline(ax_orb_boley, 1, 'r--', 'B=1', 'LineWidth', 1.5);
+yline(ax_orb_boley, 10, 'k:', 'B=10', 'LineWidth', 1);
+set(ax_orb_boley, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+set(ax_orb_boley, 'YScale', 'log');
+legend(ax_orb_boley, {'Classical B','RSS B'}, 'Location', 'best', 'Box', 'off');
+title(ax_orb_boley, '(a) Boley Number by Orbit');
+grid(ax_orb_boley, 'on'); hold(ax_orb_boley, 'off');
+
+% ==== (b) DAF ====
+cla(ax_orb_daf); hold(ax_orb_daf, 'on');
+bar(ax_orb_daf, 1:nO, [DAF_cla_arr; DAF_RSS_arr]', 'grouped');
+yline(ax_orb_daf, 1, 'k:', 'DAF=1'); yline(ax_orb_daf, 1.5, 'r--', 'DAF=1.5');
+set(ax_orb_daf, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+legend(ax_orb_daf, {'DAF Classical','DAF RSS'}, 'Location', 'best', 'Box', 'off');
+title(ax_orb_daf, '(b) Dynamic Amplification Factor');
+grid(ax_orb_daf, 'on'); hold(ax_orb_daf, 'off');
+
+% ==== (c) Eclipse durations ====
+cla(ax_orb_eclipse); hold(ax_orb_eclipse, 'on');
+bar(ax_orb_eclipse, 1:nO, [umbra_arr; pen_arr]', 'stacked');
+set(ax_orb_eclipse, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+ylabel(ax_orb_eclipse, 'Duration (s)');
+legend(ax_orb_eclipse, {'Umbra','Penumbra'}, 'Location', 'best', 'Box', 'off');
+title(ax_orb_eclipse, '(c) Eclipse Duration (from geometry)');
+grid(ax_orb_eclipse, 'on'); hold(ax_orb_eclipse, 'off');
+
+% ==== (d) Heat flux rise time ====
+dbg = findobj(orbitTab, 'Tag', 'ax_orb_flux');
+if isempty(dbg)
+    ax_orb_flux = uiaxes(orbitTab, 'Position', [30, 50, 340, 200], 'Tag', 'ax_orb_flux');
+    setJournalStyle(ax_orb_flux);
+end
+cla(ax_orb_flux); hold(ax_orb_flux, 'on');
+yyaxis(ax_orb_flux, 'left');
+bar(ax_orb_flux, 1:nO, tau_r_arr, 'FaceColor', [0.4 0.6 0.9]);
+ylabel(ax_orb_flux, '\tau_r equiv (s)');
+yyaxis(ax_orb_flux, 'right');
+plot(ax_orb_flux, 1:nO, periods, 'ro-', 'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', 'r');
+ylabel(ax_orb_flux, 'Period (min)');
+set(ax_orb_flux, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+title(ax_orb_flux, '(d) Heat Flux Rise Time vs Period');
+grid(ax_orb_flux, 'on'); hold(ax_orb_flux, 'off');
+
+% ==== (e) Risk assessment chart ====
+dbg2 = findobj(orbitTab, 'Tag', 'ax_orb_risk');
+if isempty(dbg2)
+    ax_orb_risk = uiaxes(orbitTab, 'Position', [400, 50, 340, 200], 'Tag', 'ax_orb_risk');
+    setJournalStyle(ax_orb_risk);
+end
+cla(ax_orb_risk); hold(ax_orb_risk, 'on');
+risk_scores = zeros(1,nO);
+for i=1:nO
+    switch risks{i}; case 'High'; risk_scores(i)=3; case 'Moderate'; risk_scores(i)=2; otherwise; risk_scores(i)=1; end
+end
+bar(ax_orb_risk, 1:nO, risk_scores, 'FaceColor', 'flat');
+colormap(ax_orb_risk, [0.2 0.7 0.2; 0.9 0.7 0.1; 0.8 0.2 0.2]);
+set(ax_orb_risk, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+ylabel(ax_orb_risk, 'Risk Score (1=Low 3=High)');
+title(ax_orb_risk, '(e) Dynamic Risk Assessment');
+ylim([0 3.5]); grid(ax_orb_risk, 'on'); hold(ax_orb_risk, 'off');
+
+% ==== (f) Summary ====
+dbg3 = findobj(orbitTab, 'Tag', 'ax_orb_summ');
+if isempty(dbg3)
+    ax_orb_summ = uiaxes(orbitTab, 'Position', [770, 50, 330, 200], 'Tag', 'ax_orb_summ');
+    setJournalStyle(ax_orb_summ);
+end
+cla(ax_orb_summ); hold(ax_orb_summ, 'on');
+text(0.05, 0.9, sprintf('Orbit Summary (v22)'), 'FontSize', 12, 'FontWeight', 'bold', 'Units', 'normalized');
+for i=1:nO
+    text(0.05, 0.75-0.12*i, sprintf('%s: B=%.1f, tau_r=%.0fs, %s', orb_labels{i}, B_RSS_arr(i), tau_r_arr(i), regions{i}), ...
+        'FontSize', 8, 'Units', 'normalized');
+end
+text(0.05, 0.1, sprintf('Beta angle: orbit-dependent'), 'FontSize', 8, 'Units', 'normalized', 'Color', [0.5 0.5 0.5]);
+axis(ax_orb_summ, [0 1 0 1]); axis(ax_orb_summ, 'off');
+
+% --- Table ---
+T = cell(nO, 7);
+for i=1:nO
+    T{i,1} = orb_labels{i};
+    T{i,2} = sprintf('%.0f', periods(i));
+    T{i,3} = sprintf('%.0f', tau_r_arr(i));
+    T{i,4} = sprintf('%.1f', B_RSS_arr(i));
+    T{i,5} = sprintf('%.4f', DAF_RSS_arr(i));
+    T{i,6} = regions{i};
+    T{i,7} = risks{i};
+end
+orbResultTable.Data = T;
+
+tabGroup.SelectedTab = orbitTab;
+statusText.Value = {sprintf('[Orbit v22] %d orbits | tau_r: %.0f-%.0fs | B_RSS: %.1f-%.1f | Risk: %s-%s', ...
+    nO, min(tau_r_arr), max(tau_r_arr), min(B_RSS_arr), max(B_RSS_arr), risks{1}, risks{end})};
+end

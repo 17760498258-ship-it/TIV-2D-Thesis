@@ -45,3 +45,4 @@ else
     fprintf('  OVERALL: FAIL\n');
 end
 end
+function s=iif_str(c,t,f), if c, s=t; else, s=f; end; end

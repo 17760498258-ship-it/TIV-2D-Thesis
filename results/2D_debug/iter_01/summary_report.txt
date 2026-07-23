@@ -1,0 +1,43 @@
+=== 2D Plate TIV Diagnosis — Iter 01 ===
+
+[Parameters]
+  Geometry: 1.00×0.50 m, h=2.000 mm, BC: cantilever
+  Material: Al (E=70 GPa, k=237 W/m·K, α=2.36e-05 /K)
+  Thermal: I_max=1372 W/m², mode=step, θ=60°
+  Solver: dt=0.0100 s, t_end=5.0 s, steps=501
+
+[Physical Constants]
+  τ_th(plate) = 0.0103 s (through-thickness diffusion)
+  D_plate = 52.3697 N·m
+  f1_est = 1.7209 Hz, B0 = 0.1109
+
+[Temperature Results]
+  T_avg range: [293.00, 293.52] K
+  T_diff max: 0.0025 K
+  Spatial ΔT (max-min at t_end): 0.0000 K
+  ⚠ No in-plane conduction → uniform temperature
+
+[Thermal Moment]
+  α_M = 5.5067e-01 N·m/(m·K)
+  M_th_max = 1.3804e-03 N·m/m
+  Equivalent beam deflection: 0.0148 mm
+
+[Displacement Results]
+  qs = 0.386964 mm (steady thermal deflection)
+  dyn = 0.000000 mm (dynamic vibration amplitude)
+  max = 0.413782 mm (total displacement)
+  f_main = 46.8994 Hz, f1_FEM = NaN Hz
+  DAF = 1.0693
+
+[Issues Identified]
+  1. T_diff ≈ 0.0025 K — very small (Al thin plate)
+  2. No in-plane heat conduction → uniform T → no spatial M_th variation
+  3. dyn ≈ 0 — heating is quasi-steady, no dynamic excitation
+  4. f1_FEM=NaN Hz — grillage stiffness is too high
+  5. f_main=46.9 Hz — FFT detects thermal drift, not structural vibration
+  6. All nodes same T → W_field is uniform × cantilever shape
+
+[Next Steps]
+  - Add in-plane heat conduction for spatial T gradient
+  - Or use thicker/lower-k material for larger T_diff
+  - Increase t_end to capture full thermal transient

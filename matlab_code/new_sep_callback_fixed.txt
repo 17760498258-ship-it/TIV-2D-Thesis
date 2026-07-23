@@ -1,0 +1,179 @@
+%% ===== 分离度量对比回调 (v22 修复) =====
+function separationMetricsCallback(~, ~)
+% [v22] Fixed: window passing, DAF applicability, MS decomposition, no Energy labels
+params = getAnalysisParamsSafe();
+f1 = compute_theoretical_f1(params);
+T1 = 1 / f1;
+
+models = {'constant','linear','sinusoidal','exponential'};
+model_labels = {'Step','Linear','Sine','Exp'};
+full_labels = {'Step','Linear','Sinusoidal','Exponential'};
+nM = length(models);
+
+% Pre-allocate with NaN
+eta_arr = nan(1,nM); eta_steady_arr = nan(1,nM);
+DAF_ext = nan(1,nM); DAF_theory = nan(1,nM);
+RMS_st_arr = nan(1,nM); RMS_dyn_arr = nan(1,nM);
+Peak_dyn_arr = nan(1,nM);
+MS_qs_arr = nan(1,nM); MS_dyn_arr = nan(1,nM); MS_cross_arr = nan(1,nM);
+freq_err_arr = nan(1,nM);
+valid_arr = false(1,nM); error_msg = cell(1,nM);
+
+for i = 1:nM
+    ps = params; ps.heat_flux_mode = models{i};
+    % Ensure enough simulation time: start + rise + 8*T1
+    rise_t = ps.heat_flux_rise_time;
+    if strcmp(models{i},'step')||strcmp(models{i},'constant'), rise_t=0; end
+    ps.t_end = max(ps.t_end, ps.heat_flux_start_time + rise_t + 8*T1);
+    ps.analysis_type = 'TIV';
+    try
+        [~, ~, ~, ~, extra] = performThermalAnalysis_Enhanced(ps);
+        di = extra.displacement_info;
+        if isfield(di, 'tip_displacement') && isfield(di, 'tip_quasi_static')
+            tip_tot = di.tip_displacement; tip_qs = di.tip_quasi_static;
+            t_vec = extra.displacement_info.t;
+
+            % Build sep_opts with window parameters
+            sep_opts.f1 = f1;
+            sep_opts.heat_flux_start_time = ps.heat_flux_start_time;
+            sep_opts.heat_flux_rise_time = rise_t;
+            sep_opts.transient_cycles = 5;
+            sep_opts.steady_cycles = 5;
+            sep_opts.primary_window = 'transient';
+
+            sep = compute_separation_metrics(tip_tot, tip_qs, t_vec, NaN, sep_opts);
+
+            if sep.metric_valid
+                eta_arr(i) = sep.transient.RMS_ratio;
+                eta_steady_arr(i) = sep.steady.RMS_ratio;
+                DAF_ext(i) = sep.transient.DAF_extracted;
+                RMS_st_arr(i) = sep.transient.RMS_static * 1000;
+                RMS_dyn_arr(i) = sep.transient.RMS_dynamic * 1000;
+                Peak_dyn_arr(i) = max(abs(sep.tip_dynamic)) * 1000;
+            end
+
+            % MS decomposition
+            u_t = tip_tot(:); u_q = tip_qs(:); u_d = u_t - u_q;
+            MS_t = mean(u_t.^2); MS_q = mean(u_q.^2); MS_d = mean(u_d.^2); MS_c = 2*mean(u_q.*u_d);
+            MS_qs_arr(i) = MS_q / max(MS_t,1e-20) * 100;
+            MS_dyn_arr(i) = MS_d / max(MS_t,1e-20) * 100;
+            MS_cross_arr(i) = MS_c / max(MS_t,1e-20) * 100;
+
+            % DAF theory: only applicable for step/constant
+            if strcmp(models{i},'step')||strcmp(models{i},'constant')
+                DAF_theory(i) = sep.DAF_theory;
+            else
+                DAF_theory(i) = NaN;
+            end
+
+            % Frequency check
+            u_d_detrend = u_d - mean(u_d);
+            u_d_detrend = detrend(u_d_detrend);
+            if length(u_d_detrend)>32
+                nfft=2^nextpow2(length(u_d_detrend));
+                Y=fft(u_d_detrend.*hann(length(u_d_detrend)),nfft);
+                [~,idx]=max(abs(Y(2:floor(nfft/2))));
+                f_dyn = idx/(nfft*median(diff(t_vec)));
+                freq_err_arr(i) = abs(f_dyn-f1)/f1*100;
+            end
+
+            valid_arr(i) = true;
+        else
+            error_msg{i} = 'displacement_info fields missing';
+        end
+    catch ME
+        valid_arr(i) = false;
+        error_msg{i} = ME.message;
+        warning('TIV:Separation:ModelFailed','%s: %s',models{i},ME.message);
+    end
+end
+
+% ==== (a) eta transient + steady ====
+cla(ax_sep_eta);
+cols_s = [0.2,0.3,0.8; 0.2,0.6,0.4; 0.9,0.5,0.1; 0.6,0.2,0.6];
+hold(ax_sep_eta, 'on');
+eta_plot = [eta_arr; eta_steady_arr]';
+b = bar(ax_sep_eta, 1:nM, eta_plot, 'grouped');
+yline(ax_sep_eta, 0.1, 'g--', 'eta=0.1', 'LineWidth',1);
+yline(ax_sep_eta, 0.5, 'r--', 'eta=0.5', 'LineWidth',1.5);
+set(ax_sep_eta, 'XTick',1:nM,'XTickLabel',full_labels);
+legend(ax_sep_eta, {'eta_{transient}','eta_{steady}'},'Location','best','Box','off');
+title(ax_sep_eta, '(a) RMS Separation Ratio (transient + steady)');
+grid(ax_sep_eta,'on'); hold(ax_sep_eta,'off');
+
+% ==== (b) Absolute dynamic amplitude ====
+cla(ax_sep_daf);
+hold(ax_sep_daf,'on');
+for i=1:nM
+    if valid_arr(i) && ~isnan(RMS_dyn_arr(i))
+        bar(ax_sep_daf,i,RMS_dyn_arr(i),'FaceColor',cols_s(i,:));
+        text(ax_sep_daf,i,RMS_dyn_arr(i)+0.02*max(RMS_dyn_arr),sprintf('%.6f',RMS_dyn_arr(i)),...
+            'HorizontalAlignment','center','FontSize',7);
+    else
+        text(ax_sep_daf,i,0.01,'FAIL','Color','r','FontWeight','bold','HorizontalAlignment','center');
+    end
+end
+set(ax_sep_daf,'XTick',1:nM,'XTickLabel',full_labels);
+ylabel(ax_sep_daf,'RMS_dyn (mm)');
+title(ax_sep_daf,'(b) Absolute Dynamic RMS Amplitude');
+grid(ax_sep_daf,'on'); hold(ax_sep_daf,'off');
+
+% ==== (c) Displacement Mean-Square Decomposition ====
+cla(ax_sep_energy);
+hold(ax_sep_energy,'on');
+b3 = bar(ax_sep_energy, 1:nM, [MS_qs_arr; MS_dyn_arr; MS_cross_arr]', 'stacked');
+b3(1).FaceColor = [0.5,0.7,0.5]; b3(2).FaceColor = [0.9,0.4,0.3]; b3(3).FaceColor = [0.7,0.7,0.2];
+set(ax_sep_energy,'XTick',1:nM,'XTickLabel',full_labels);
+legend(ax_sep_energy,{'QS MS share','Dyn MS share','Cross term'},'Location','best','Box','off','FontSize',7);
+ylabel(ax_sep_energy,'Mean-Square Share (%)');
+title(ax_sep_energy,'(c) Displacement Mean-Square Decomposition');
+ylim([min(MS_cross_arr)-5, 105]);
+grid(ax_sep_energy,'on'); hold(ax_sep_energy,'off');
+
+% ==== (d) Summary table ====
+Tbl = cell(nM, 10);
+for i=1:nM
+    Tbl{i,1}=full_labels{i};
+    Tbl{i,2}=sprintf('%.6f',RMS_st_arr(i));
+    Tbl{i,3}=sprintf('%.6f',RMS_dyn_arr(i));
+    Tbl{i,4}=sprintf('%.6f',Peak_dyn_arr(i));
+    Tbl{i,5}=sprintf('%.6f',eta_arr(i));
+    Tbl{i,6}=iif_str_v22(~isnan(DAF_ext(i)),sprintf('%.4f',DAF_ext(i)),'N/A');
+    Tbl{i,7}=iif_str_v22(~isnan(DAF_theory(i)),sprintf('%.4f',DAF_theory(i)),'N/A (non-step)');
+    Tbl{i,8}=sprintf('%.4f%%',MS_dyn_arr(i));
+    Tbl{i,9}=iif_str_v22(valid_arr(i),'OK','FAIL');
+    Tbl{i,10}=sprintf('%.1f%%',freq_err_arr(i));
+end
+sepResultTable.Data = Tbl;
+
+% ==== (e) Analysis text ====
+sepDetailText.Value = {
+    '===== Displacement Separation Metrics (v22) ====='; '';
+    sprintf('f1=%.6f Hz | T1=%.3f s',f1,T1); '';
+    '--- Classification (user-configurable) ---';
+    'eta<0.1: QS-dominated (relative). Abs. amplitude may still matter.';
+    '0.1<=eta<0.5: Mixed response.';
+    'eta>=0.5: Dynamic significant.';
+    '';
+    'CRITICAL: Low eta does NOT mean TIV is negligible.';
+    'Always check absolute dynamic amplitude (mm) against engineering limits.';
+    '';
+    '--- DAF notes ---';
+    'DAF_theory: 1+1/sqrt(1+B^2). Applicable to STEP/CONSTANT only.';
+    'DAF_extracted: max(|u_total|)/max(|u_qs|) in transient window.';
+    'For linear/sine/exp: theory DAF shown as N/A.';
+    '';
+    '--- Energy note ---';
+    'MS shares are DISPLACEMENT mean-square fractions, not mechanical energy.';
+    'Cross term = 2*mean(u_qs*u_dyn). Sum of 3 components = 100%.';
+};
+
+tabGroup.SelectedTab = sepMetricsTab;
+statusText.Value = {sprintf('[Separation v22] %d/%d valid | eta_trans: %.4f-%.4f | MS_dyn: %.2f-%.4f%%',...
+    sum(valid_arr),nM,min(eta_arr(valid_arr)),max(eta_arr(valid_arr)),...
+    min(MS_dyn_arr(valid_arr)),max(MS_dyn_arr(valid_arr)))};
+end
+
+function s = iif_str_v22(cond, t, f)
+if cond; s = t; else; s = f; end
+end

@@ -1,0 +1,128 @@
+function esc = detect_escape_time(t, tip_disp, dt)
+% detect_escape_time — 逃逸时间自动检测 (v21 新增)
+%
+% 参考文献:
+%   张硕 (2022). 航天器大挠性附件的热致振动及振动控制分析.
+%   — 发现悬臂板TIV"休眠→突增"的逃逸时间现象
+%
+%   李博炀. 航天大柔性附件热致振动中逃逸时间影响因素分析.
+%   — 热流越大→t_esc越短; 阻尼越大→t_esc越长
+%
+% 输入:
+%   t        — 时间向量 (s)
+%   tip_disp — 端部位移时程 (m)
+%   dt       — 时间步长 (s)
+%
+% 输出:
+%   esc — 结构体:
+%     .t_esc, .has_escape, .A_noise, .A_escape,
+%     .growth_dormant, .growth_post, .dormant_ratio,
+%     .warning, .severity
+
+esc = struct();
+esc.has_escape = false;
+esc.t_esc = NaN;
+esc.t_esc_idx = NaN;
+
+tlen = length(t);
+if tlen < 50
+    esc.warning = '数据点不足 (<50)，无法检测逃逸';
+    esc.severity = '数据不足';
+    return;
+end
+
+% 1. 计算振幅包络 (滑动窗口RMS)
+ws = max(20, round(tlen / 50));
+amp_env = zeros(1, tlen);
+for i = 1:tlen
+    s = max(1, i-ws);
+    e = min(tlen, i+ws);
+    amp_env(i) = std(tip_disp(s:e));
+end
+
+% 2. 初始噪声水平 (前20%时段)
+n_init = max(1, round(tlen * 0.2));
+A_noise = mean(amp_env(1:n_init)) + 2 * std(amp_env(1:n_init));
+esc.A_noise = A_noise;
+
+% 3. 逃逸阈值 = 3×噪声水平
+A_threshold = 3 * A_noise;
+esc.A_threshold = A_threshold;
+
+% 4. 检测逃逸点
+% 要求: 振幅超过阈值后持续10个窗口以上 (避免噪声误触发)
+sustain_count = 0;
+sustain_needed = max(5, round(tlen * 0.02));
+
+for i = n_init:tlen
+    if amp_env(i) > A_threshold
+        sustain_count = sustain_count + 1;
+        if sustain_count >= sustain_needed && ~esc.has_escape
+            esc.has_escape = true;
+            esc.t_esc_idx = i - sustain_needed + 1;
+            esc.t_esc = t(esc.t_esc_idx);
+            esc.A_escape = amp_env(esc.t_esc_idx);
+        end
+    else
+        sustain_count = 0;
+    end
+end
+
+% 5. 增长率分析
+if esc.has_escape
+    % 休眠期增长率
+    idx_dormant = 1:esc.t_esc_idx;
+    if length(idx_dormant) > 5
+        log_amp_d = log(max(amp_env(idx_dormant), 1e-20));
+        p_d = polyfit(t(idx_dormant), log_amp_d, 1);
+        esc.growth_dormant = p_d(1);
+    else
+        esc.growth_dormant = 0;
+    end
+
+    % 逃逸后增长率
+    idx_post = esc.t_esc_idx:tlen;
+    if length(idx_post) > 5
+        log_amp_p = log(max(amp_env(idx_post), 1e-20));
+        p_p = polyfit(t(idx_post), log_amp_p, 1);
+        esc.growth_post = p_p(1);
+    else
+        esc.growth_post = 0;
+    end
+
+    esc.dormant_ratio = esc.t_esc / max(t(end), 1);
+else
+    esc.growth_dormant = 0;
+    esc.growth_post = 0;
+    % 全程振幅计算
+    log_amp_all = log(max(amp_env, 1e-20));
+    if length(t) > 5
+        p_all = polyfit(t, log_amp_all, 1);
+        esc.growth_post = p_all(1);
+    end
+    esc.dormant_ratio = 1.0;
+end
+
+% 6. 严重程度判定
+if ~esc.has_escape
+    esc.severity = '无逃逸 — 全程稳定';
+    esc.warning = '未检测到振幅突然增大。结构在当前工况下安全。';
+elseif esc.dormant_ratio < 0.3
+    esc.severity = '🔴 早期逃逸';
+    esc.warning = sprintf('逃逸时间仅%.1fs (%.0f%%总时长) — TIV危险！振动发展时间充足。', ...
+        esc.t_esc, esc.dormant_ratio*100);
+elseif esc.dormant_ratio < 0.7
+    esc.severity = '🟡 中期逃逸';
+    esc.warning = sprintf('逃逸时间%.1fs (%.0f%%总时长) — 需关注。', ...
+        esc.t_esc, esc.dormant_ratio*100);
+else
+    esc.severity = '🟢 晚期逃逸';
+    esc.warning = sprintf('逃逸时间%.1fs (%.0f%%总时长) — 振动来不及充分发展，相对安全。', ...
+        esc.t_esc, esc.dormant_ratio*100);
+end
+
+% 7. 存储包络
+esc.amp_envelope = amp_env;
+esc.A_threshold = A_threshold;
+esc.dt = dt;
+end

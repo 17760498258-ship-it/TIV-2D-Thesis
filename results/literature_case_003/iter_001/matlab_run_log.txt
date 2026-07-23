@@ -1,0 +1,2 @@
+Iteration 1 — OK (2.7 s)
+qs=0.0213 mm, dyn=0.0000 mm, max=0.0215 mm, f=60.6287 Hz, Tmax=319.9 K

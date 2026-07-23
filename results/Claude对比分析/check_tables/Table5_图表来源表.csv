@@ -1,0 +1,19 @@
+图号,图名,数据来源,FEM?,示例?,CSV,脚本,需回查
+A1,HeatFlux,v21-FEM q(t),是,否,Fig_A_Model1-4.csv,journal_figures_final.m,否
+A2,DeltaT,v21-FEM T_cs,是,否,Fig_A_Model1-4.csv,journal_figures_final.m,否
+A3,TotalDisp,v21-FEM tip_disp,是,否,Fig_A_Model1-4.csv,journal_figures_final.m,否
+A4,DynamicDisp,v21-FEM tip_dynamic,是,否,Fig_A_Model1-4.csv,journal_figures_final.m,否
+A5,FFT,v21-FEM FFT,是,否,Fig_A_Model1-4.csv,journal_figures_final.m,否
+B1,Decomposition,v21-FEM displacement_info,是,否,Fig_B_decomp.csv,journal_figures_final.m,否
+B2,Eta,v21-FEM separation_metrics,是,否,Fig_B_eta.csv,journal_figures_final.m,否
+B3,Energy,v21-FEM separation_metrics,是,否,Fig_B_energy.csv,journal_figures_final.m,否
+C1,RiskMap,解析 compute_effective_boley,否,是,Fig_C1_data.csv,journal_figures_final.m,否
+C2,MaterialMap,解析公式,否,是,Fig_C2_data.csv,journal_figures_final.m,否
+C3,DecayMap,解析公式,否,是,Fig_C3_data.csv,journal_figures_final.m,否
+D1-D4,GroundOrbit,v21-FEM + analytical,否,是,Table_D1.csv,journal_figures_final.m,需核查重力参数
+E1,VibrationTypes,概念示意图(公式生成),否,是,-,journal_figures_final.m,标注为概念图
+E2,GrowthRate,v21-FEM flutter_info,是,否,Fig_E2_data.csv,journal_figures_final.m,否
+E3,CriticalAngle,v21-FEM flutter criterion,是,否,-,journal_figures_final.m,否
+E4,CriterionTable,文献整理(文字图),否,是,-,journal_figures_final.m,标注为文献整理
+F1-F4,OrbitRadiation,orbit_presets + 解析,否,是,Fig_F_OrbitRadiation.csv,journal_figures_final.m,964W/m²需回查
+G1-G4,MonteCarlo,MC解析 Boley 模型,否,是,Fig_G_MonteCarlo.csv,journal_figures_final.m,参数分布为假设值

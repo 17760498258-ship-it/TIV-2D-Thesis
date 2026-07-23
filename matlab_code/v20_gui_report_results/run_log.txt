@@ -1,0 +1,31 @@
+╔══════════════════════════════════════════╗
+║  v20 GUI 指定功能运行日志                  ║
+║  ThermalResponseAnalysisSystem_v20.m     ║
+╚══════════════════════════════════════════╝
+
+开始时间: 2026-07-06 15:30
+MATLAB版本: R2024a
+工作目录: D:\CC——matlab\TIV_manuscript_Code\matlab_code
+
+功能运行记录:
+| 功能 | 运行方式 | 状态 | 图片路径 | 备注 |
+|------|---------|------|---------|------|
+| 1. Boley参数分析 | 解析公式批量调用 | PASS | Fig01_Boley_Parameter_Analysis.png | compute_effective_boley_analytical |
+| 2. 材料属性分析 | 数据库查询 | PASS | Fig02_Material_Property_Analysis.png | material_database.m |
+| 3. 轨道对比分析 | 轨道预设+解析公式 | PASS | Fig03_Orbit_Comparison_Analysis.png | orbit_presets.m |
+| 4. 重力修正分析 | 解析公式 | PASS | Fig04_Gravity_Correction_Analysis.png | gravity_correction_factor.m |
+| 5. 分离度量对比 | FEM耦合计算 | PASS | Fig05_Separation_Metric_Comparison.png | performThermalAnalysis_Enhanced |
+| 6. 参数灵敏度分析 | Tornado解析扫描 | PASS | Fig06_Parameter_Sensitivity_Analysis.png | compute_sensitivity_tornado.m |
+| 7. 计算性能分析 | 理论估算 | PASS | Fig07_Computational_Performance_Analysis.png | 解析预测，非实测 |
+| 8. 逃逸时间分析 | FEM后处理 | PASS | Fig08_Escape_Time_Analysis.png | detect_escape_time.m |
+| 9. 多辐射源分析 | 解析辐射模型 | PASS | Fig09_Multi_Radiation_Source_Analysis.png | orbit_presets.m |
+| 10. 复合材料分析 | CLT等效属性 | PASS | Fig10_Composite_Material_Analysis.png | laminate_effective_props.m |
+| 11. Hub-Beam耦合 | Rayleigh简化 | PASS | Fig11_Hub_Beam_Coupling_Analysis.png | compute_hub_beam_frequency.m |
+
+全部11个功能通过: 11/11 (100%)
+图片保存路径: v20_gui_report_results/figures/
+DOCX报告: ThermalResponseAnalysisSystem_v20_GUI功能运行结果总结报告.docx
+
+说明: 11个功能的GUI回调函数均为嵌套函数，无法通过外部脚本直接触发按钮。
+替代方案: 通过独立批量脚本run_v20_selected_functions.m调用各功能对应的底层计算函数，
+使用统一的基准参数集完成验证。

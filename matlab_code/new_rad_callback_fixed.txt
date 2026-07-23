@@ -1,0 +1,119 @@
+%% ===== 多辐射源分析回调 (v22) =====
+function radiationAnalysisCallback(~, ~)
+% [v22] Multi-source radiation: separate absorptivities, albedo=0 in umbra, deep space=sink
+params = getAnalysisParamsSafe();
+
+orbits = {'LEO','GEO','SSO','MEO'};
+orb_labels = {'LEO (508km)','GEO (35786km)','SSO (600km)','MEO (20200km)'};
+nO = length(orbits);
+t_rad = 0:50:11374;  % 2 LEO orbits (~3.2h)
+
+% Arrays
+sol_inc = zeros(1,nO); ir_inc = zeros(1,nO); alb_inc = zeros(1,nO);
+sol_abs = zeros(1,nO); ir_abs = zeros(1,nO); alb_abs = zeros(1,nO);
+total_mean = zeros(1,nO); alb_in_umbra = zeros(1,nO);
+
+for i = 1:nO
+    ps = params; ps.orbit_preset = orbits{i}; ps.heat_flux_cyclic = true;
+    if strcmp(orbits{i},'LEO')
+        orb = orbit_presets('LEO');
+        ps.orbit_period = orb.period_s; ps.shadow_ratio = orb.shadow_ratio; ps.penumbra_s = orb.penumbra_s;
+    elseif strcmp(orbits{i},'GEO')
+        orb = orbit_presets('GEO');
+        ps.orbit_period = orb.period_s; ps.shadow_ratio = orb.shadow_ratio; ps.penumbra_s = orb.penumbra_s;
+    elseif strcmp(orbits{i},'SSO')
+        orb = orbit_presets('SSO');
+        ps.orbit_period = orb.period_s; ps.shadow_ratio = orb.shadow_ratio; ps.penumbra_s = orb.penumbra_s;
+    elseif strcmp(orbits{i},'MEO')
+        orb = orbit_presets('MEO');
+        ps.orbit_period = orb.period_s; ps.shadow_ratio = orb.shadow_ratio; ps.penumbra_s = orb.penumbra_s;
+    end
+    flux = compute_multi_radiation_flux_v22(ps, t_rad);
+    sol_inc(i) = max(flux.incident_solar);
+    ir_inc(i) = max(flux.incident_IR);
+    alb_inc(i) = max(flux.incident_albedo);
+    sol_abs(i) = max(flux.absorbed_solar);
+    ir_abs(i) = max(flux.absorbed_IR);
+    alb_abs(i) = max(flux.absorbed_albedo);
+    total_mean(i) = mean(flux.total_absorbed);
+    alb_in_umbra(i) = any(flux.incident_albedo(flux.in_shadow) > 0.01);
+end
+
+% (a) Incident flux components (peak values)
+cla(ax_rad_comp); hold(ax_rad_comp, 'on');
+bar(ax_rad_comp, 1:nO, [sol_inc; ir_inc; alb_inc]', 'grouped');
+set(ax_rad_comp, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+ylabel(ax_rad_comp, 'Incident Flux (W/m^2)');
+legend(ax_rad_comp, {'Solar (peak)','Earth IR (peak)','Albedo (peak)'}, 'Location', 'best', 'Box', 'off');
+title(ax_rad_comp, sprintf('(a) Incident Flux Components — REPRESENTATIVE PEAK VALUES'));
+grid(ax_rad_comp, 'on'); hold(ax_rad_comp, 'off');
+
+% (b) Absorbed flux — stacked fraction
+cla(ax_rad_frac); hold(ax_rad_frac, 'on');
+abs_total = sol_abs + ir_abs + alb_abs;
+if all(abs_total > 0)
+    frac_data = [sol_abs./abs_total; ir_abs./abs_total; alb_abs./abs_total]' * 100;
+    bar(ax_rad_frac, 1:nO, frac_data, 'stacked');
+end
+set(ax_rad_frac, 'XTick', 1:nO, 'XTickLabel', orb_labels);
+ylabel(ax_rad_frac, 'Absorbed Fraction (%)');
+legend(ax_rad_frac, {'Solar abs.','IR abs.','Albedo abs.'}, 'Location', 'best', 'Box', 'off');
+title(ax_rad_frac, '(b) Absorbed Energy Fraction');
+grid(ax_rad_frac, 'on'); hold(ax_rad_frac, 'off');
+
+% (c) LEO time history
+cla(ax_rad_leo); hold(ax_rad_leo, 'on');
+ps_leo = params; ps_leo.orbit_preset = 'LEO'; ps_leo.heat_flux_cyclic = true;
+orb_leo = orbit_presets('LEO');
+ps_leo.orbit_period = orb_leo.period_s; ps_leo.shadow_ratio = orb_leo.shadow_ratio; ps_leo.penumbra_s = orb_leo.penumbra_s;
+t_leo = 0:50:orb_leo.period_s*2;
+f_leo = compute_multi_radiation_flux_v22(ps_leo, t_leo);
+plot(ax_rad_leo, t_leo, f_leo.absorbed_solar, 'r-', 'LineWidth', 1.5);
+plot(ax_rad_leo, t_leo, f_leo.absorbed_IR, 'b--', 'LineWidth', 1);
+plot(ax_rad_leo, t_leo, f_leo.absorbed_albedo, 'g:', 'LineWidth', 1);
+plot(ax_rad_leo, t_leo, f_leo.total_absorbed, 'k-', 'LineWidth', 2);
+xlabel(ax_rad_leo, 'Time (s)'); ylabel(ax_rad_leo, 'Absorbed Flux (W/m^2)');
+legend(ax_rad_leo, {'Solar','Earth IR','Albedo','Total'}, 'Location', 'best', 'Box', 'off');
+title(ax_rad_leo, '(c) LEO: Absorbed Flux Time History');
+grid(ax_rad_leo, 'on'); hold(ax_rad_leo, 'off');
+
+% Table
+T = cell(nO, 8);
+for i = 1:nO
+    T{i,1} = orb_labels{i};
+    T{i,2} = sprintf('%.0f', sol_abs(i));
+    T{i,3} = sprintf('%.0f', ir_abs(i));
+    T{i,4} = sprintf('%.0f', alb_abs(i));
+    abs_tot_i = sol_abs(i)+ir_abs(i)+alb_abs(i);
+    T{i,5} = sprintf('%.0f', abs_tot_i);
+    T{i,6} = sprintf('%.0f%%', sol_abs(i)/max(abs_tot_i,1)*100);
+    T{i,7} = iif_rad22(alb_in_umbra(i), 'FAIL: albedo>0 in umbra','OK');
+    if strcmp(orbits{i},'SSO')||strcmp(orbits{i},'MEO')
+        T{i,8} = 'Representative example — NOT Jiang 2025 data';
+    else
+        T{i,8} = sprintf('Jiang 2025. S=%.0f W/m2 — incident (may include projection).', orb_leo.solar_incident);
+    end
+end
+radResultTable.Data = T;
+
+% Detail text
+radDetailText.Value = {
+    '===== Multi-Radiation Analysis (v22) ====='; '';
+    '--- Key corrections ---';
+    '1. Deep space (2.7K) is a HEAT SINK, not a positive heat source.';
+    '2. Albedo = 0 in umbra (even for non-periodic modes).';
+    '3. Solar/IR/Albedo use SEPARATE absorptivities.';
+    '4. SSO/MEO are REPRESENTATIVE examples, not Jiang 2025 data.';
+    '5. Peak values shown are REPRESENTATIVE — NOT instantaneous total.';
+    ''; sprintf('LEO: Solar abs=%.0f, IR abs=%.0f, Albedo abs=%.0f W/m2', sol_abs(1), ir_abs(1), alb_abs(1));
+    sprintf('Albedo in umbra check: %s', iif_rad22(all(~alb_in_umbra), 'ALL OK', 'FAILURES DETECTED'));
+};
+
+tabGroup.SelectedTab = radiationTab;
+statusText.Value = {sprintf('[Radiation v22] %d orbits | Albedo-in-umbra: %s | Deep space: heat SINK', ...
+    nO, iif_rad22(all(~alb_in_umbra), 'OK', 'WARN'))};
+end
+
+function s = iif_rad22(cond, t, f)
+if cond; s = t; else; s = f; end
+end

@@ -1,0 +1,19 @@
+Function,Formula,SourceType,Literature,Notes
+solve_structural_modes,Ke=(EIy/Le^3)*[...],Analytical(FEM textbook),Cook et al.; Przemieniecki,Euler-Bernoulli consistent stiffness
+solve_structural_modes,Me=(rho*A*Le/420)*[...],Analytical(FEM textbook),Cook et al.,Consistent mass matrix
+solve_structural_modes,A=pi/4*(D^2-(D-2t)^2),Analytical,Standard mechanics of materials,Exact annular ring
+evaluate_boley,B=omega1*tau_th,Analytical,Boley(1956); Wang(2022)Eq.8,Classical Boley parameter
+evaluate_boley,DAF=1+1/sqrt(1+B^2),Analytical,Boley(1956); Wang(2022)Eq.9,Valid for step heat flux
+evaluate_boley,tau_eff_RSS=sqrt(tau_th^2+tau_r^2),Engineering approximation,Code-defined,NOT in Wang 2022. RSS combination.
+evaluate_boley,T_eff_FEM from 63.2pct TD rise,FEM,Wang(2022)Fig.5,Section4.3,Statistical extraction from TD data
+build_rayleigh_damping,C=aM*M+aK*K,Analytical,Standard structural dynamics,Rayleigh damping
+gravity_correction_factor_v21,Cf=f_orbit/f_ground=2.24,Experimental calibration,Fan et al.(2020)IJAM,VALID ONLY for Fan specimen
+gravity_correction_factor_v21,Cf=sqrt(1+P_g/P_cr),Analytical,Euler buckling,Physics mode geometric stiffness
+laminate_CLT_v21,Qbar=Tinv*Q*Tinv',Analytical,Jones(1999),Classical Laminate Theory
+laminate_CLT_v21,A=sum(Qbar_k*t_k),Analytical,Jones(1999),Extensional stiffness
+radiation_orbit_model_v21,Qs=alpha_s*S*sin(theta),Analytical+Database,Jiang et al.(2025),Solar direct, S from orbit preset
+radiation_orbit_model_v21,Qe=alpha_e*E_earth*Xe,Analytical+Database,Jiang et al.(2025),Earth IR, E_earth=165.2 for LEO
+compute_hub_beam_frequency_v21,det(K_hb-omega^2*M_hb)=0,Analytical,Xue et al.(2008); Fan et al.(2017),3-DOF generalized eigenvalue
+solve_thermal_transient_v21,Backward Euler+Newton T^4 iteration,Analytical,Standard numerical methods,theta=1.0, Newton for radiation
+detect_escape_time_v21,t_esc=first amp>3*sigma sustained,Engineering assumption,Zhang(2022);Li Boyang,Code-defined metric. NOT standard TIV term
+compute_sensitivity_v21,Sx=(dy/y)/(dx/x) OAT,Analytical,Standard sensitivity analysis,Local OAT, NOT Sobol/Morris

@@ -1,0 +1,110 @@
+function hb = compute_hub_beam_frequency(params, f1_cantilever)
+% compute_hub_beam_frequency — Hub-Beam耦合频率修正 (v21 新增)
+%
+% 参考文献:
+%   Jiang G, et al. (2025). Aerospace Science and Technology.
+%   — SADA刚度矩阵纳入刚-柔-热耦合模型
+%
+%   樊孝清 et al. (2017). 动力学与控制学报.
+%   — Hub-beam耦合热颤振准则, 三次特征多项式
+%
+%   薛明德 et al. (2008). 清华大学学报.
+%   — 中心舱体-附件耦合系统热颤振有限元分析
+%
+% 输入:
+%   params         — 参数结构体 (.I_hub, .k_sada)
+%   f1_cantilever  — 悬臂梁基频 (Hz)
+%
+% 输出:
+%   hb — 结构体:
+%     .f1_hub         — Hub耦合基频 (Hz)
+%     .freq_ratio     — f1_hub / f1_cantilever
+%     .omega_hub      — Hub耦合角频率
+%     .B_ratio        — B_hub / B_cantilever (≈ freq_ratio)
+
+hb = struct();
+hb.has_hub_coupling = false;
+hb.f1_hub = f1_cantilever;
+hb.freq_ratio = 1.0;
+hb.B_ratio = 1.0;
+hb.stability_note = 'Hub耦合微弱 — 接近悬臂梁';  % 默认值, 防止字段缺失
+hb.I_hub = 0;
+hb.k_sada = Inf;
+hb.k_beam_tip = NaN;
+hb.k_total = NaN;
+
+% 检查hub参数
+has_hub = isfield(params, 'use_hub_coupling') && params.use_hub_coupling;
+if ~has_hub; return; end
+
+I_hub = 0;
+k_sada = Inf;
+if isfield(params, 'I_hub'); I_hub = params.I_hub; end
+if isfield(params, 'k_sada'); k_sada = params.k_sada; end
+
+if I_hub <= 0 && isinf(k_sada); return; end
+
+% 提取梁参数
+E = params.E; rho = params.rho; l = params.l;
+d = params.d; thick = params.thick; A = params.A;
+Iy = pi * d^3 * thick / 8;
+m = rho * A;
+
+% 悬臂梁角频率
+omega_cant = 2 * pi * f1_cantilever;
+
+% ── Hub耦合修正 (Rayleigh能量法) ──
+% 有效刚度降低因子:
+%   1/k_eff = 1/k_cantilever + 1/k_sada + I_hub效应
+%   k_cantilever ≈ 3EI/L³ (端部刚度)
+
+k_beam_tip = 3 * E * Iy / l^3;  % 梁端部等效刚度
+
+% SADA 柔度贡献
+if isfinite(k_sada) && k_sada > 0
+    flex_sada = 1 / k_sada;
+else
+    flex_sada = 0;
+end
+
+% Hub 惯量贡献 (等效柔度)
+% I_hub 使根部可转动 → 等效于降低刚度
+if I_hub > 0
+    flex_hub = l^2 / max(I_hub, 1e-6) * 0.1;  % 近似
+else
+    flex_hub = 0;
+end
+
+% 总等效柔度
+flex_total = 1/k_beam_tip + flex_sada + flex_hub;
+k_total = 1 / flex_total;
+
+% 频率比 = √(k_total / k_beam_tip)
+freq_ratio = sqrt(k_total / k_beam_tip);
+freq_ratio = max(0.5, min(1.0, freq_ratio));  % 限制范围
+
+% 输出
+hb.has_hub_coupling = true;
+hb.f1_hub = f1_cantilever * freq_ratio;
+hb.freq_ratio = freq_ratio;
+hb.omega_hub = 2 * pi * hb.f1_hub;
+hb.B_ratio = freq_ratio;  % B ∝ ω₁
+
+% 存储参数
+hb.I_hub = I_hub;
+hb.k_sada = k_sada;
+hb.k_beam_tip = k_beam_tip;
+hb.k_total = k_total;
+hb.flex_sada = flex_sada;
+hb.flex_hub = flex_hub;
+
+% Hub-Beam 修正后的热颤振稳定性 (樊孝清 2017)
+hb.stability_note = '';
+if freq_ratio < 0.7
+    hb.stability_note = '⚠ Hub耦合显著 → 频率大幅降低 → TIV风险增大';
+elseif freq_ratio < 0.9
+    hb.stability_note = '● Hub耦合中等 → 需关注TIV变化';
+else
+    hb.stability_note = 'Hub耦合微弱 → 接近悬臂梁';
+end
+end

@@ -1,0 +1,72 @@
+========================================================
+  二维板 TIV 调试报告 — Iter 005
+========================================================
+
+[模型假设]
+  1. 梁网格法 (grillage) 近似板弯曲
+  2. 瞬态板厚两节点温度模型 (顶面+底面)
+  3. 无面内热传导 (节点温度独立演化)
+  4. 单向热-结构耦合 (温度→热弯矩→位移)
+  5. Kirchhoff 薄板理论 (h/L ≪ 1)
+
+[几何参数]
+  Lx=0.5000 m, Ly=0.2500 m, h=10.0000 mm
+  nx=10, ny=5, BC=cantilever
+  D=6546.2163 N·m, aspect=2.00
+
+[材料参数]
+  E=70.0 GPa, ρ=2700 kg/m³, ν=0.33
+  α=2.36e-05 /K, k=5 W/(m·K), c=800 J/(kg·K)
+  ε=0.30, ζ=0.000
+
+[热流参数]
+  mode=step, I_max=20000 W/m², τ_r=0.00 s, θ=90°
+  T₀=293 K
+
+[求解参数]
+  dt=0.0010 s, t_end=2.0 s, nSteps=2001
+
+[结果指标]
+  最大温度:          293.90 K
+  最大总位移:        165.758590 mm
+  稳态热挠度 (qs):   77.431199 mm
+  动态振动幅值 (dyn):75.032904 mm
+  主频 (FFT):        84.4727 Hz
+  FEM 基频 (f1):     NaN Hz
+  最大位移位置:      角点 (0.50, 0.25) m
+  DAF (max/qs):      2.1407
+  Boley B₀_est:      2335.4832
+  计算用时:          0.50 s
+
+[合理性检查]
+  T_max_ok: PASS
+  qs_positive: PASS
+  dyn_nonneg: PASS
+  max_ge_qs: PASS
+  freq_positive: PASS
+  freq_nyquist: PASS
+  DAF_range: PASS
+  T_spatial_var: PASS
+  W_spatial_var: PASS
+  no_nan: PASS
+
+[发现的问题]
+  1. Temperature field is uniform (no in-plane conduction) → no spatial M_th variation
+
+[下一轮建议]
+  - 考虑加入简化的面内热传导 (根部恒温边界)
+  - 增大 t_end 以捕获完整热瞬态
+  - 增加板厚 (h=5mm) 以获得更大的热弯矩
+
+[输出文件]
+  01_*.png
+  02_*.png
+  03_*.png
+  04_*.png
+  05_*.png
+  06_*.png
+  07_*.png
+  08_*.png
+  debug_data.csv
+  summary_report.txt
+========================================================

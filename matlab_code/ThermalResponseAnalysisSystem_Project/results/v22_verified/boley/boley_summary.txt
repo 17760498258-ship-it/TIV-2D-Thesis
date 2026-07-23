@@ -1,0 +1,29 @@
+===== Boley参数分析 — 自动总结 (v24) =====
+
+一、结构参数: f1=0.0557 Hz, omega1=0.3503 rad/s
+   经典热特征时间 tau_th = 25.26 s (传导+辐射)
+   经典Boley数 B_classical = omega1 * tau_th = 8.85
+   经典DAF_classical = 1 + 1/sqrt(1+B^2) = 1.1123
+   响应区域: 过渡区 (Transition)
+
+二、扫描范围: tau_r = [0.5, 1000.0] s (100 个密集扫描点, 11 个标记点)
+   tau_eff 变化: 25.28 → 500.64 s
+   B_eff 变化:   8.86 → 175.36
+   DAF_eff 变化: 1.1122 → 1.0057
+
+三、B_eff=10 对应的临界上升时间 tau_r_crit ≈ 13.3 s。
+
+四、三阶段规律:
+   tau_r << tau_th (alpha << 1): 结构热惯性主导, tau_eff ≈ tau_th, DAF 高, 动态效应显著
+   tau_r ~ tau_th (alpha ~ 1): 过渡区, B_eff 在 1-10 之间
+   tau_r >> tau_th (alpha >> 1): 外部加载时间主导, tau_eff ≈ tau_r, DAF → 1, 趋于准静态
+
+五、因果关系链:
+   tau_r  增大 → tau_eff  增大 → B  增大 → DAF  减小 → 系统趋于准静态
+
+六、方法说明:
+   当前结果采用 RSS 工程近似: tau_eff = sqrt(tau_th^2 + tau_r^2)
+   DAF 公式: DAF = 1 + 1/sqrt(1+B^2) 适用于阶跃/快速热流、线性 Euler-Bernoulli 梁
+   尚未接入 FEM 瞬态温度场提取 DAF_FEM。
+   当前状态: SCREENING_ONLY — 仅为工程判别曲线，尚未形成 FEM 验证闭环。
+   B=1 和 B=10 是过渡指标，不是热颤振阈值。

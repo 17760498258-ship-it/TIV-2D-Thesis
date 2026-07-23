@@ -70,3 +70,4 @@ else
     fprintf('  OVERALL: FAIL (err=%.1f%% >= 5%%)\n', err);
 end
 end
+function s=iif_str(c,t,f), if c, s=t; else, s=f; end; end

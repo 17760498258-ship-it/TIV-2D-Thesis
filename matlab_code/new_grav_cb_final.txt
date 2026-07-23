@@ -1,0 +1,147 @@
+%% ===== 重力修正分析回调 (v22 final) =====
+function gravityCorrectionCallback(~, ~)
+% [v22] Fixed: proper Cf, literature ref separation, Boley per frequency, NaN for invalid
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+f_orbit_base = modal.frequencies(1);
+omega_orbit = modal.omega(1);
+
+% Compute baseline tau_th once
+tau_th = 0;
+try
+    bb = evaluate_boley(params, modal);
+    tau_th = bb.tau_th_classical;
+catch
+    tau_th = params.rho*params.c*(params.d/2)^2/params.k;
+end
+
+% Test modes
+modes = {'orbit','vertical_tension','vertical_compression','horizontal','suspended','fan_reference'};
+mode_labels = {'Orbit ref.','Vert.tension','Vert.compress.','Horizontal','Suspended','Fan ref.(L=2.05m)'};
+nM = length(modes);
+
+% Pre-allocate with NaN
+f_ground = nan(1,nM); f_orbit = nan(1,nM); Cf_vals = nan(1,nM);
+B_ground = nan(1,nM); B_orbit = nan(1,nM);
+DAF_ground = nan(1,nM); DAF_orbit = nan(1,nM);
+valid_flag = false(1,nM); fallback_flag = false(1,nM);
+descriptions = cell(1,nM); data_src = cell(1,nM);
+warnings_list = cell(1,nM);
+
+for i = 1:nM
+    try
+        gcf = gravity_correction_factor_v22_fixed(params, modal, modes{i});
+        f_orbit(i) = gcf.f_orbit;
+        f_ground(i) = gcf.f_ground;
+        Cf_vals(i) = gcf.Cf;
+        valid_flag(i) = gcf.valid;
+        fallback_flag(i) = gcf.used_fallback;
+        descriptions{i} = gcf.description;
+        if isfield(gcf,'data_source'), data_src{i}=gcf.data_source; end
+        if isfield(gcf,'warning')&&~isempty(gcf.warning), warnings_list{i}=gcf.warning; end
+
+        % Boley per frequency — use explicit frequency interface
+        if valid_flag(i) && f_ground(i) > 1e-10
+            eb_g = evaluate_boley_from_frequency_v22(params, f_ground(i), tau_th);
+            B_ground(i) = eb_g.B_RSS;
+            DAF_ground(i) = eb_g.DAF_RSS;
+        end
+        if valid_flag(i) && f_orbit(i) > 1e-10
+            eb_o = evaluate_boley_from_frequency_v22(params, f_orbit(i), tau_th);
+            B_orbit(i) = eb_o.B_RSS;
+            DAF_orbit(i) = eb_o.DAF_RSS;
+        end
+    catch ME
+        valid_flag(i) = false;
+        warnings_list{i} = ME.message;
+    end
+end
+
+% ==== Figure (a): Cf = f_orbit/f_ground ====
+cla(ax4); hold(ax4, 'on');
+for i = 1:nM
+    if valid_flag(i) && ~isnan(Cf_vals(i))
+        if strcmp(modes{i},'fan_reference')
+            bar(ax4, i, Cf_vals(i), 'FaceColor', [0.9 0.7 0.2]);
+        else
+            bar(ax4, i, Cf_vals(i), 'FaceColor', [0.3 0.5 0.8]);
+        end
+        text(ax4, i, Cf_vals(i)+0.02, sprintf('%.3f',Cf_vals(i)), ...
+            'HorizontalAlignment','center','FontSize',8);
+    else
+        text(ax4, i, 0.5, 'INVALID', 'Color','r','FontWeight','bold',...
+            'HorizontalAlignment','center','FontSize',9);
+    end
+end
+yline(ax4, 1.0, 'k--', 'Cf=1', 'LineWidth',1);
+set(ax4, 'XTick', 1:nM, 'XTickLabel', mode_labels);
+ylabel(ax4, 'Cf = f_{orbit} / f_{ground}');
+title(ax4, '(a) Gravity Correction Factor Cf');
+grid(ax4, 'on'); hold(ax4, 'off');
+
+% ==== Figure (b): B_ground vs B_orbit ====
+cla(ax5); hold(ax5, 'on');
+for i = 1:nM
+    if valid_flag(i) && ~isnan(B_ground(i)) && ~isnan(B_orbit(i))
+        bar(ax5, i, [B_ground(i) B_orbit(i)], 'grouped');
+    end
+end
+set(ax5, 'XTick', 1:nM, 'XTickLabel', mode_labels);
+ylabel(ax5, 'B_{RSS}');
+legend(ax5, {'B_{ground}','B_{orbit}'}, 'Location','best','Box','off');
+title(ax5, '(b) B_RSS: Ground vs Orbit');
+grid(ax5, 'on'); hold(ax5, 'off');
+
+% ==== Figure (c): f_ground vs f_orbit ====
+cla(ax6); hold(ax6, 'on');
+for i = 1:nM
+    if valid_flag(i) && ~isnan(f_ground(i)) && ~isnan(f_orbit(i))
+        bar(ax6, i, [f_ground(i) f_orbit(i)]*1000, 'grouped');
+    end
+end
+set(ax6, 'XTick', 1:nM, 'XTickLabel', mode_labels);
+ylabel(ax6, 'Frequency (mHz)');
+legend(ax6, {'f_{ground}','f_{orbit}'}, 'Location','best','Box','off');
+title(ax6, '(c) Frequency: Ground vs Orbit (mHz)');
+grid(ax6, 'on'); hold(ax6, 'off');
+
+% ==== Table ====
+T = cell(nM, 9);
+for i = 1:nM
+    T{i,1} = mode_labels{i};
+    T{i,2} = iif_str_gr(~isnan(f_ground(i)), sprintf('%.6f',f_ground(i)), 'N/A');
+    T{i,3} = iif_str_gr(~isnan(f_orbit(i)), sprintf('%.6f',f_orbit(i)), 'N/A');
+    T{i,4} = iif_str_gr(~isnan(Cf_vals(i)), sprintf('%.4f',Cf_vals(i)), 'N/A');
+    T{i,5} = iif_str_gr(~isnan(B_ground(i)), sprintf('%.2f',B_ground(i)), 'N/A');
+    T{i,6} = iif_str_gr(~isnan(B_orbit(i)), sprintf('%.2f',B_orbit(i)), 'N/A');
+    T{i,7} = iif_str_gr(valid_flag(i), 'OK', 'INVALID');
+    T{i,8} = iif_str_gr(strcmp(modes{i},'fan_reference'),'Literature ref. ONLY','Current model');
+    T{i,9} = descriptions{i};
+end
+gravityResultTable.Data = T;
+
+% ==== Summary ====
+gravityDetailText.Value = {
+    '===== Gravity Correction Analysis (v22) ====='; '';
+    '--- Unified definition ---';
+    'Cf = f_orbit / f_ground'; '';
+    '--- Critical notes ---';
+    '1. Fan reference: Cf~0.445 (f_orbit=0.188/f_ground=0.422)';
+    '   L=2.05m vertical hanging specimen ONLY.';
+    '   Do NOT apply this Cf to current geometry.';
+    '2. Huang-Chen reference... NOT applied here.';
+    '3. Boley per mode uses explicit_frequency interface.';
+    '4. Same tau_th used for ground and orbit B comparison.';
+    '5. Cf^2 displacement correction REMOVED (no physical basis).';
+    ''; sprintf('Current: f_orbit=%.6f Hz, tau_th=%.1f s', f_orbit_base, tau_th);
+};
+
+tabGroup.SelectedTab = gravityTab;
+statusText.Value = {sprintf('[Gravity v22] Cf: %.2f-%.2f | B_orbit: %.1f-%.1f', ...
+    min(Cf_vals(valid_flag)), max(Cf_vals(valid_flag)), ...
+    min(B_orbit(valid_flag)), max(B_orbit(valid_flag)))};
+end
+
+function s = iif_str_gr(cond, t, f)
+if cond; s = t; else; s = f; end
+end

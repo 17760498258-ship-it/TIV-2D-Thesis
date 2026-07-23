@@ -1,0 +1,71 @@
+========================================
+  v21 Final Validation
+  12-Jul-2026 13:48:24
+========================================
+
+--- 1. ENVIRONMENT ---
+MATLAB: 24.1.0.2537033 (R2024a)
+OS: PCWIN64
+Signal Processing Toolbox: 1
+
+--- 2. FUNCTION INVENTORY ---
+  OK: solve_structural_modes
+  OK: evaluate_boley
+  OK: build_rayleigh_damping
+  OK: gravity_correction_factor_v21
+  OK: compute_hub_beam_frequency_v21
+  OK: laminate_CLT_v21
+  OK: compute_separation_metrics_v21
+  OK: detect_escape_time_v21
+  OK: radiation_orbit_model_v21
+  OK: compute_sensitivity_v21
+  OK: solve_thermal_transient_v21
+  OK: adapt_time_step_v21
+  OK: validate_and_complete_params_v21
+  OK: orbit_presets
+  OK: material_database
+
+--- 3. GUI LAUNCH ---
+  uifigure support: OK
+  GUI launched: 一维杆件结构热致响应分析系统 v21 verified
+  Tabs: 29
+  Buttons: 25
+    [BTN] 瞬态模式: 0~300s综合分析
+    [BTN] 四类模型: 频率+FFT对比
+    [BTN] 四类模型: 位移+热流对比
+    [BTN] 响应对比
+    [BTN] 重力对比
+    [BTN] 入射角扫描
+    [BTN] 执行Boley分析
+    [BTN] 执行材料对比分析
+    [BTN] 执行轨道对比分析
+    [BTN] 执行重力修正分析
+    [BTN] 执行分离度量对比分析
+    [BTN] 执行灵敏度分析
+    [BTN] 执行性能对比分析
+    [BTN] 执行逃逸时间检测
+    [BTN] 执行辐射源对比分析
+    [BTN] 执行铺层对比分析
+    [BTN] 执行Hub耦合分析
+  GUI closed.
+
+--- 4. INTEGRATION TESTS ---
+[v21 params] 28 missing fields completed with defaults.
+[v21 params] 28 warnings (see report.warnings).
+  T1 Frequency: PASS (0.055747 Hz)
+  T2 Boley: PASS (B=8.85, DAF=1.1123)
+[v21 Damping] type=rayleigh-mass-stiffness-proportional, aM=1.1454e-02, aK=2.0836e-02, zeta1=2.0000%, zeta2=2.0000%
+  T3 Damping: PASS (zeta1=0.0200)
+  T4 Gravity: PASS (Cf=0.4313)
+  T5 Separation: PASS (eta=0.1412)
+  T6 Escape: PASS (no false positive)
+  T7 CLT: PASS (B_norm=4.3e-18)
+  T8 Hub-Beam: PASS (ratio=1.000000)
+  T9 Orbit: PASS
+  T10 Radiation: PASS (albedo=0 in umbra)
+
+========================================
+  PHASE 6 RESULTS: 10 PASS, 0 FAIL
+========================================
+
+  *** ALL TESTS PASSED — v21 VERIFIED ***

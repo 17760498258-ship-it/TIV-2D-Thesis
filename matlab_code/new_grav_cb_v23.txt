@@ -1,0 +1,67 @@
+%% ===== 重力修正分析回调 (v23) =====
+function gravityCorrectionCallback(~, ~)
+% [v23] Vertical compression buckling → NaN, Fan ref independent, no Cf=1 for suspended
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+result = compute_gravity_correction_v23(params, modal);
+
+nC = length(result.configs);
+valid_idx = find(result.valid);
+fan_idx = find(contains(result.configs, 'Fan'));
+
+% ==== Figure (a): Ground vs Orbit Frequency ====
+cla(ax4); hold(ax4, 'on');
+bar_data = [result.f_ground(valid_idx); result.f_orbit(valid_idx)]' * 1000;
+bar(ax4, valid_idx, bar_data, 'grouped');
+set(ax4, 'XTick', 1:nC, 'XTickLabel', result.configs);
+ylabel(ax4, 'Frequency (mHz)');
+legend(ax4, {'f_{ground}','f_{orbit}'}, 'Location', 'best', 'Box', 'off');
+title(ax4, '(a) Ground vs Orbit Frequency');
+grid(ax4, 'on'); hold(ax4, 'off');
+
+% ==== Figure (b): Cf = f_orbit / f_ground ====
+cla(ax5); hold(ax5, 'on');
+for i = 1:nC
+    if result.valid(i) && ~isnan(result.Cf(i))
+        if strcmp(result.case_type{i}, 'literature_reference')
+            plot(ax5, i, result.Cf(i), 'yo', 'MarkerSize', 12, 'LineWidth', 2, ...
+                'MarkerFaceColor', 'y', 'DisplayName', 'Fan ref. (L=2.05m)');
+        else
+            bar(ax5, i, result.Cf(i), 'FaceColor', [0.3 0.5 0.8]);
+            text(ax5, i, result.Cf(i)+0.1, sprintf('%.3f', result.Cf(i)), ...
+                'HorizontalAlignment', 'center', 'FontSize', 7);
+        end
+    else
+        text(ax5, i, 0.5, 'FAIL', 'Color', 'r', 'FontWeight', 'bold', ...
+            'HorizontalAlignment', 'center', 'FontSize', 9);
+    end
+end
+yline(ax5, 1.0, 'k--', 'Cf=1', 'LineWidth', 1);
+set(ax5, 'XTick', 1:nC, 'XTickLabel', result.configs);
+ylabel(ax5, 'Cf = f_{orbit} / f_{ground}');
+title(ax5, '(b) Gravity Correction Factor Cf');
+grid(ax5, 'on'); hold(ax5, 'off');
+
+% ==== Figure (c): B_ground vs B_orbit ====
+cla(ax6); hold(ax6, 'on');
+for i = valid_idx
+    if strcmp(result.case_type{i}, 'current_model') && ~isnan(result.B_ground(i))
+        bar(ax6, i, [result.B_ground(i), result.B_orbit(i)], 'grouped');
+    end
+end
+set(ax6, 'XTick', 1:nC, 'XTickLabel', result.configs);
+ylabel(ax6, 'B_{RSS}');
+legend(ax6, {'B_{ground}', 'B_{orbit}'}, 'Location', 'best', 'Box', 'off');
+title(ax6, '(c) Ground vs Orbit Boley Number');
+grid(ax6, 'on'); hold(ax6, 'off');
+
+% ==== Table ====
+gravityResultTable.Data = result.table;
+
+% ==== Summary ====
+gravityDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = gravityTab;
+statusText.Value = {sprintf('[Gravity v23] Cf:%.2f-%.2f | Vert.compr: %s | Fan ref: INDEPENDENT', ...
+    min(result.Cf(valid_idx)), max(result.Cf(valid_idx)), result.stability_status{3})};
+end

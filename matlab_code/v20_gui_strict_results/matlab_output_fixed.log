@@ -1,0 +1,179 @@
+ 
+要开始，请键入 doc。
+有关产品信息，请访问 www.mathworks.com。
+ 
+╔══════════════════════════════════════════════════╗
+║  v20 严格 GUI 复现脚本 (修复版)                   ║
+╚══════════════════════════════════════════════════╝
+
+[初始化] 启动 GUI...
+[初始化] GUI 已启动
+开始时间: 2026-07-06 21:42:41
+[初始化] 映射 GUI 控件...
+[初始化] 控件映射完成
+
+═══════════════════════════════════════════
+[1/11] Boley Parameter Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行Boley分析"...
+    耗时: 1.2s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig01_Boley_Parameter_Analysis_data.mat
+  [OK] Boley_Parameter_Analysis ✓
+
+═══════════════════════════════════════════
+[2/11] Material Property Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行材料对比分析"...
+    耗时: 0.2s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig02_Material_Property_Analysis_data.mat
+  [OK] Material_Property_Analysis ✓
+
+═══════════════════════════════════════════
+[3/11] Orbit Comparison Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行轨道对比分析"...
+    耗时: 0.2s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig03_Orbit_Comparison_Analysis_data.mat
+  [OK] Orbit_Comparison_Analysis ✓
+
+═══════════════════════════════════════════
+[4/11] Gravity Correction Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行重力修正分析"...
+    耗时: 0.1s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig04_Gravity_Correction_Analysis_data.mat
+  [OK] Gravity_Correction_Analysis ✓
+
+═══════════════════════════════════════════
+[5/11] Separation Metric Comparison
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行分离度量对比分析"...
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (第 4299 行)
+位置: strict_gui_reproduction_v20_fixed (第 93 行)] 
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (第 4299 行)
+位置: strict_gui_reproduction_v20_fixed (第 93 行)] 
+[警告: MinPeakHeight 无效。没有大于 MinPeakHeight 的数据点。] 
+[> 位置：findpeaks>removePeaksBelowMinPeakHeight (第 512 行)
+位置: findpeaks (第 146 行)
+位置: performThermalAnalysis_Enhanced>extract_frequency_high_precision (第 559 行)
+位置: performThermalAnalysis_Enhanced>vibration_analysis_module (第 686 行)
+位置: performThermalAnalysis_Enhanced (第 78 行)
+位置: ThermalResponseAnalysisSystem_v20/separationMetricsCallback (第 4299 行)
+位置: strict_gui_reproduction_v20_fixed (第 93 行)] 
+    耗时: 2.2s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig05_Separation_Metric_Comparison_data.mat
+  [OK] Separation_Metric_Comparison ✓
+
+═══════════════════════════════════════════
+[6/11] Parameter Sensitivity Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行灵敏度分析"...
+    耗时: 0.2s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig06_Parameter_Sensitivity_Analysis_data.mat
+  [OK] Parameter_Sensitivity_Analysis ✓
+
+═══════════════════════════════════════════
+[7/11] Computational Performance Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行性能对比分析"...
+    耗时: 0.7s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig07_Computational_Performance_Analysis_data.mat
+  [OK] Computational_Performance_Analysis ✓
+
+═══════════════════════════════════════════
+[8/11] Escape Time Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行逃逸时间检测"...
+    耗时: 3.1s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig08_Escape_Time_Analysis_data.mat
+  [OK] Escape_Time_Analysis ✓
+
+═══════════════════════════════════════════
+[9/11] Multi Radiation Source Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行辐射源对比分析"...
+    耗时: 0.1s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig09_Multi_Radiation_Source_Analysis_data.mat
+  [OK] Multi_Radiation_Source_Analysis ✓
+
+═══════════════════════════════════════════
+[10/11] Composite Material Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行铺层对比分析"...
+    耗时: 0.1s
+  [3/5] 导出 UIAxes 图片...
+    找到 0 个 UIAxes (通过SelectedTab)
+    回退: 全局搜索 UIAxes...
+  [4/5] 保存数据...
+    已保存: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results\data\Fig10_Composite_Material_Analysis_data.mat
+  [OK] Composite_Material_Analysis ✓
+
+═══════════════════════════════════════════
+[11/11] Hub Beam Coupling Analysis
+═══════════════════════════════════════════
+  [1/5] 参数快照...
+  [2/5] 触发 callback: "执行Hub耦合分析"...
+  [ERROR] Hub_Beam_Coupling_Analysis: 无法执行赋值，因为左侧的大小为 1×3，右侧的大小为 1×12。
+
+
+===== 运行摘要 =====
+输出目录: D:\CC——matlab\TIV_manuscript_Code\matlab_code\v20_gui_strict_results
+结束时间: 2026-07-06 21:43:11

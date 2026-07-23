@@ -1,0 +1,97 @@
+
+========== BOLEY v24 VERIFICATION ==========
+
+Test 1: compute_boley_scan_v24...
+  tau_th=25.26 s, B_classical=8.85, omega1=0.3503 rad/s, f1=0.055747 Hz
+  PASS
+
+Test 2: Dense scan 100 points...
+  PASS
+
+Test 3: Marker points...
+  PASS (11 marker points)
+
+Test 4: alpha dimension...
+  alpha_dense range: [0.020, 39.6]
+  PASS
+
+Test 5: omega1 vs f1 consistency...
+  B_classical=8.8492 from omega1, B_from_f1=8.8492 — CONSISTENT
+  PASS
+
+Test 6: DAF consistency...
+  PASS (all DAFs self-consistent)
+
+Test 7: Table structure...
+  PASS (12 columns)
+
+Test 8: Critical tau_r (B_eff=10)...
+  tau_r_crit = 13.3 s, B_eff at crit = 10.00
+  PASS
+
+Test 9: Monotonicity...
+  PASS
+
+Test 10: SCI figure export...
+[警告: 更新 Text 时出错。
+
+ 字符串标量或字符向量必须具备有效的解释器语法:
+\tau_{eff} \approx \tau_{th} when \tau_r \ll \tau_{th};  \tau_{eff} \approx \tau_r when \tau_r \gg \tau_{th}
+] 
+[> 位置：defaulterrorcallback (第 12 行)
+位置: print (第 36 行)
+位置: plot_boley_sci_v24 (第 181 行)
+位置: run_boley_verification_v24 (第 140 行)
+位置: run (第 112 行)] 
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_boley_sci_v24 (第 185 行)
+位置: run_boley_verification_v24 (第 140 行)
+位置: run (第 112 行)] 
+[plot_boley_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\boley\figures\boley_B_vs_risetime.{png,tif,pdf}
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_boley_sci_v24 (第 185 行)
+位置: run_boley_verification_v24 (第 140 行)
+位置: run (第 112 行)] 
+[plot_boley_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\boley\figures\boley_DAF_vs_risetime.{png,tif,pdf}
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_boley_sci_v24 (第 185 行)
+位置: run_boley_verification_v24 (第 140 行)
+位置: run (第 112 行)] 
+[plot_boley_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\boley\figures\boley_tau_vs_risetime.{png,tif,pdf}
+[警告: 图窗对于页面而言太大，将被剪切。请调整图窗大小，设置图窗的 PaperPosition 属性以调整输出大小，将 'print' 命令与 '-bestfit' 或 '-fillpage' 选项配合使用，或者在“打印预览”窗口中使用“最佳拟
+合”或“填满页面”选项。] 
+[> 位置：validate (第 146 行)
+位置: print (第 67 行)
+位置: plot_boley_sci_v24 (第 185 行)
+位置: run_boley_verification_v24 (第 140 行)
+位置: run (第 112 行)] 
+[plot_boley_sci_v24] Exported: D:\CC——matlab\TIV_manuscript_Code\matlab_code\results\v22_verified\boley\figures\boley_DAF_vs_alpha.{png,tif,pdf}
+[plot_boley_sci_v24] Done. 4 figures created.
+  boley_B_vs_risetime.png: OK
+  boley_DAF_vs_risetime.png: OK
+  boley_tau_vs_risetime.png: OK
+  boley_DAF_vs_alpha.png: OK
+  PASS
+
+Test 11: CSV export...
+  PASS
+
+Test 12: MAT export...
+  PASS
+
+Test 13: Summary export...
+  PASS
+
+Test 14: Table-figure consistency...
+  PASS (all table values match figure data)
+
+========== RESULTS: 14 passed, 0 failed ==========

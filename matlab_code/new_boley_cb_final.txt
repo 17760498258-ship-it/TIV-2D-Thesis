@@ -1,0 +1,66 @@
+%% ===== Boley参数分析回调 (v23) =====
+function boleyAnalysisCallback(~, ~)
+% [v23] Clean Boley scan: compute→render, no FEM axes when unavailable
+params = getAnalysisParameters();
+
+% Scan tau_r with explicit linear flux mode
+tau_r_list = [1, 5, 10, 50, 100, 500];
+ps = params; ps.heat_flux_mode = 'linear';
+
+% Pure computation
+result = compute_boley_scan_v23(ps, tau_r_list);
+
+tau_r = result.tau_r; n = length(tau_r);
+
+% ==== Figure (a): Boley Number ====
+cla(ax_boley_bar); hold(ax_boley_bar, 'on');
+semilogx(ax_boley_bar, tau_r, repmat(result.B_classical,size(tau_r)), 'k--','LineWidth',1.5);
+semilogx(ax_boley_bar, tau_r, result.B_RSS, 'r-o','LineWidth',1.5,'MarkerSize',5,'MarkerFaceColor','r');
+yline(ax_boley_bar, 1, 'k:','B=1','LineWidth',0.8);
+yline(ax_boley_bar, 10, 'k:','B=10','LineWidth',0.8);
+xlabel(ax_boley_bar, '\tau_r (s)'); ylabel(ax_boley_bar, 'Boley Number');
+set(ax_boley_bar, 'XScale','log','YScale','log');
+legend(ax_boley_bar, {sprintf('Classical B=%.2f',result.B_classical),'RSS B'},'Location','nw','Box','off');
+title(ax_boley_bar, '(a) Boley Number vs Rise Time');
+grid(ax_boley_bar, 'on'); hold(ax_boley_bar, 'off');
+
+% ==== Figure (b): DAF ====
+cla(ax_boley_daf); hold(ax_boley_daf, 'on');
+semilogx(ax_boley_daf, tau_r, repmat(result.DAF_classical,size(tau_r)), 'b--','LineWidth',1.5);
+semilogx(ax_boley_daf, tau_r, result.DAF_RSS, 'r-s','LineWidth',1.5,'MarkerSize',5,'MarkerFaceColor','r');
+yline(ax_boley_daf, 1.0, 'k:','LineWidth',0.8);
+xlabel(ax_boley_daf, '\tau_r (s)'); ylabel(ax_boley_daf, 'DAF');
+set(ax_boley_daf, 'XScale','log');
+ylim(ax_boley_daf, [0.995, 1.125]);
+legend(ax_boley_daf, {sprintf('Classical DAF=%.4f',result.DAF_classical),'RSS DAF'},'Location','ne','Box','off');
+title(ax_boley_daf, '(b) DAF vs Rise Time');
+grid(ax_boley_daf, 'on'); hold(ax_boley_daf, 'off');
+
+% ==== Figure (c): Thermal Characteristic Time ====
+cla(ax_boley_tau); hold(ax_boley_tau, 'on');
+semilogx(ax_boley_tau, tau_r, repmat(result.tau_classical,size(tau_r)), 'k--','LineWidth',1.5);
+semilogx(ax_boley_tau, tau_r, result.tau_RSS, 'r-o','LineWidth',1.5,'MarkerSize',5,'MarkerFaceColor','r');
+semilogx(ax_boley_tau, tau_r, tau_r, 'Color',[0.6 0.6 0.6],'LineStyle',':','LineWidth',0.8);
+xlabel(ax_boley_tau, '\tau_r (s)'); ylabel(ax_boley_tau, '\tau (s)');
+set(ax_boley_tau, 'XScale','log','YScale','log');
+legend(ax_boley_tau, {sprintf('tau_{th}=%.1fs',result.tau_classical),'\tau_{RSS}','\tau=\tau_r'},'Location','nw','Box','off');
+title(ax_boley_tau, '(c) Thermal Characteristic Time vs Rise Time');
+grid(ax_boley_tau, 'on'); hold(ax_boley_tau, 'off');
+
+% ==== Table ====
+T = result.table;
+boleyResultTable.Data = T;
+
+% ==== Summary ====
+boleyAnalysisText = findobj(boleyTab, 'Type', 'uitextarea');
+if isempty(boleyAnalysisText)
+    boleyAnalysisText = uitextarea(boleyTab, 'Position', [30, 10, 1090, 200], ...
+        'Editable', 'off', 'FontName', 'Times New Roman', 'FontSize', 9);
+end
+boleyAnalysisText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = boleyTab;
+statusText.Value = {sprintf('[Boley v23] tau_th=%.1fs B_cla=%.2f | tau_RSS:%.0f-%.0fs B_RSS:%.1f-%.1f DAF:%.4f-%.4f | FEM: NO',...
+    result.tau_classical, result.B_classical, min(result.tau_RSS), max(result.tau_RSS),...
+    min(result.B_RSS), max(result.B_RSS), max(result.DAF_RSS), min(result.DAF_RSS))};
+end

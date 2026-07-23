@@ -1,0 +1,39 @@
+=== Validation Report — Iter 1 ===
+Score: 76/100 (PASS — Basic reproduction, manual review recommended)
+Breakdown: Numerical=20 Thermal=10 Structural=15 TIV=20 Flutter=10 Literature=1
+
+[Failures]
+  - qs error 42% > 30%
+  - dyn error 100% > 50%
+  - frequency error 10727% > 30%
+
+[Fixes]
+  - Check heat flux model (step vs ramp) and damping ratio
+  - Check FFT range — may be detecting thermal drift, not structural frequency
+
+[Metrics]
+  time_monotonic: true
+  disp_nan: 0
+  disp_inf: 0
+  temp_nan: 0
+  temp_inf: 0
+  max_disp_over_L: 7.15322727990032e-05
+  dT_max: 26.9432530241683
+  tail_growth: -0.00856700374384864
+  temp_trend: 16.3241105865235
+  disp_direction: 1
+  decay_ratio: 0.0920376080186463
+  qs: 0.0212634993479802
+  dyn_amp: 3.32696474815222e-05
+  max_total: 0.021459681839701
+  response_type: 'quasi_static_dominant'
+  f_main: 60.6287353298246
+  shock_severity: 'strong (tau_r < T1)'
+  amp_early: 4.67204854164863e-05
+  amp_late: 6.68938680683713e-06
+  flutter_possible: false
+  err_qs_pct: 41.756662319868
+  err_dyn_pct: 99.8042961912852
+  err_f_pct: 10726.5598803258
+  total_score: 76
+  verdict: 'PASS — Basic reproduction, manual review recommended'

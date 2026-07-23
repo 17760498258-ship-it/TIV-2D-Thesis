@@ -1,0 +1,24 @@
+Function,Version,Input,Output,Units,DefaultValues,DataSource,CalledBy,RunsFEM,IsScreening,IsLiteratureReplay,HasSilentFallback,ContainsEstimates,UndefinedVars
+ThermalResponseAnalysisSystem_v22,v22,(),GUI fig,SI,User GUI inputs,User+Literature,User launch,N,N,N,N,N,N
+solve_structural_modes,v21,params options,modal,SI Hz kg*m^2,Annular closed-section E-B beam,Standard FEM,All modules,N,N,N,N,N,N
+evaluate_boley,v21,params modal thermalResult options,boley struct,SI Hz s K,"tau_eff=RSS(tau_T,tau_r) ENGINEERING_APPROX",Boley 1956/1972 Wang 2022,Boley callback,N,Y,Partial,N,N,N
+compute_boley_scan_v23,v23,params modal,boley scan results,SI,logspace B sweep,Wang 2022 DAF formula,Boley callback,N,Y,N,N,N,N
+material_database_v24,v24,material_name T_query,mat struct,SI,K,material_id source_table data_quality,Literature tables,All material queries,N,Y,N,N,Y,N
+compute_orbit_comparison_v23,v23,params modal,orbit comparison,SI,W/m2 K,Jiang 2025 LEO/GEO/DRO,Orbit callback,N,Y,Partial,N,N,N
+compute_gravity_correction_v23,v23,params modal,gravity result,SI,m/s^2,Cf=2.24 ONLY for Fan 2.05m specimen,Gravity callback,N,N,N,Y,N,N
+compute_separation_comparison_v23,v23,params modal,separation result,SI,dimensionless,Physical quasistatic + filter methods,Separation callback,Y,N,N,N,N,N
+compute_boley_sensitivity_v23,v23,params modal,sensitivity result,SI,+-30pct OAT local,OAT local,Jiang 2025 methodology,Sensitivity callback,N,Y,N,N,N,N
+compute_escape_analysis_v24,v24,params modal options,escape result,SI,1/s mm,"CLT cycle amp + robust regression + BIC change-point",Zhang 2022 Li 2025,Escape callback,N,N,N,N,N,N
+compute_multi_radiation_v23,v23,params,radiation result,SI,W/m2,SSO/MEO absorbed values,Jiang 2025 + orbit models,Radiation callback,N,Y,Partial,N,N,N
+compute_composite_clt_v24,v24,layers materialDB options,CLT result,SI,GPa microK W/mK,"CFRP E2 G12 alpha2 k2 ESTIMATED",Wu 2021 Pandey 2017,Composite callback,N,Y,N,N,Y,N
+compute_hub_beam_v24,v24,params modal options,hub result,SI,Hz kg*m^2 Nm/rad,"Modal reduction + 6x6 SADA + MAC tracking",Xue 2008 Fan 2017 Jiang 2025,Hub callback,N,N,N,N,N,N
+performThermalAnalysis_Enhanced,N/A,params,"[t u T0 T_cs extra]",SI,K m,W/m2,"Fourier FEM + Newmark + Graham criterion",Fan 2020 Wang 2022,All thermal callbacks,Y,N,N,N,N,N
+compute_heat_flux_profile,N/A,params,heat flux profile,SI,W/m2,Step/linear/sinusoidal/exponential,Graham 1970 Fan 2020,Thermal solver,Y,N,N,N,N,N
+orbit_presets,N/A,preset_name,orbit params,SI,km s,LEO 508km GEO 36000km DRO 70000km,Jiang 2025 Table 1,Orbit callback,N,Y,Partial,N,N,N
+radiation_orbit_model_v21,v21,params orbit_params,radiation result,SI,W/m2,"Qs Qe Qa with shadow/penumbra",Jiang 2025 orbit model,Radiation callback,N,Y,N,N,N,N
+build_rayleigh_damping,v21,modal params options,damping struct,SI,1/s s,"params.mu interpreted as zeta",Standard Rayleigh,performThermalAnalysis,Y,N,N,N,N,N
+gravity_correction_factor_v22_fixed,v22,params,hb factors,SI,dimensionless,"Cf=2.24 for Fan 2.05m ONLY",Fan 2020 experiment,Gravity callback,N,N,N,N,N,N
+laminate_CLT_v24,v24,layers materialDB options,lam struct,SI,GPa microK W/mK,"Qbar = Tinv*Q*Tinv' ABD A\NT chi_A/B/D Kx,Ky,Kz",Jones 1999 Hyer 2009,Composite callback,N,N,N,N,N,N
+detect_change_point_v24,v24,cyc_t cyc_A T1 options,change point struct,SI,s,BIC segmented regression bootstrap CI,Bai & Perron 2003,Escape module,N,N,N,N,N,N
+estimate_growth_rate_robust_v24,v24,cyc_t cyc_A T1 options,growth rate struct,SI,1/s,R^2,robustfit 95pct CI DW R^2 window stability,Standard robust regression,Escape module,N,N,N,N,N,N
+classify_amplitude_regime_v24,v24,gr cyc options,regime struct,SI,"1/s %","8 regimes: stable_decay neutral weak_growth exponential_instability delayed_escape limit_cycle right_censored numerically_unresolved",Literature classification,Escape module,N,N,N,N,N,N

@@ -1,0 +1,156 @@
+%% ===== 材料属性对比分析回调 (v24) =====
+function materialAnalysisCallback(~, ~)
+% [v24] Literature-sourced database. Be-Cu removed. Table mapping fixed.
+params = getAnalysisParameters();
+T_ref = 293;
+
+% Verified materials only
+mat_ids = {'wang2022_304ss','liyan2014_ss','al6061_ref','generic_cfrp_estimate','becu_unverified'};
+display_names = {'304SS (Wang 2022)','SS (LiYan 2014)','Al-6061','CFRP axial*','Be-Cu (INVALID)'};
+nM = length(mat_ids);
+
+% Pre-allocate
+rho_v = nan(1,nM); cp_v = nan(1,nM); E_v = nan(1,nM);
+k_v = nan(1,nM); a_v = nan(1,nM); alpha_v = nan(1,nM);
+sm_v = nan(1,nM); tau_v = nan(1,nM);
+f1_v = nan(1,nM); B_RSS_v = nan(1,nM);
+valid_pub = false(1,nM); valid_val = true(1,nM);
+directions = cell(1,nM); val_status = cell(1,nM); warnings = cell(1,nM);
+colors = lines(nM);
+
+for i = 1:nM
+    try
+        mt = material_database_v24(mat_ids{i}, T_ref);
+        valid_pub(i) = mt.valid_for_publication;
+        val_status{i} = mt.validation_status;
+
+        if strcmp(mat_ids{i}, 'becu_unverified')
+            valid_val(i) = false; warnings{i} = 'Be-Cu data MISSING. Previously mislabeled LiYan SS as Be-Cu.';
+            continue;
+        end
+
+        rho_v(i) = mt.rho; cp_v(i) = mt.c; E_v(i) = mt.E; k_v(i) = mt.k;
+        alpha_v(i) = mt.alpha; a_v(i) = mt.thermal_diffusivity;
+        sm_v(i) = mt.E / mt.rho;
+
+        if mt.is_isotropic
+            directions{i} = 'isotropic';
+        else
+            directions{i} = 'axial (fiber dir.)';
+            if strcmp(mat_ids{i},'generic_cfrp_estimate')
+                warnings{i} = 'CFRP E2,G12,alpha2 are ESTIMATES. Not for publication.';
+                valid_pub(i) = false;
+            end
+        end
+
+        % Modal + Boley
+        pp = params; pp.E = E_v(i); pp.rho = rho_v(i);
+        pp.k = k_v(i); pp.alpha = alpha_v(i); pp.c = cp_v(i);
+        mm = solve_structural_modes(pp);
+        f1_v(i) = mm.frequencies(1);
+        R = pp.d/2; sigma_SB = 5.67e-8; eps_b = 0.13;
+        tau_cond = rho_v(i)*cp_v(i)*R^2/k_v(i);
+        T_ss = (0.5*pp.heat_flux_max*0.866/(pi*eps_b*sigma_SB)+max(pp.T0,2.7)^4)^0.25;
+        rad_c = 4*sigma_SB*eps_b*T_ss^3/(rho_v(i)*cp_v(i)*pp.thick);
+        tau_th = iif_v24b(rad_c<1/tau_cond*0.1, tau_cond, 1/(1/tau_cond+rad_c));
+        tau_v(i) = tau_th;
+        B_RSS_v(i) = 2*pi*f1_v(i)*sqrt(tau_th^2+pp.heat_flux_rise_time^2);
+    catch ME
+        valid_val(i) = false; warnings{i} = ME.message;
+    end
+end
+
+% Only play valid for publication materials
+pub_idx = find(valid_pub & valid_val);
+all_idx = find(valid_val);
+
+% (a) Thermal Diffusivity
+cla(ax_mat_k); hold(ax_mat_k, 'on');
+for j = 1:length(all_idx)
+    i = all_idx(j);
+    bar(ax_mat_k, i, a_v(i), 'FaceColor', colors(i,:));
+    if ~isnan(a_v(i))
+        text(ax_mat_k, i, a_v(i)*1.2, sprintf('%.2e',a_v(i)), 'HorizontalAlignment','center','FontSize',7);
+    end
+end
+set(ax_mat_k, 'XTick', 1:nM, 'XTickLabel', display_names);
+set(ax_mat_k, 'YScale', 'log'); ylabel(ax_mat_k, 'a = k/(\rho C_p) (m^2/s)');
+title(ax_mat_k, sprintf('(a) Thermal Diffusivity at %d K', T_ref));
+grid(ax_mat_k, 'on'); hold(ax_mat_k, 'off');
+
+% (b) CTE
+cla(ax_mat_alpha); hold(ax_mat_alpha, 'on');
+for j = 1:length(all_idx)
+    i = all_idx(j);
+    if ~isnan(alpha_v(i))
+        bar(ax_mat_alpha, i, alpha_v(i)*1e6, 'FaceColor', colors(i,:));
+        if ~isempty(directions{i}) && ~strcmp(directions{i},'isotropic')
+            text(ax_mat_alpha, i, alpha_v(i)*1e6+0.5, directions{i}, 'HorizontalAlignment','center','FontSize',7,'Color','r');
+        end
+    else
+        text(ax_mat_alpha, i, 0.5, 'N/A', 'Color','r','FontWeight','bold','HorizontalAlignment','center');
+    end
+end
+yline(ax_mat_alpha, 0, 'k--', 'LineWidth', 0.5);
+set(ax_mat_alpha, 'XTick', 1:nM, 'XTickLabel', display_names);
+ylabel(ax_mat_alpha, '\alpha (10^{-6}/K)');
+title(ax_mat_alpha, sprintf('(b) CTE at %d K', T_ref));
+grid(ax_mat_alpha, 'on'); hold(ax_mat_alpha, 'off');
+
+% (c) Specific Modulus
+cla(ax_mat_ratio); hold(ax_mat_ratio, 'on');
+for j = 1:length(all_idx)
+    i = all_idx(j);
+    bar(ax_mat_ratio, i, sm_v(i)/1e6, 'FaceColor', colors(i,:));
+end
+set(ax_mat_ratio, 'XTick', 1:nM, 'XTickLabel', display_names);
+ylabel(ax_mat_ratio, 'E/\rho (10^6 m^2/s^2)');
+title(ax_mat_ratio, sprintf('(c) Specific Modulus at %d K', T_ref));
+grid(ax_mat_ratio, 'on'); hold(ax_mat_ratio, 'off');
+
+% Table
+T = cell(nM, 10);
+for i = 1:nM
+    T{i,1} = display_names{i};
+    T{i,2} = mat_ids{i};
+    T{i,3} = iif_v24b(~isnan(rho_v(i)), sprintf('%.0f',rho_v(i)), 'N/A');
+    T{i,4} = iif_v24b(~isnan(E_v(i)), sprintf('%.0f',E_v(i)/1e9), 'N/A');
+    T{i,5} = iif_v24b(~isnan(k_v(i)), sprintf('%.1f',k_v(i)), 'N/A');
+    T{i,6} = iif_v24b(~isnan(a_v(i)), sprintf('%.2e',a_v(i)), 'N/A');
+    T{i,7} = iif_v24b(~isnan(f1_v(i)), sprintf('%.6f',f1_v(i)), 'N/A');
+    T{i,8} = iif_v24b(~isnan(B_RSS_v(i)), sprintf('%.1f',B_RSS_v(i)), 'N/A');
+    T{i,9} = val_status{i};
+    if ~isempty(warnings{i}); T{i,10}=warnings{i}(1:min(50,length(warnings{i}))); else; T{i,10}=''; end
+end
+matResultTable.Data = T;
+
+% Summary
+[~, best_a] = max(a_v(pub_idx));
+[~, best_sm] = max(sm_v(pub_idx));
+matDetailText.Value = {
+    '===== 材料属性筛查总结 (v24) ====='; '';
+    '--- 数据来源 ---';
+    '304SS: Wang et al. (2022) Table 2 (75-125C)';
+    'SS: Li & Yan (2014) — previously mislabeled as Be-Cu';
+    'Al-6061: ASM Handbook (verify against literature)';
+    'CFRP axial*: Generic estimate, NOT for publication';
+    'Be-Cu: DATA MISSING — marked INVALID'; '';
+    sprintf('T_ref = %d K', T_ref);
+    '--- 关键修正 ---';
+    '1. 旧 Be-Cu (E=19GPa,rho=7010) 实为 LiYan SS 数据。';
+    '2. Be-Cu 真实文献数据未找到，已标记无效。';
+    '3. Wang 304SS 温度数据为 348-398K(75-125C)。';
+    '4. CFRP 仅显示轴向属性(alpha1,k1,E1)。'; '';
+    '--- 重要提示 ---';
+    '当前结果仅为材料属性和时间尺度筛查。';
+    '最终TIV结论需完整热-结构FEM响应。';
+    sprintf('已验证材料 B_RSS 范围: %.1f - %.1f', min(B_RSS_v(pub_idx)), max(B_RSS_v(pub_idx)));
+};
+
+tabGroup.SelectedTab = materialTab;
+statusText.Value = {sprintf('[Material v24] %d verified materials | Be-Cu: INVALID | CFRP: axial only', length(pub_idx))};
+end
+
+function s = iif_v24b(cond, t, f)
+if cond; s = t; else; s = f; end
+end

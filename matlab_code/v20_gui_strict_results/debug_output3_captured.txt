@@ -1,0 +1,107 @@
+﻿���GUI...
+Figure class: matlab.ui.Figure
+Figure handle count: 1
+
+=== All children (deep search) ===
+[1] Type=figure, Class=matlab.ui.Figure
+[2] Type=uipanel, Class=matlab.ui.container.Panel
+[3] Type=uipanel, Class=matlab.ui.container.Panel
+[4] Type=uitabgroup, Class=matlab.ui.container.TabGroup
+[5] Type=uipanel, Class=matlab.ui.container.Panel
+[6] Type=uipanel, Class=matlab.ui.container.Panel
+[7] Type=uipanel, Class=matlab.ui.container.Panel
+[8] Type=uipanel, Class=matlab.ui.container.Panel
+[9] Type=uipanel, Class=matlab.ui.container.Panel
+[10] Type=uipanel, Class=matlab.ui.container.Panel
+[11] Type=uipanel, Class=matlab.ui.container.Panel
+[12] Type=uipanel, Class=matlab.ui.container.Panel
+[13] Type=uipanel, Class=matlab.ui.container.Panel
+[14] Type=uitab, Class=matlab.ui.container.Tab
+[15] Type=uitab, Class=matlab.ui.container.Tab
+[16] Type=uitab, Class=matlab.ui.container.Tab
+[17] Type=uitab, Class=matlab.ui.container.Tab
+[18] Type=uitab, Class=matlab.ui.container.Tab
+[19] Type=uitab, Class=matlab.ui.container.Tab
+[20] Type=uitab, Class=matlab.ui.container.Tab
+[21] Type=uitab, Class=matlab.ui.container.Tab
+[22] Type=uitab, Class=matlab.ui.container.Tab
+[23] Type=uitab, Class=matlab.ui.container.Tab
+[24] Type=uitab, Class=matlab.ui.container.Tab
+[25] Type=uitab, Class=matlab.ui.container.Tab
+[26] Type=uitab, Class=matlab.ui.container.Tab
+[27] Type=uitab, Class=matlab.ui.container.Tab
+[28] Type=uitab, Class=matlab.ui.container.Tab
+[29] Type=uitab, Class=matlab.ui.container.Tab
+[30] Type=uitab, Class=matlab.ui.container.Tab
+
+=== Trigger Boley ===
+Buttons found: 25
+  Button: "˲̬ģʽ: 0~300s�ۺϷ���"
+  Button: "����ģ��: Ƶ��+FFT�Ա�"
+  Button: "����ģ��: λ��+�����Ա�"
+  Button: "������FEM (Zone I/II/III)"
+  Button: "DAF-alpha ģ��ѡȡ׼��"
+  Button: "�����仯�� (10.6~590)"
+  Button: "�����¶� (293/100/4 K)"
+  Button: "����Ԥ��"
+  Button: "���"
+  Button: "����TXT"
+  Button: "��Ӧ�Ա�"
+  Button: "�����Ա�"
+  Button: "��ʼ����"
+  Button: "�����ɨ��"
+  Button: "ִ��Boley����"
+  Button: "ִ�в��϶Աȷ���"
+  Button: "ִ�й���Աȷ���"
+  Button: "ִ��������������"
+  Button: "ִ�з�������Աȷ���"
+  Button: "ִ������ȷ���"
+  Button: "ִ�����ܶԱȷ���"
+  Button: "ִ������ʱ����"
+  Button: "ִ�з���Դ�Աȷ���"
+  Button: "ִ���̲�Աȷ���"
+  Button: "ִ��Hub��Ϸ���"
+Triggering Boley callback...
+SelectedTab class: matlab.ui.container.Tab
+SelectedTab Title: "Boley��������"
+All children of SelectedTab: 35
+  [1] Type=uitab, Class=matlab.ui.container.Tab
+  [2] Type=uitable, Class=matlab.ui.control.Table
+  [3] Type=uilabel, Class=matlab.ui.control.Label
+  [4] Type=uibutton, Class=matlab.ui.control.Button
+  [5] Type=annotationpane, Class=matlab.graphics.shape.internal.AnnotationPane
+  [6] Type=legend, Class=matlab.graphics.illustration.Legend
+  [7] Type=axes, Class=matlab.ui.control.UIAxes
+    Lines=2
+  [8] Type=legend, Class=matlab.graphics.illustration.Legend
+  [9] Type=axes, Class=matlab.ui.control.UIAxes
+    Lines=2
+  [10] Type=legend, Class=matlab.graphics.illustration.Legend
+  [11] Type=axes, Class=matlab.ui.control.UIAxes
+    Lines=0
+  [12] Type=annotationpane, Class=matlab.graphics.shape.internal.AnnotationPane
+  [13] Type=scatter, Class=matlab.graphics.chart.primitive.Scatter
+  [14] Type=line, Class=matlab.graphics.chart.primitive.Line
+  [15] Type=line, Class=matlab.graphics.chart.primitive.Line
+  [16] Type=text, Class=matlab.graphics.primitive.Text
+  [17] Type=text, Class=matlab.graphics.primitive.Text
+  [18] Type=text, Class=matlab.graphics.primitive.Text
+  [19] Type=text, Class=matlab.graphics.primitive.Text
+  [20] Type=constantline, Class=matlab.graphics.chart.decoration.ConstantLine
+  [21] Type=constantline, Class=matlab.graphics.chart.decoration.ConstantLine
+  [22] Type=line, Class=matlab.graphics.chart.primitive.Line
+  [23] Type=line, Class=matlab.graphics.chart.primitive.Line
+  [24] Type=text, Class=matlab.graphics.primitive.Text
+  [25] Type=text, Class=matlab.graphics.primitive.Text
+  [26] Type=text, Class=matlab.graphics.primitive.Text
+  [27] Type=text, Class=matlab.graphics.primitive.Text
+  [28] Type=text, Class=matlab.graphics.primitive.Text
+  [29] Type=constantline, Class=matlab.graphics.chart.decoration.ConstantLine
+  [30] Type=constantline, Class=matlab.graphics.chart.decoration.ConstantLine
+  [31] Type=bar, Class=matlab.graphics.chart.primitive.Bar
+  [32] Type=bar, Class=matlab.graphics.chart.primitive.Bar
+  [33] Type=text, Class=matlab.graphics.primitive.Text
+  [34] Type=text, Class=matlab.graphics.primitive.Text
+  [35] Type=text, Class=matlab.graphics.primitive.Text
+
+=== Done ===

@@ -1,0 +1,52 @@
+=== GUI Display Validation Report — Iter 002 ===
+Date: 28-Jun-2026 12:26:45
+
+[Field Check]
+  time: OK
+  q_t: OK
+  W_field: OK
+  T_field: OK
+  w_center: OK
+  w_corner: OK
+  w_mid: OK
+  w_max: OK
+  dynamic_amplitude: OK
+  steady_deflection: OK
+  total_displacement_max: OK
+  frequency: OK
+  f1_FEM: OK
+  fft_freq: OK
+  fft_amplitude: OK
+  T_max: OK
+  elapsed: OK
+  params: OK
+  summary: OK
+
+[Unit Check] SI units: m, Pa, kg, K, W/m² — OK
+
+[Image Generation]
+  01_*.png: GENERATED
+  02_*.png: GENERATED
+  03_*.png: GENERATED
+  04_*.png: GENERATED
+  05_*.png: GENERATED
+  06_*.png: GENERATED
+  07_data_preview.csv: GENERATED
+  08_validation_report.txt: GENERATED
+
+[Results]
+  qs=1.5230 mm | dyn=0.0000 mm | max=1.6286 mm
+  f=24.5239 Hz | f1_FEM=2.7015 Hz | f1_est=1.0755 Hz
+  T_max=293.8 K | DAF=1.069 | B0_est=0.4331 | t=0.56 s
+
+[GUI Tab Display Status]
+  Tab 1  Overview:         PASS (01_overview.png)
+  Tab 2  Time History:     PASS (02_time_history.png)
+  Tab 3  Temperature:      PASS (03_temperature_history.png)
+  Tab 4  Field Contours:   PASS (04_field_contours.png)
+  Tab 5  FFT:              PASS (05_fft.png)
+  Tab 6  Decomposition:    PASS (06_decomposition.png)
+  Tab 7-11: See Feature Gallery (iter_004+)
+  Tab 12 Data:             PASS (07_data_preview.csv)
+  Tab 13 Report:           PASS
+========================================================

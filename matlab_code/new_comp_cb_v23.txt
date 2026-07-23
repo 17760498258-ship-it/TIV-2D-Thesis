@@ -1,0 +1,55 @@
+%% ===== 复合材料铺层分析回调 (v23) =====
+function compositeAnalysisCallback(~, ~)
+% [v23] Same total thickness. chi_B unified. Full ABD thermal.
+result = compute_composite_clt_v23();
+nL = length(result.L_names); colors = lines(nL);
+
+% (a) In-plane elastic constants
+cla(ax_comp_E); hold(ax_comp_E,'on');
+bar(ax_comp_E,1:nL,[result.Ex;result.Ey;result.Gxy]','grouped');
+set(ax_comp_E,'XTick',1:nL,'XTickLabel',result.L_names);
+ylabel(ax_comp_E,'Modulus (GPa)');
+legend(ax_comp_E,{'E_x','E_y','G_{xy}'},'Location','best','Box','off');
+title(ax_comp_E,'(a) In-plane Elastic Constants');
+xtickangle(ax_comp_E,30); grid(ax_comp_E,'on'); hold(ax_comp_E,'off');
+
+% (b) CTE + thermal curvature
+cla(ax_comp_alpha); hold(ax_comp_alpha,'on');
+yyaxis(ax_comp_alpha,'left');
+bar(ax_comp_alpha,1:nL,[result.ax;result.ay]','grouped');
+ylabel(ax_comp_alpha,'alpha (10^{-6}/K)');
+yyaxis(ax_comp_alpha,'right');
+plot(ax_comp_alpha,1:nL,result.kx_th,'ro-','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','r');
+ylabel(ax_comp_alpha,'kappa_x (1/m)');
+set(ax_comp_alpha,'XTick',1:nL,'XTickLabel',result.L_names);
+title(ax_comp_alpha,'(b) CTE + Thermal Curvature');
+xtickangle(ax_comp_alpha,30); grid(ax_comp_alpha,'on'); hold(ax_comp_alpha,'off');
+
+% (c) chi_B coupling index
+cla(ax_comp_ratio); hold(ax_comp_ratio,'on');
+cols_c = zeros(nL,3);
+for i=1:nL
+    if ~result.is_sym(i); cols_c(i,:)=[0.9 0.3 0.2];
+    elseif result.chi_B(i)>1e-6; cols_c(i,:)=[0.9 0.7 0.1];
+    else; cols_c(i,:)=[0.3 0.7 0.3]; end
+end
+for i=1:nL
+    semilogy(ax_comp_ratio,i,max(result.chi_B(i),1e-20),'o','MarkerSize',15,...
+        'Color',cols_c(i,:),'MarkerFaceColor',cols_c(i,:));
+end
+set(ax_comp_ratio,'XTick',1:nL,'XTickLabel',result.L_names);
+ylabel(ax_comp_ratio,'chi_B = ||B||/sqrt(||A||·||D||)');
+title(ax_comp_ratio,'(c) Extension-Bend Coupling Index');
+xtickangle(ax_comp_ratio,30); grid(ax_comp_ratio,'on'); hold(ax_comp_ratio,'off');
+
+% Table
+compResultTable.Data = result.table;
+
+% Summary
+compDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = compositeTab;
+statusText.Value = {sprintf('[Composite v23] %d layups | Same t=%.2fmm | chi_B:%.1e-%.1e | Sym:%d/%d Bal:%d/%d',...
+    nL,result.same_t,min(result.chi_B(result.valid)),max(result.chi_B(result.valid)),...
+    sum(result.is_sym),nL,sum(result.is_bal),nL)};
+end

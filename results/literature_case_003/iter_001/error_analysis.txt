@@ -1,0 +1,4 @@
+qs error: 41.8%, dyn error: 99.9%, f error: 10726.6%
+FAIL: qs out of tolerance
+FAIL: dyn out of tolerance
+FAIL: frequency out of tolerance

@@ -1,0 +1,108 @@
+%% ===== 参数灵敏度分析回调 (v22 final) =====
+function sensitivityAnalysisCallback(~, ~)
+% [v22] OAT central finite-difference screening, +/-30%. Not global SA.
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+
+delta = 0.30;
+pnames = {'L','D','t','E','alpha','k','c','rho','mu','eps','M_t','J_t','tau_r','q_max'};
+pfields = {'l','d','thick','E','alpha','k','c','rho','mu','epsilon','Mtip','Jtip','heat_flux_rise_time','heat_flux_max'};
+nP = length(pnames);
+
+% Baseline
+sens = compute_sensitivity_v22(params, modal, struct('delta',delta));
+B0 = sens.base.B; DAF0 = sens.base.DAF;
+B_low = sens.B_low; B_high = sens.B_high;
+DAF_low = 1+1./sqrt(1+B_low.^2);
+DAF_high = 1+1./sqrt(1+B_high.^2);
+deltaB_pct = abs(B_high-B_low)/max(B0,1e-6)*100;
+ranking = sens.ranking_B;
+
+% Signed sensitivity
+S_central = (B_high-B_low)/(2*delta*B0);
+S_plus = (B_high-B0)/(delta*B0);
+S_minus = (B0-B_low)/(delta*B0);
+nonlin_idx = abs(S_plus-S_minus)./max(abs(S_central),1e-6);
+
+% B-invariant markers
+B_invar = false(1,nP);
+B_invar(5) = true;  % alpha
+B_invar(9) = true;  % mu
+
+%% ==== Figure (a): B_RSS Tornado ====
+cla(ax_sens_B); hold(ax_sens_B, 'on');
+for r = 1:nP
+    i = ranking(r); y_pos = r;
+    plot(ax_sens_B, [B_low(i),B_high(i)], [y_pos,y_pos], 'k-','LineWidth',3);
+    plot(ax_sens_B, B0, y_pos, 'k.','MarkerSize',12);
+    plot(ax_sens_B, B_low(i), y_pos, 's','Color',[0.2 0.4 0.8],'MarkerSize',8,'MarkerFaceColor',[0.2 0.4 0.8]);
+    plot(ax_sens_B, B_high(i), y_pos, 's','Color',[0.8 0.3 0.2],'MarkerSize',8,'MarkerFaceColor',[0.8 0.3 0.2]);
+    text(ax_sens_B, B_low(i)-0.02*(B_high(i)-B_low(i)+1), y_pos, sprintf('%.1f',B_low(i)),'HorizontalAlignment','right','FontSize',7);
+    text(ax_sens_B, B_high(i)+0.02*(B_high(i)-B_low(i)+1), y_pos, sprintf('%.1f',B_high(i)),'HorizontalAlignment','left','FontSize',7);
+end
+xline(ax_sens_B, B0, 'k--','LineWidth',1);
+set(ax_sens_B, 'YTick',1:nP,'YTickLabel',pnames(ranking),'YDir','reverse');
+title(ax_sens_B, sprintf('(a) B_{RSS} OAT +/-%d%% (B_0=%.1f)',round(delta*100),B0));
+xlabel(ax_sens_B, 'B_{RSS}  |  Blue=0.7p_0  Red=1.3p_0  Dot=baseline');
+grid(ax_sens_B,'on'); hold(ax_sens_B,'off');
+
+%% ==== Figure (b): Signed S_central ranking ====
+cla(ax_sens_DAF); hold(ax_sens_DAF,'on');
+S_sorted = S_central(ranking);
+cols = zeros(nP,3);
+for r=1:nP
+    as=abs(S_sorted(r));
+    if as>=1; cols(r,:)=[0.8 0.2 0.2];
+    elseif as>=0.5; cols(r,:)=[0.9 0.7 0.1];
+    elseif as>=0.1; cols(r,:)=[0.2 0.6 0.2];
+    else; cols(r,:)=[0.6 0.6 0.6]; end
+end
+b=barh(ax_sens_DAF,1:nP,S_sorted,'FaceColor','flat');
+for r=1:nP; b.CData(r,:)=cols(r,:); end
+set(ax_sens_DAF,'YTick',1:nP,'YTickLabel',pnames(ranking),'YDir','reverse');
+xlabel(ax_sens_DAF,'S_{B,central} = (B_{high}-B_{low})/(2\delta B_0)');
+title(ax_sens_DAF,sprintf('(b) Signed OAT Central Sensitivity of B_{RSS} (+/-%d%%)',round(delta*100)));
+xline(ax_sens_DAF,0,'k-','LineWidth',1);
+grid(ax_sens_DAF,'on'); hold(ax_sens_DAF,'off');
+
+%% ==== Figure (c): Output span %% ====
+cla(ax_sens_rank);
+pct_sorted = deltaB_pct(ranking);
+cols_r = zeros(nP,3);
+for r=1:nP
+    if r<=2; cols_r(r,:)=[0.8 0.2 0.2];
+    elseif r<=4; cols_r(r,:)=[0.9 0.7 0.1];
+    else; cols_r(r,:)=[0.5 0.7 0.5]; end
+end
+hold(ax_sens_rank,'on');
+bh=barh(ax_sens_rank,1:nP,pct_sorted,'FaceColor','flat');
+for r=1:nP; bh.CData(r,:)=cols_r(r,:); end
+set(ax_sens_rank,'YTick',1:nP,'YTickLabel',pnames(ranking),'YDir','reverse');
+xlabel(ax_sens_rank,'Output span = 100*|B_{high}-B_{low}|/B_0 (%)');
+title(ax_sens_rank,'(c) Output Span of B_RSS');
+grid(ax_sens_rank,'on'); hold(ax_sens_rank,'off');
+
+%% ==== Table ====
+Tbl = cell(nP,11);
+for r=1:nP
+    i=ranking(r);
+    Tbl{r,1}=sprintf('#%d',r); Tbl{r,2}=pnames{i};
+    Tbl{r,3}=sprintf('%.1f',B_low(i)); Tbl{r,4}=sprintf('%.1f',B0);
+    Tbl{r,5}=sprintf('%.1f',B_high(i));
+    Tbl{r,6}=sprintf('%.0f%%',deltaB_pct(i));
+    Tbl{r,7}=sprintf('%+.2f',S_central(i));
+    Tbl{r,8}=sprintf('%+.2f',S_plus(i));
+    Tbl{r,9}=sprintf('%+.2f',S_minus(i));
+    Tbl{r,10}=sprintf('%.2f',nonlin_idx(i));
+    if B_invar(i); Tbl{r,11}='N/A (B-invariant)';
+    elseif abs(S_central(i))>=1; Tbl{r,11}=sprintf('High (%+.1f)',S_central(i));
+    elseif abs(S_central(i))>=0.5; Tbl{r,11}=sprintf('Medium (%+.1f)',S_central(i));
+    elseif abs(S_central(i))>=0.1; Tbl{r,11}=sprintf('Low (%+.1f)',S_central(i));
+    else; Tbl{r,11}=sprintf('Negligible (%+.1f)',S_central(i)); end
+end
+sensResultTable.Data = Tbl;
+
+tabGroup.SelectedTab = sensitivityTab;
+statusText.Value = {sprintf('[Sens v22] OAT +/-%d%% | B0=%.1f | Top: %s (S=%+.2f) | alpha,mu: B-invariant',...
+    round(delta*100),B0,pnames{ranking(1)},S_central(ranking(1)))};
+end

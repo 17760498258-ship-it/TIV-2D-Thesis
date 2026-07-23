@@ -1,0 +1,36 @@
+=== Validation Report — Iter 1 ===
+Score: 100/100 (PASS — Successful reproduction)
+Breakdown: Numerical=20 Thermal=10 Structural=15 TIV=20 Flutter=10 Literature=25
+
+[Failures]
+  - None
+
+[Fixes]
+  - None
+
+[Metrics]
+  time_monotonic: true
+  disp_nan: 0
+  disp_inf: 0
+  temp_nan: 0
+  temp_inf: 0
+  max_disp_over_L: 0.0433855420437805
+  dT_max: 171.887404526667
+  tail_growth: -0.00926860768061786
+  temp_trend: 115.136584274824
+  disp_direction: 1
+  decay_ratio: 1.05006197779457
+  qs: 224.603095837211
+  dyn_amp: 31.5233676345053
+  max_total: 256.408553478743
+  response_type: 'dynamic_present'
+  f_main: 0.0566557816206722
+  shock_severity: 'strong (tau_r < T1)'
+  amp_early: 11.5531053783613
+  amp_late: 21.2083469751502
+  flutter_possible: false
+  err_qs_pct: 0.269239213040441
+  err_dyn_pct: 5.07789211501754
+  err_f_pct: 0.0779865596610788
+  total_score: 100
+  verdict: 'PASS — Successful reproduction'

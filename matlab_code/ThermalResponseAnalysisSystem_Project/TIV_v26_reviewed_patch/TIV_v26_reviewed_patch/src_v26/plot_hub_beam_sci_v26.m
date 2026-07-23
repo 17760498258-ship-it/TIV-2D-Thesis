@@ -1,0 +1,8 @@
+function files=plot_hub_beam_sci_v26(r,outDir)
+fig=figure('Color','w','Units','centimeters','Position',[2 2 18 12]);tl=tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
+ax=nexttile;hold(ax,'on');semilogx(ax,r.k(r.valid_k),r.ratio_k(r.valid_k),'o-','MarkerFaceColor','w');semilogx(ax,r.k(~r.valid_k),r.ratio_k(~r.valid_k),'x','LineStyle','none');yline(ax,1,'--','Fixed cantilever');xlabel(ax,'SADA rotational stiffness (N m rad^{-1})');ylabel(ax,'Tracked frequency ratio');title(ax,'(a) First bending branch');tiv_apply_sci_style_v26(ax);
+ax=nexttile;hold(ax,'on');semilogx(ax,r.k,r.hub_pct,'s-');semilogx(ax,r.k,r.beam_pct,'o-');semilogx(ax,r.k,r.cross_pct,'d--');yline(ax,0,'-');xlabel(ax,'SADA rotational stiffness (N m rad^{-1})');ylabel(ax,'Kinetic contribution (%)');title(ax,'(b) Strict kinetic-energy partition');legend(ax,{'Hub','Beam','Cross'},'Box','off');tiv_apply_sci_style_v26(ax);
+ax=nexttile;hold(ax,'on');semilogx(ax,r.I_values(r.valid_I),r.ratio_I(r.valid_I),'o-','MarkerFaceColor','w');semilogx(ax,r.I_values(~r.valid_I),r.ratio_I(~r.valid_I),'x','LineStyle','none');yline(ax,1,'--');xlabel(ax,'Hub rotational inertia (kg m^2)');ylabel(ax,'Tracked frequency ratio');title(ax,'(c) Hub-inertia sweep');tiv_apply_sci_style_v26(ax);
+ax=nexttile;hold(ax,'on');semilogx(ax,r.k,r.MAC_k,'o-');semilogx(ax,r.k,abs(r.closure_error_pct),'s--');yline(ax,.8,':','MAC criterion');xlabel(ax,'SADA rotational stiffness (N m rad^{-1})');ylabel(ax,'Tracking / closure metric');title(ax,'(d) Numerical quality');legend(ax,{'Mass-weighted MAC','|closure error| (%)'},'Box','off');tiv_apply_sci_style_v26(ax);
+files=tiv_export_figure_v26(fig,outDir,'Hub_beam_modal_screening_v26',r.table);close(fig);
+end

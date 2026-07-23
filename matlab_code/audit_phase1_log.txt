@@ -1,0 +1,271 @@
+=== PHASE 1 AUDIT: 12-Jul-2026 12:40:54 ===
+
+--- 1. ALL .M FILES IN PROJECT ---
+Total .m files: 77
+
+--- 2. FILENAME vs FUNCTION NAME ---
+MISMATCHES:
+  FILE=ThermalResponseAnalysisSystem_v21_verified.m  FUNC=ThermalResponseAnalysisSystem_v20
+  FILE=audit_phase1.m  FUNC=call
+
+--- 3. DUPLICATE/OLD VERSIONS ---
+  FLAGGED: ThermalResponseAnalysisSystem_v20.m (contains "_v20")
+  FLAGGED: ThermalResponseAnalysisSystem_v21_verified.m (contains "_v21")
+  FLAGGED: ThermalResponseAnalysisSystem_v21_verified.m (contains "_v21_verified")
+  FLAGGED: adapt_time_step_v21.m (contains "_v21")
+  FLAGGED: audit_script_v21.m (contains "_v21")
+  FLAGGED: compute_hub_beam_frequency_v21.m (contains "_v21")
+  FLAGGED: compute_sensitivity_v21.m (contains "_v21")
+  FLAGGED: daf_alpha_improved_v20.m (contains "_v20")
+  FLAGGED: demo_flutter_criterion_v21.m (contains "_v21")
+  FLAGGED: demo_flutter_criterion_v21_tmp.m (contains "_v21")
+  FLAGGED: demo_orbit_comparison_v21.m (contains "_v21")
+  FLAGGED: detect_escape_time_v21.m (contains "_v21")
+  FLAGGED: displayDAFAlphaResults_v201.m (contains "_v20")
+  FLAGGED: gravity_correction_factor_v21.m (contains "_v21")
+  FLAGGED: laminate_CLT_v21.m (contains "_v21")
+  FLAGGED: radiation_orbit_model_v21.m (contains "_v21")
+  FLAGGED: run_v20_selected_functions.m (contains "_v20")
+  FLAGGED: solve_thermal_transient_v21.m (contains "_v21")
+  FLAGGED: strict_gui_reproduction_v20.m (contains "_v20")
+  FLAGGED: strict_gui_reproduction_v20_fixed.m (contains "_v20")
+  FLAGGED: test_thermal_radiation_v21.m (contains "_v21")
+  FLAGGED: test_v21_integration.m (contains "_v21")
+  FLAGGED: verify_all_v21.m (contains "_v21")
+  FLAGGED: verify_flutter_v21_final.m (contains "_v21")
+  FLAGGED: verify_flutter_v21_step1.m (contains "_v21")
+  FLAGGED: verify_v21_load.m (contains "_v21")
+  FLAGGED: verify_v21_wiring.m (contains "_v21")
+  FLAGGED: wire_v21_functions.m (contains "_v21")
+
+Subdirectories:
+  backup_before_v20_validation_20260710_112457/
+  backup_v21_refactor_20260711_122402/
+  literature_guided_validation_v20/
+  plate/
+  v20_function_judgement_report/
+  v20_gui_report_results/
+  v20_gui_strict_results/
+  v20_selected_results/
+  v20_theory_review/
+  validation_results_v20/
+
+--- 4. WHICH -ALL (PATH CONFLICTS) ---
+  OK: ThermalResponseAnalysisSystem_v21_verified
+  CONFLICT (2 copies): ThermalResponseAnalysisSystem_v20
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\ThermalResponseAnalysisSystem_v20.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\ThermalResponseAnalysisSystem_v20.m
+  CONFLICT (2 copies): performThermalAnalysis_Enhanced
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\performThermalAnalysis_Enhanced.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\performThermalAnalysis_Enhanced.m
+  OK: solve_structural_modes
+  OK: evaluate_boley
+  CONFLICT (2 copies): compute_effective_boley_analytical
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_effective_boley_analytical.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_effective_boley_analytical.m
+  CONFLICT (2 copies): gravity_correction_factor
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\gravity_correction_factor.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\gravity_correction_factor.m
+  OK: gravity_correction_factor_v21
+  CONFLICT (2 copies): compute_sensitivity_tornado
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_sensitivity_tornado.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_sensitivity_tornado.m
+  OK: compute_sensitivity_v21
+  CONFLICT (2 copies): detect_escape_time
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\detect_escape_time.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\detect_escape_time.m
+  OK: detect_escape_time_v21
+  CONFLICT (2 copies): compute_hub_beam_frequency
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_hub_beam_frequency.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_hub_beam_frequency.m
+  OK: compute_hub_beam_frequency_v21
+  CONFLICT (2 copies): compute_separation_metrics
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_separation_metrics.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_separation_metrics.m
+  CONFLICT (2 copies): compute_heat_flux_profile
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_heat_flux_profile.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_heat_flux_profile.m
+  OK: radiation_orbit_model_v21
+  CONFLICT (2 copies): laminate_effective_props
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\laminate_effective_props.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\laminate_effective_props.m
+  OK: laminate_CLT_v21
+  CONFLICT (2 copies): material_database
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\material_database.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\material_database.m
+  CONFLICT (2 copies): orbit_presets
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\orbit_presets.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\orbit_presets.m
+  CONFLICT (2 copies): compute_theoretical_f1
+    [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_theoretical_f1.m
+    [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\backup_v21_refactor_20260711_122402\compute_theoretical_f1.m
+  OK: build_rayleigh_damping
+  OK: adapt_time_step_v21
+  OK: solve_thermal_transient_v21
+
+--- 5. CHECKCODE (mlint) ---
+
+  === ThermalResponseAnalysisSystem_v21_verified.m ===
+    Errors: 0, Total messages: 60
+
+  === performThermalAnalysis_Enhanced.m ===
+    Errors: 0, Total messages: 13
+
+--- 6. CALL GRAPH (key functions) ---
+  solve_structural_modes: called by 21 files: build_rayleigh_damping.m, compute_effective_boley_analytical.m, compute_hub_beam_frequency.m, compute_hub_beam_frequency_v21.m, compute_sensitivity_tornado.m, compute_sensitivity_v21.m, compute_theoretical_f1.m, debug_boley_line.m, detect_escape_time.m, detect_escape_time_v21.m, evaluate_boley.m, gravity_correction_factor.m, gravity_correction_factor_v21.m, solve_thermal_transient_v21.m, test_boley_definition.m, test_damping_gravity.m, test_hub_beam_limits.m, test_modal_frequency.m, test_thermal_radiation_v21.m, test_v21_integration.m, wire_v21_functions.m
+  evaluate_boley: called by 5 files: compute_effective_boley_analytical.m, compute_sensitivity_v21.m, test_boley_definition.m, test_v21_integration.m, wire_v21_functions.m
+  compute_effective_boley_analytical: called by 12 files: ThermalResponseAnalysisSystem_v20.m, ThermalResponseAnalysisSystem_v21_verified.m, compute_sensitivity_tornado.m, demo_orbit_comparison_v21.m, generate_function_judgment_report.m, performThermalAnalysis_Enhanced.m, run_v20_selected_functions.m, test_boley_definition.m, test_escape_callback.m, verify_all_v21.m, verify_v21_wiring.m, wire_v21_functions.m
+  gravity_correction_factor_v21: called by 4 files: gravity_correction_factor.m, test_damping_gravity.m, test_v21_integration.m, wire_v21_functions.m
+  compute_sensitivity_v21: called by 3 files: compute_sensitivity_tornado.m, test_v21_integration.m, wire_v21_functions.m
+  detect_escape_time_v21: called by 3 files: detect_escape_time.m, test_v21_integration.m, wire_v21_functions.m
+  compute_hub_beam_frequency_v21: called by 4 files: compute_hub_beam_frequency.m, test_hub_beam_limits.m, test_v21_integration.m, wire_v21_functions.m
+  laminate_CLT_v21: called by 4 files: laminate_effective_props.m, test_laminate_ABD.m, test_v21_integration.m, wire_v21_functions.m
+  radiation_orbit_model_v21: called by 2 files: test_thermal_radiation_v21.m, test_v21_integration.m
+  build_rayleigh_damping: called by 2 files: test_damping_gravity.m, test_v21_integration.m
+  solve_thermal_transient_v21: called by 2 files: test_thermal_radiation_v21.m, test_v21_integration.m
+
+--- 7. V21 FUNCTIONS — USAGE CHECK ---
+  USED: evaluate_boley
+  USED: gravity_correction_factor_v21
+  USED: compute_sensitivity_v21
+  USED: detect_escape_time_v21
+  USED: compute_hub_beam_frequency_v21
+  USED: laminate_CLT_v21
+  USED: radiation_orbit_model_v21
+  USED: build_rayleigh_damping
+  USED: solve_thermal_transient_v21
+  ORPHAN (never called): adapt_time_step_v21
+
+--- 8. EMPTY CATCH BLOCKS ---
+  ThermalResponseAnalysisSystem_v20.m:L1586: catch
+  ThermalResponseAnalysisSystem_v20.m:L1599: catch
+  ThermalResponseAnalysisSystem_v20.m:L1743: catch ME_case
+  ThermalResponseAnalysisSystem_v20.m:L2035: catch ME_case
+  ThermalResponseAnalysisSystem_v20.m:L2092: catch ME_beff
+  ThermalResponseAnalysisSystem_v20.m:L2457: catch ME
+  ThermalResponseAnalysisSystem_v20.m:L3055: catch
+  ThermalResponseAnalysisSystem_v20.m:L3094: catch
+  ThermalResponseAnalysisSystem_v20.m:L3586: catch ME_case
+  ThermalResponseAnalysisSystem_v20.m:L3722: catch ME
+  ThermalResponseAnalysisSystem_v20.m:L3737: catch ME
+  ThermalResponseAnalysisSystem_v20.m:L3770: catch ME
+  ThermalResponseAnalysisSystem_v20.m:L5359: try embedExportButton(transientModeTab); catch; end
+  ThermalResponseAnalysisSystem_v20.m:L5781: try embedExportButton(fourModeTab); catch; end
+  ThermalResponseAnalysisSystem_v20.m:L5945: catch
+  ThermalResponseAnalysisSystem_v20.m:L5977: try embedExportButton(fourFreqTab); catch; end
+  ThermalResponseAnalysisSystem_v21_verified.m:L1592: catch
+  ThermalResponseAnalysisSystem_v21_verified.m:L1605: catch
+  ThermalResponseAnalysisSystem_v21_verified.m:L1749: catch ME_case
+  ThermalResponseAnalysisSystem_v21_verified.m:L2041: catch ME_case
+  ThermalResponseAnalysisSystem_v21_verified.m:L2098: catch ME_beff
+  ThermalResponseAnalysisSystem_v21_verified.m:L2463: catch ME
+  ThermalResponseAnalysisSystem_v21_verified.m:L3061: catch
+  ThermalResponseAnalysisSystem_v21_verified.m:L3100: catch
+  ThermalResponseAnalysisSystem_v21_verified.m:L3592: catch ME_case
+  ThermalResponseAnalysisSystem_v21_verified.m:L3728: catch ME
+  ThermalResponseAnalysisSystem_v21_verified.m:L3743: catch ME
+  ThermalResponseAnalysisSystem_v21_verified.m:L3776: catch ME
+  ThermalResponseAnalysisSystem_v21_verified.m:L5367: try embedExportButton(transientModeTab); catch; end
+  ThermalResponseAnalysisSystem_v21_verified.m:L5789: try embedExportButton(fourModeTab); catch; end
+  ThermalResponseAnalysisSystem_v21_verified.m:L5953: catch
+  ThermalResponseAnalysisSystem_v21_verified.m:L5985: try embedExportButton(fourFreqTab); catch; end
+  audit_script_v21.m:L67: catchCount = length(regexp(content, '\bcatch\b'));
+  audit_script_v21.m:L68: fprintf('try blocks: %d, catch blocks: %d\n', tryCount, catchCount);
+  audit_script_v21.m:L71: emptyCatches = regexp(content, 'catch\s*\n\s*\n', 'match');
+  audit_script_v21.m:L72: fprintf('Potentially empty catch blocks: %d\n', length(emptyCatches));
+  audit_script_v21.m:L77: for i = 1:min(5, length(catchLines))
+  audit_script_v21.m:L78: fprintf('  %s\n', strtrim(strrep(catchLines{i}, newline, ' ')));
+  audit_script_v21.m:L164: defaultSwitches = regexp(content, 'catch\s+\n\s*[^e]', 'match');
+  audit_script_v21.m:L165: fprintf('Potentially silent catch switches: %d\n', length(defaultSwitches));
+  build_final_report_simple.m:L198: catch
+  build_final_report_simple.m:L220: catch ME
+  computeDAFAlpha2D.m:L185: catch ME
+  debug_boley_line.m:L54: catch ME
+  debug_gui_axes.m:L107: catch ME
+  debug_gui_axes2.m:L29: catch
+  debug_gui_axes2.m:L36: catch ME
+  demo_orbit_comparison_v21.m:L107: catch ME
+  displayFrequencyDomainAnalysis.m:L209: catch
+  generate_final_report.m:L363: catch ME
+  generate_function_judgment_report.m:L890: catch ME
+  generate_strict_comparison_report.m:L241: catch
+  generate_strict_comparison_report.m:L297: catch ME
+  performThermalAnalysis2D_Enhanced.m:L192: catch ME
+  performThermalAnalysis2D_Enhanced.m:L207: catch ME
+  performThermalAnalysis2D_Enhanced.m:L251: catch ME
+  performThermalAnalysis2D_Enhanced.m:L285: catch ME
+  performThermalAnalysis2D_Enhanced.m:L301: catch ME
+  performThermalAnalysis_Enhanced.m:L150: catch
+  performThermalAnalysis_Enhanced.m:L460: catch
+  run_v20_selected_functions.m:L53: catch ME; results.status{1}='FAIL'; results.notes{1}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L67: catch ME; results.status{2}='FAIL'; results.notes{2}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L81: catch ME; results.status{3}='FAIL'; results.notes{3}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L94: catch ME; results.status{4}='FAIL'; results.notes{4}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L108: catch ME; results.status{5}='FAIL'; results.notes{5}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L122: catch ME; results.status{6}='FAIL'; results.notes{6}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L137: catch ME; results.status{7}='FAIL'; results.notes{7}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L151: catch ME; results.status{8}='FAIL'; results.notes{8}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L166: catch ME; results.status{9}='FAIL'; results.notes{9}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L182: catch ME; results.status{10}='FAIL'; results.notes{10}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  run_v20_selected_functions.m:L195: catch ME; results.status{11}='FAIL'; results.notes{11}=ME.message; fprintf('  FAIL: %s\n',ME.message);
+  strict_gui_final.m:L132: catch ME
+  strict_gui_final.m:L140: catch
+  strict_gui_final.m:L147: try; dt_struct.xlabel = ax.XLabel.String; catch; end
+  strict_gui_final.m:L148: try; dt_struct.ylabel = ax.YLabel.String; catch; end
+  strict_gui_final.m:L149: try; dt_struct.xlim = ax.XLim; catch; end
+  strict_gui_final.m:L150: try; dt_struct.ylim = ax.YLim; catch; end
+  strict_gui_final.m:L165: catch
+  strict_gui_final.m:L182: catch ME
+  strict_gui_final.m:L240: try; params.(tag) = edits(i).Value; catch; end
+  strict_gui_final.m:L252: try; params.(tag) = dds(i).Value; catch; end
+  strict_gui_final.m:L264: try; params.(tag) = cbs(i).Value; catch; end
+  strict_gui_final.m:L276: try; params.(tag) = rgs(i).SelectedObject.Text; catch; end
+  strict_gui_reproduction_v20.m:L157: catch ME_export
+  strict_gui_reproduction_v20.m:L255: catch ME
+  strict_gui_reproduction_v20.m:L364: catch
+  strict_gui_reproduction_v20.m:L375: catch
+  strict_gui_reproduction_v20.m:L386: catch
+  strict_gui_reproduction_v20_fixed.m:L143: catch ME1
+  strict_gui_reproduction_v20_fixed.m:L157: catch ME2
+  strict_gui_reproduction_v20_fixed.m:L192: catch
+  strict_gui_reproduction_v20_fixed.m:L210: catch ME
+  strict_gui_reproduction_v20_fixed.m:L258: catch
+  strict_gui_reproduction_v20_fixed.m:L273: catch
+  strict_gui_reproduction_v20_fixed.m:L288: catch
+  strict_gui_reproduction_v20_fixed.m:L303: catch
+  strict_gui_reproduction_v20_fixed.m:L346: catch
+  strict_gui_reproduction_v20_fixed.m:L408: try; ax_data.title = ax.Title.String; catch; ax_data.title = ''; end
+  strict_gui_reproduction_v20_fixed.m:L409: try; ax_data.xlabel = ax.XLabel.String; catch; ax_data.xlabel = ''; end
+  strict_gui_reproduction_v20_fixed.m:L410: try; ax_data.ylabel = ax.YLabel.String; catch; ax_data.ylabel = ''; end
+  strict_gui_reproduction_v20_fixed.m:L411: try; ax_data.xlim = ax.XLim; catch; end
+  strict_gui_reproduction_v20_fixed.m:L412: try; ax_data.ylim = ax.YLim; catch; end
+  strict_gui_reproduction_v20_fixed.m:L422: catch
+  strict_gui_reproduction_v20_fixed.m:L439: catch
+  test_escape_callback.m:L55: catch ME
+  test_thermal_radiation_v21.m:L35: catch ME
+  test_thermal_radiation_v21.m:L51: catch ME
+  test_v21_integration.m:L70: catch ME
+  verify_all_v21.m:L20: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L31: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L43: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L56: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L66: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L77: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L89: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L101: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L112: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L126: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L134: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_all_v21.m:L152: catch ME; fprintf('  FAIL: %s\n',ME.message); fail=fail+1;
+  verify_flutter_v21_final.m:L44: catch ME
+  verify_flutter_v21_final.m:L100: catch ME
+  verify_flutter_v21_final.m:L139: catch ME
+  verify_flutter_v21_final.m:L185: catch ME
+  verify_flutter_v21_final.m:L210: catch ME
+  verify_flutter_v21_step1.m:L25: catch ME
+  verify_flutter_v21_step1.m:L58: catch ME
+  verify_flutter_v21_step1.m:L95: catch ME
+  verify_flutter_v21_step1.m:L143: catch ME
+  verify_v21_load.m:L51: catch e
+
+=== PHASE 1 AUDIT COMPLETE ===

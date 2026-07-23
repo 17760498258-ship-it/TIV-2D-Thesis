@@ -1,0 +1,166 @@
+%% ===== 材料属性对比分析回调 (v22 升级) =====
+function materialAnalysisCallback(~, ~)
+% [v22] Unified material analysis — 12 materials, T-dependent, 6 indices
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+
+% Materials to analyze
+mats = {'304SS','Be-Cu','Al-6061','CFRP','Ti-6Al-4V','Invar','Al-Li','C-C','SiC','Kapton','Solar Panel','User'};
+n_mat = length(mats);
+T_range = linspace(max(params.T0,100), 500, 30);
+
+% Compute all properties
+result = compute_material_properties_v22(mats, T_range, params, modal);
+props = result.material;
+
+%% --- Figure (a): Thermal diffusivity a = k/(rho*Cp) ---
+cla(ax_mat_main); hold(ax_mat_main, 'on');
+colors = lines(n_mat);
+for im = 1:n_mat
+    a_vals = props(im).k_T ./ (props(im).rho * props(im).cp);
+    plot(ax_mat_main, T_range, a_vals, 'Color', colors(im,:), 'LineWidth', 1.5);
+end
+xlabel(ax_mat_main, 'Temperature (K)'); ylabel(ax_mat_main, 'a = k/(\rho C_p) (m^2/s)');
+set(ax_mat_main, 'YScale', 'log');
+title(ax_mat_main, '(a) Thermal Diffusivity');
+legend(ax_mat_main, mats, 'Location', 'eastoutside', 'Box', 'off', 'FontSize', 7);
+grid(ax_mat_main, 'on'); hold(ax_mat_main, 'off');
+
+%% --- Figure (b): Characteristic time tau_th ---
+dbg = findobj(materialTab, 'Tag', 'ax_mat_tau');
+if isempty(dbg)
+    ax_mat_tau = uiaxes(materialTab, 'Position', [30, 260, 530, 200], 'Tag', 'ax_mat_tau');
+    setJournalStyle(ax_mat_tau);
+end
+cla(ax_mat_tau); hold(ax_mat_tau, 'on');
+for im = 1:n_mat
+    tau_c = props(im).rho * props(im).cp * (params.d/2)^2 ./ props(im).k_T;
+    plot(ax_mat_tau, T_range, tau_c, 'Color', colors(im,:), 'LineWidth', 1.5);
+end
+xlabel(ax_mat_tau, 'Temperature (K)'); ylabel(ax_mat_tau, '\tau_{cond} (s)');
+set(ax_mat_tau, 'YScale', 'log');
+title(ax_mat_tau, '(b) Conduction Characteristic Time');
+grid(ax_mat_tau, 'on'); hold(ax_mat_tau, 'off');
+
+%% --- Figure (c): Material Sensitivity Index ---
+dbg2 = findobj(materialTab, 'Tag', 'ax_mat_sens');
+if isempty(dbg2)
+    ax_mat_sens = uiaxes(materialTab, 'Position', [570, 260, 530, 200], 'Tag', 'ax_mat_sens');
+    setJournalStyle(ax_mat_sens);
+end
+cla(ax_mat_sens); hold(ax_mat_sens, 'on');
+TSI_vals = zeros(1, n_mat);
+for im = 1:n_mat
+    TSI_vals(im) = props(im).indices.TSI;
+end
+[~, sort_idx] = sort(TSI_vals, 'descend');
+bar(ax_mat_sens, TSI_vals(sort_idx), 'FaceColor', [0.3 0.5 0.8]);
+set(ax_mat_sens, 'XTick', 1:n_mat, 'XTickLabel', mats(sort_idx));
+xtickangle(ax_mat_sens, 45);
+ylabel(ax_mat_sens, 'TSI = \alpha\cdot\tau_{th}/(\rho C_p)');
+title(ax_mat_sens, '(c) Thermal Sensitivity Index (sorted)');
+grid(ax_mat_sens, 'on'); hold(ax_mat_sens, 'off');
+
+%% --- Figure (d): Radar/Bar — Key indices comparison ---
+dbg3 = findobj(materialTab, 'Tag', 'ax_mat_radar');
+if isempty(dbg3)
+    ax_mat_radar = uiaxes(materialTab, 'Position', [30, 50, 530, 200], 'Tag', 'ax_mat_radar');
+    setJournalStyle(ax_mat_radar);
+end
+cla(ax_mat_radar); hold(ax_mat_radar, 'on');
+% Normalize 4 key metrics for bar comparison
+top6 = min(n_mat, 6);
+[~, top6idx] = sort(abs([props(1:top6).indices.B_RSS]), 'ascend');
+metrics = zeros(top6, 4);
+labels = cell(top6, 1);
+for im = 1:top6
+    ii = top6idx(im);
+    p = props(ii);
+    metrics(im,1) = p.indices.a / max(1e-12, max([props.indices.a]));
+    metrics(im,2) = 1 / max(1, p.indices.B_RSS);
+    metrics(im,3) = p.indices.TEP / max(1e-12, max([props.indices.TEP]));
+    metrics(im,4) = p.indices.specific_modulus / max(1, max([props.indices.specific_modulus]));
+    labels{im} = p.name;
+end
+bar(ax_mat_radar, metrics);
+set(ax_mat_radar, 'XTickLabel', labels);
+ylabel(ax_mat_radar, 'Normalized Value');
+legend(ax_mat_radar, {'Diffusivity','1/B_{RSS}','TEP','E/\rho'}, 'Location', 'best', 'Box', 'off', 'FontSize', 7);
+title(ax_mat_radar, '(d) Normalized Key Indices (top by B)');
+grid(ax_mat_radar, 'on'); hold(ax_mat_radar, 'off');
+
+%% --- Figure (e): Boley Number bar chart ---
+dbg4 = findobj(materialTab, 'Tag', 'ax_mat_boley');
+if isempty(dbg4)
+    ax_mat_boley = uiaxes(materialTab, 'Position', [570, 50, 250, 200], 'Tag', 'ax_mat_boley');
+    setJournalStyle(ax_mat_boley);
+end
+cla(ax_mat_boley); hold(ax_mat_boley, 'on');
+B_vals = zeros(1, n_mat);
+for im = 1:n_mat
+    B_vals(im) = props(im).indices.B_RSS;
+end
+bar(ax_mat_boley, B_vals, 'FaceColor', [0.8 0.3 0.3]);
+yline(ax_mat_boley, 1, 'r--', 'B=1', 'LineWidth', 1);
+yline(ax_mat_boley, 10, 'k:', 'B=10', 'LineWidth', 1);
+set(ax_mat_boley, 'XTick', 1:n_mat, 'XTickLabel', mats);
+xtickangle(ax_mat_boley, 45);
+ylabel(ax_mat_boley, 'B_{RSS}');
+title(ax_mat_boley, '(e) Effective Boley Number');
+set(ax_mat_boley, 'YScale', 'log');
+grid(ax_mat_boley, 'on'); hold(ax_mat_boley, 'off');
+
+%% --- Figure (f): Ranking table ---
+dbg5 = findobj(materialTab, 'Tag', 'ax_mat_rank');
+if isempty(dbg5)
+    ax_mat_rank = uiaxes(materialTab, 'Position', [850, 50, 250, 200], 'Tag', 'ax_mat_rank');
+    setJournalStyle(ax_mat_rank);
+end
+cla(ax_mat_rank); hold(ax_mat_rank, 'on');
+% Show alpha/k vs B_RSS bubble-style (scatter)
+for im = 1:n_mat
+    sz = 50 + 100 * (1 / max(1, props(im).indices.B_RSS));
+    plot(ax_mat_rank, props(im).indices.alpha_over_k*1e6, props(im).indices.B_RSS, 'o', ...
+        'MarkerSize', sz/10, 'Color', colors(im,:), 'MarkerFaceColor', colors(im,:));
+end
+xlabel(ax_mat_rank, '\alpha/k (10^{-6} m/W)'); ylabel(ax_mat_rank, 'B_{RSS}');
+title(ax_mat_rank, '(f) B_RSS vs \alpha/k (size=1/B)');
+grid(ax_mat_rank, 'on'); hold(ax_mat_rank, 'off');
+
+%% --- Summary ---
+matInfoText = uitextarea(materialTab, 'Position', [850, 260, 250, 180], 'Editable', 'off', 'FontSize', 8);
+[~, best_diff] = sort(abs([props.indices.B_RSS]), 'ascend');
+summary_lines = {'===== Material Ranking ====='; ''};
+for r = 1:min(5, n_mat)
+    im = best_diff(r);
+    p = props(im);
+    summary_lines{end+1} = sprintf('#%d: %s (B=%.1f)', r, p.name, p.indices.B_RSS);
+end
+summary_lines{end+1} = '';
+summary_lines{end+1} = sprintf('Best diffusivity: %s', mats{find([props.indices.a]==max([props.indices.a]),1)});
+summary_lines{end+1} = sprintf('Best specific modulus: %s', mats{find([props.indices.specific_modulus]==max([props.indices.specific_modulus]),1)});
+matInfoText.Value = summary_lines;
+
+%% --- Table ---
+T = cell(n_mat, 8);
+for im = 1:n_mat
+    p = props(im);
+    T{im,1} = p.name;
+    T{im,2} = sprintf('%.0f', p.rho);
+    T{im,3} = sprintf('%.0f', p.E_T(1)/1e9);
+    T{im,4} = sprintf('%.2e', p.indices.a);
+    T{im,5} = sprintf('%.1f', p.indices.tau_th);
+    T{im,6} = sprintf('%.1f', p.indices.B_RSS);
+    T{im,7} = sprintf('%.2e', p.indices.alpha_over_k);
+    T{im,8} = iif_str22(p.indices.B_RSS<1,'Dynamic',iif_str22(p.indices.B_RSS<10,'Transition','Quasi-static'));
+end
+materialResultTable.Data = T;
+
+tabGroup.SelectedTab = materialTab;
+statusText.Value = {sprintf('[Material v22] %d materials | Best diffusivity: %s | B_RSS range: %.1f-%.1f', ...
+    n_mat, mats{find([props.indices.a]==max([props.indices.a]),1)}, min(B_vals), max(B_vals))};
+end
+
+function s = iif_str22(cond, t, f)
+if cond; s = t; else; s = f; end
+end

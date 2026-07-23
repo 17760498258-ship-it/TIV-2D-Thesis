@@ -1,0 +1,90 @@
+function sens = compute_sensitivity_tornado(params, f1)
+% [v21.1] delegates to compute_sensitivity_v21 with full field mapping
+% Fixes: independent DAF ranking, alpha/damping caveats, proper field names
+try
+    modal = solve_structural_modes(params);
+    s = compute_sensitivity_v21(params, modal);
+
+    % --- Map to old field names ---
+    sens.names     = s.param_names;
+    sens.fields    = s.param_fields;
+    sens.units     = {'m','m','m','GPa','/K','W/mK','-','s'};
+    sens.B_base    = s.base.B;
+    sens.DAF_base  = s.base.DAF;
+    sens.f1        = s.base.f1;
+    sens.params    = params;
+
+    sens.B_low     = s.B_low;
+    sens.B_high    = s.B_high;
+
+    % Compute delta_B_pct from B_low/B_high
+    sens.delta_B_pct = abs(s.B_high - s.B_low) ./ max(s.base.B, 1e-6) * 100;
+
+    % DAF: compute from B_low/B_high directly (not from signed S_DAF)
+    sens.DAF_low  = 1 + 1 ./ sqrt(1 + s.B_low.^2);
+    sens.DAF_high = 1 + 1 ./ sqrt(1 + s.B_high.^2);
+    sens.delta_DAF_pct = abs(sens.DAF_high - sens.DAF_low) ./ max(s.base.DAF, 1e-6) * 100;
+
+    % Independent rankings for B and DAF
+    [~, sens.ranking_B]   = sort(sens.delta_B_pct,   'descend');
+    [~, sens.ranking_DAF] = sort(sens.delta_DAF_pct, 'descend');
+
+    % Base values array
+    sens.base_values = zeros(1, length(s.param_names));
+    for i = 1:length(s.param_fields)
+        if isfield(params, s.param_fields{i})
+            sens.base_values(i) = params.(s.param_fields{i});
+        end
+    end
+
+    % Recommendations
+    recs = cell(length(s.param_names), 1);
+    for i = 1:length(s.param_names)
+        rB = find(sens.ranking_B == i);
+        if strcmp(s.param_fields{i}, 'alpha') || strcmp(s.param_fields{i}, 'mu')
+            recs{i} = sprintf('[注]%s: B/DAF灵敏度=0%%，但该参数通过时域响应影响TIV。Boley数不捕获此效应。');
+        elseif isempty(rB)
+            recs{i} = '未计算';
+        elseif rB <= 2
+            recs{i} = sprintf('#%d 高敏感 (dB=%s)%', rB);
+        elseif rB <= 4
+            recs{i} = sprintf('#%d 中敏感 (dB=%s)%', rB);
+        else
+            recs{i} = sprintf('#%d 低敏感 (dB=%s)%', rB);
+        end
+    end
+    sens.recommendations = recs;
+    sens.method_note = 'OAT (One-At-A-Time) 局部灵敏度 +/-30%。非 Sobol/Morris 全局灵敏度。';
+
+catch ME
+    warning('[v21 Sensitivity] delegate: %s. Using fallback.', ME.message);
+    sens = compute_sensitivity_tornado_fallback(params, f1);
+end
+end
+
+function s = compute_sensitivity_tornado_fallback(params, f1)
+s.names={'L','D','t','E','alpha','k','mu','tau_r'};
+s.fields={'l','d','thick','E','alpha','k','mu','heat_flux_rise_time'};
+d=0.3; n=length(s.fields); bv=zeros(1,n);
+for i=1:n; if isfield(params,s.fields{i}); bv(i)=params.(s.fields{i}); end; end
+s.base_values=bv;
+eb=compute_effective_boley_analytical(params,f1); b0=eb.B_effective; d0=eb.DAF_effective;
+s.B_low=zeros(1,n); s.B_high=zeros(1,n);
+s.DAF_low=zeros(1,n); s.DAF_high=zeros(1,n);
+s.delta_B_pct=zeros(1,n); s.delta_DAF_pct=zeros(1,n);
+for i=1:n; pl=params; ph=params;
+if bv(i)~=0; pl.(s.fields{i})=bv(i)*(1-d); ph.(s.fields{i})=bv(i)*(1+d); end
+el=compute_effective_boley_analytical(pl,f1); eh=compute_effective_boley_analytical(ph,f1);
+s.B_low(i)=el.B_effective; s.B_high(i)=eh.B_effective;
+s.DAF_low(i)=el.DAF_effective; s.DAF_high(i)=eh.DAF_effective;
+s.delta_B_pct(i)=abs(s.B_high(i)-s.B_low(i))/max(b0,1e-6)*100;
+s.delta_DAF_pct(i)=abs(s.DAF_high(i)-s.DAF_low(i))/max(d0,1e-6)*100;
+end
+[~,s.ranking_B]=sort(s.delta_B_pct,'descend');
+[~,s.ranking_DAF]=sort(s.delta_DAF_pct,'descend');
+s.B_base=b0; s.DAF_base=d0; s.f1=f1; s.params=params;
+s.units={'m','m','m','GPa','/K','W/mK','-','s'};
+s.recommendations=cell(n,1);
+for i=1:n; s.recommendations{i}='fallback (OAT local sensitivity)'; end
+s.method_note='OAT local sensitivity';
+end

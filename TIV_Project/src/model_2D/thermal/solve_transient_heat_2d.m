@@ -135,9 +135,9 @@ for n = 1:nSteps-1
     energy.E_radiated_top(n+1) = sum(R_n(1:2:end)) * dt;
     energy.E_radiated_bot(n+1) = sum(R_n(2:2:end)) * dt;
 
-    % 储存能量
+    % 储存能量: ΔE = Σ (C_T·(T_{n+1} - T_n) / dt)
     dT_vec = T(:, n+1) - T_n;
-    energy.E_stored(n+1) = dT_vec' * C_T * dT_vec / dt;  % 近似: C·ΔT/Δt
+    energy.E_stored(n+1) = abs(dT_vec' * (C_T * dT_vec)) / dt;
 
     % 残差
     E_total = energy.E_absorbed(n+1) - energy.E_radiated_top(n+1) ...

@@ -1,0 +1,6 @@
+Material,rho_kg_m3,diffusivity_m2_s,CTE_1_K,specific_modulus_m2_s2,f1_Hz,tau_T_s,B_RSS,PublicationDataset,ValidationStatus,Source
+304SS (Wang 2022),7930,3.96899162492527e-06,1.59e-05,25094577.5535939,NaN,NaN,NaN,0,EXTRAPOLATED_OUTSIDE_SOURCE_RANGE,"Wang et al. (2022), Acta Astronautica 192, Table 2"
+SS (Li & Yan 2014),7930,4.06947242555629e-06,1.62e-05,25094577.5535939,0.0565871711550773,29.3026681422222,10.418495745413,1,LITERATURE_COMPARISON_DATA,"Li and Yan (2014), Applied Thermal Engineering 71:419-432; isotropic SS comparison"
+Al-6061-T6,2700,6.43581401556321e-05,2.36648865153538e-05,25518518.5185185,NaN,NaN,NaN,0,PARTIALLY_VERIFIED_REFERENCE,"Al-6061-T6 reference curve; verify against selected handbook/datasheet before publication"
+CFRP axial* (ESTIMATED),1600,7.8125e-06,-1e-06,143750000,NaN,NaN,NaN,0,ESTIMATED_DIRECTIONAL_DATA_NOT_FOR_BULK_RANKING,"Generic M60J axial estimate; use composite_material_database_v25 for CLT"
+Be-Cu (MISSING DATA),7010,NaN,NaN,NaN,NaN,NaN,NaN,0,MISSING_OR_UNVERIFIED_DATA,"Yuan and Xiang table requires manual verification of exponent and full properties"

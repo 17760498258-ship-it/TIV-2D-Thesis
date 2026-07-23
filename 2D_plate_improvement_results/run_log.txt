@@ -1,0 +1,103 @@
+=== 传统二维板热致振动代码改进演示 ===
+日期: 08-Jul-2026 17:46:06
+
+
+========== 构建案例 ==========
+Case A: 类GFRP板 (低导热, 可观热效应)
+  [plate_params] 板: 1.00×0.50 m, h=5.0 mm, 网格: 12×6
+  [plate_params] 材料: E=8 GPa, ρ=1800 kg/m³, α=4.0e-05 /K
+  [plate_params] BC: cantilever, DOF: 273 (固定:39, 自由:234)
+  [plate_params] 观测点: center=46, corner=91, mid_edge=52
+Case B: 铝合金薄板 (高导热, 小热变形)
+  [plate_params] 板: 0.50×0.30 m, h=2.0 mm, 网格: 10×5
+  [plate_params] 材料: E=70 GPa, ρ=2700 kg/m³, α=2.4e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=28, corner=66, mid_edge=33
+Case C: 类聚合物厚板 (斜坡热流, 半影区模拟)
+  [plate_params] 板: 0.80×0.40 m, h=6.0 mm, 网格: 10×5
+  [plate_params] 材料: E=4 GPa, ρ=1500 kg/m³, α=5.5e-05 /K
+  [plate_params] BC: cantilever, DOF: 198 (固定:33, 自由:165)
+  [plate_params] 观测点: center=39, corner=66, mid_edge=44
+
+========== 求解 ==========
+
+--- Case A: GFRP ---
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+  [Block 1] 瞬态温度场...
+    T_avg: max=293.06K, min=293.06K | ΔT: max=1.8452K, min=1.8452K
+  [Block 2] 结构动力学 (梁网格+Newmark)...
+  [Block 3] 模态分析+Boley诊断...
+    f1=4.5286Hz, τ_th=18.7500s, B=533.51, DAF_est=1.0019, [准静态为主 (B≥10)]
+  [Block 4] 后处理...
+    qs=520.8381mm | dyn=74.2697mm | max=623.9125mm | DAF=1.1979
+    耗时 0.33s
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+
+--- Case B: Aluminum ---
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+  [Block 1] 瞬态温度场...
+    T_avg: max=294.48K, min=294.48K | ΔT: max=0.0026K, min=0.0026K
+  [Block 2] 结构动力学 (梁网格+Newmark)...
+  [Block 3] 模态分析+Boley诊断...
+    f1=12.0182Hz, τ_th=0.0103s, B=0.77, DAF_est=1.7907, [TIV显著 (B<1)]
+  [Block 4] 后处理...
+    qs=0.3987mm | dyn=0.0000mm | max=0.4163mm | DAF=1.0441
+    耗时 0.08s
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+
+--- Case C: Polymer Ramp ---
+══════════════════════════════════════════════════
+  plate_solver_2D_robust v3.0 (传统板热-结构耦合)
+══════════════════════════════════════════════════
+  [Block 1] 瞬态温度场...
+    T_avg: max=292.81K, min=292.81K | ΔT: max=2.4913K, min=2.4913K
+  [Block 2] 结构动力学 (梁网格+Newmark)...
+  [Block 3] 模态分析+Boley诊断...
+    f1=6.4982Hz, τ_th=37.1250s, B=1515.79, DAF_est=1.0007, [准静态为主 (B≥10)]
+  [Block 4] 后处理...
+    qs=376.9213mm | dyn=67.1905mm | max=470.8876mm | DAF=1.2493
+    耗时 0.06s
+══════════════════════════════════════════════════
+  plate_solver_2D_robust 完成!
+══════════════════════════════════════════════════
+
+========== 结果汇总 ==========
+指标                   Case A(GFRP)   Case B(Al) Case C(Poly)
+qs (mm)                  520.8381       0.3987     376.9213
+dyn (mm)                  74.2697       0.0000      67.1905
+max (mm)                 623.9125       0.4163     470.8876
+f1 (Hz)                    4.5286      12.0182       6.4982
+T_diff_max (K)             1.8452       0.0026       2.4913
+T_max (K)                  293.06       294.48       292.81
+Boley B                    533.51         0.77      1515.79
+TIV判定                准静态为主 (B≥10)  TIV显著 (B<1) 准静态为主 (B≥10)
+耗时 (s)                       0.33         0.08         0.06
+
+========== 生成图片 ==========
+Fig01: 网格图...
+Fig02: 热流时程...
+Fig03: 温度场云图...
+Fig04: 关键点温度...
+Fig05: 位移场云图...
+Fig06: 关键点位移...
+Fig07: 动态振动...
+Fig08: FFT+Boley...
+
+========== 数据导出 ==========
+  2D_plate_improvement_results/caseA_time_series.csv saved (501 rows)
+  2D_plate_improvement_results/caseB_time_series.csv saved (751 rows)
+  2D_plate_improvement_results/caseC_time_series.csv saved (601 rows)
+  results_data.mat saved
+
+========== 完成 ==========
+输出目录: D:\CC——matlab\TIV_manuscript_Code\2D_plate_improvement_results\figures
+图片数量: 8
+数据文件: 3 CSV + 1 MAT

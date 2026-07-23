@@ -1,0 +1,66 @@
+%% ===== 逃逸分析回调 (v23) =====
+function escapeTimeAnalysisCallback(~, ~)
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+result = compute_escape_analysis_v23(params, modal);
+b = result.base;
+
+% (a) Displacement
+cla(ax_esc_disp); hold(ax_esc_disp,'on');
+plot(ax_esc_disp, b.t_vec, b.u_dyn*1000, 'r-','LineWidth',1);
+xlabel(ax_esc_disp,'Time (s)'); ylabel(ax_esc_disp,'Dynamic Disp (mm)');
+title(ax_esc_disp, sprintf('(a) Dynamic Displacement | Type: %s',strrep(b.resp_type,'_','\_')));
+grid(ax_esc_disp,'on'); hold(ax_esc_disp,'off');
+
+% (b) Cycle amplitude
+cla(ax_esc_env); hold(ax_esc_env,'on');
+plot(ax_esc_env, b.cyc_t, b.cyc_A*1000, 'b-o','LineWidth',1.5,'MarkerSize',4);
+yline(ax_esc_env, b.A_floor*1000, 'k:','Amp floor','LineWidth',1);
+if ~isnan(b.gamma)&&b.gamma>0.0005
+    plot(ax_esc_env, b.cyc_t, exp(polyval(polyfit(b.cyc_t,log(max(b.cyc_A,1e-20)),1),b.cyc_t))*1000,'r--','LineWidth',1.5);
+end
+if ~b.censored; xline(ax_esc_env, b.t_event, 'r-','Event','LineWidth',1.5); end
+xlabel(ax_esc_env,'Time (s)'); ylabel(ax_esc_env,'Cycle Amplitude (mm)');
+set(ax_esc_env,'YScale','log');
+title(ax_esc_env, sprintf('(b) Cycle Amp | gamma=%.2e /s, gamma10=%.1f%%',b.gamma,b.gamma10));
+grid(ax_esc_env,'on'); hold(ax_esc_env,'off');
+
+% (c) Flux sweep
+cla(ax_esc_flux); hold(ax_esc_flux,'on');
+for i=1:length(result.flux_sweep)
+    fs=result.flux_sweep(i);
+    if fs.censored
+        plot(ax_esc_flux,fs.flux,fs.t_end,'rv','MarkerSize',10,'LineWidth',2);
+        text(ax_esc_flux,fs.flux,fs.t_end+10,sprintf('>%d',round(fs.t_end)),'FontSize',7,'HorizontalAlignment','center','Color','r');
+    else
+        plot(ax_esc_flux,fs.flux,fs.t_event,'bo','MarkerSize',10,'MarkerFaceColor','b');
+    end
+end
+xlabel(ax_esc_flux,'Heat Flux (W/m^2)'); ylabel(ax_esc_flux,'t_{event} (s)');
+ylim(ax_esc_flux,[0,1.15*max([result.flux_sweep.t_end])]);
+title(ax_esc_flux,'(c) Event Time vs Heat Flux (right-censored)');
+grid(ax_esc_flux,'on'); hold(ax_esc_flux,'off');
+
+% (d) Damping sweep
+cla(ax_esc_damp); hold(ax_esc_damp,'on');
+for i=1:length(result.damp_sweep)
+    ds=result.damp_sweep(i);
+    if ds.censored
+        plot(ax_esc_damp,ds.damp,ds.t_end,'rv','MarkerSize',10,'LineWidth',2);
+        text(ax_esc_damp,ds.damp,ds.t_end+10,sprintf('>%d',round(ds.t_end)),'FontSize',7,'HorizontalAlignment','center','Color','r');
+    else
+        plot(ax_esc_damp,ds.damp,ds.t_event,'bs','MarkerSize',10,'MarkerFaceColor','b');
+    end
+end
+xlabel(ax_esc_damp,'Damping \mu'); ylabel(ax_esc_damp,'t_{event} (s)');
+ylim(ax_esc_damp,[0,1.15*max([result.damp_sweep.t_end])]);
+title(ax_esc_damp,'(d) Event Time vs Damping (right-censored)');
+grid(ax_esc_damp,'on'); hold(ax_esc_damp,'off');
+
+% Table
+escResultTable.Data = result.table;
+
+tabGroup.SelectedTab = escapeTab;
+statusText.Value = {sprintf('[Escape v23] Type: %s | gamma=%.2e | gamma10=%.1f%% | Escape delay: DISABLED (beam)',...
+    b.resp_type, b.gamma, b.gamma10)};
+end

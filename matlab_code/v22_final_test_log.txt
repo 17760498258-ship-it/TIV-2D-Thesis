@@ -1,0 +1,29 @@
+========================================
+  v22 FINAL VALIDATION: 13-Jul-2026 13:45:18
+========================================
+
+T1: Section... [v22 params] 18 fields set to defaults.
+PASS (A=1.5950e-05 m2)
+T2: Modal... PASS (f1=0.055747 Hz)
+T3: Boley... PASS (B=8.85 DAF=1.1123 type=quasi-static)
+T4: Damping... [v21 Damping] type=rayleigh-mass-stiffness-proportional, aM=1.1454e-02, aK=2.0836e-02, zeta1=2.0000%, zeta2=2.0000%
+PASS (zeta1=0.0200)
+T5: Radiation... PASS (Qs=418 Qe=66 Qa=42, albedo=0 in umbra)
+T6: Separation... PASS (trans=0.0015 steady=0.0001)
+T7: Sensitivity... [v22 Sensitivity] Level 1: pass-through check...
+  WARNING: Heat flux max — 1% perturbation did not change f1.
+[v22 Sensitivity] Level 2: OAT +/-30%...
+[v22 Sensitivity] Top: Diameter D (dB=98%), Rise time tau_r (dB=56%)
+PASS (L1=13/14 L2 top=Diameter D)
+T8: CLT... PASS (B_norm=4.3e-18 sym=1)
+T9: Hub-Beam... PASS (M_HB min eig=3.73e-01 n_modes=3)
+T10: Stability... [v21 Damping] type=rayleigh-mass-stiffness-proportional, aM=1.1454e-02, aK=2.0836e-02, zeta1=2.0000%, zeta2=2.0000%
+[v21 Thermal] Steps=200, converged=1, max_iter=2, energy_bal=-1.72e+04 J
+PASS (type=stable_bounded growth=-0.000000)
+T11: GUI... PASS
+T12: Orbit... PASS
+
+========================================
+  v22 FINAL: 12 PASS, 0 FAIL
+  *** v22 VERIFIED ***
+========================================

@@ -1,0 +1,108 @@
+%% ===== Hub-Beam耦合分析回调 (v22) =====
+function hubBeamAnalysisCallback(~, ~)
+% [v22] Hub-Beam: modal reduction + SADA stiffness + deprecation notice
+% OLD 3-DOF model is DEPRECATED — rank-deficient mass matrix.
+% Do NOT use for publication without full Craig-Bampton reduction.
+
+params = getAnalysisParamsSafe();
+modal = solve_structural_modes(params);
+f1_cant = modal.frequencies(1);
+
+% --- DEPRECATION notice ---
+hubDetailText.Value = {
+    '===== Hub-Beam Coupling Analysis (v22) ====='; '';
+    '*** DEPRECATION NOTICE ***';
+    'Old 3-DOF model (theta_hub, theta_root, eta) has a';
+    'rank-deficient mass matrix.';
+    '';
+    'Current results use simplified modal reduction.';
+    'Full Craig-Bampton reduction with 6x6 SADA matrix';
+    'per Jiang et al. (2025) is REQUIRED for publication.';
+    '';
+    '--- Model limitations ---';
+    '1. SADA modeled as single scalar k_sada.';
+    '2. No hub translation DOFs.';
+    '3. Beam via 3 retained elastic modes.';
+    '4. MAC tracking not yet implemented.';
+    '5. Boley uses cantilever f1 (hub frequency NOT entered).';
+    '';
+    '*** Simplified model inspired by Jiang et al. ***';
+    'NOT a Jiang (2025) reproduction.';
+};
+
+% --- k_sada sweep ---
+k_sada_list = logspace(0, 6, 15);
+nK = length(k_sada_list);
+f1_ratio_k = nan(1, nK); hub_part_k = nan(1, nK);
+
+for i = 1:nK
+    ps = params; ps.use_hub_coupling = true;
+    ps.k_sada = k_sada_list(i); ps.I_hub = 0;
+    try
+        hb = compute_hub_beam_frequency_v22(ps, modal);
+        if hb.valid
+            f1_ratio_k(i) = hb.freq_ratio;
+            hub_part_k(i) = hb.hub_rotation_participation;
+        end
+    catch
+    end
+end
+
+% (a) Frequency ratio vs SADA stiffness
+cla(ax_hub_k); hold(ax_hub_k, 'on');
+semilogx(ax_hub_k, k_sada_list, f1_ratio_k, 'b-o', 'LineWidth', 2, 'MarkerSize', 6);
+xlabel(ax_hub_k, 'k_{sada} (N·m/rad)'); ylabel(ax_hub_k, 'f1_{hub} / f1_{cant}');
+yline(ax_hub_k, 1.0, 'k--', 'Cantilever ref.', 'LineWidth', 1);
+title(ax_hub_k, '(a) Frequency Ratio vs SADA Stiffness');
+grid(ax_hub_k, 'on'); hold(ax_hub_k, 'off');
+
+% (b) Hub participation vs SADA
+cla(ax_hub_I); hold(ax_hub_I, 'on');
+semilogx(ax_hub_k, k_sada_list, hub_part_k, 'r-s', 'LineWidth', 2, 'MarkerSize', 6);
+xlabel(ax_hub_k, 'k_{sada} (N·m/rad)'); ylabel(ax_hub_k, 'Hub rotation participation');
+title(ax_hub_k, '(b) Hub Participation vs SADA Stiffness');
+grid(ax_hub_k, 'on'); hold(ax_hub_k, 'off');
+
+% --- I_hub sweep ---
+I_hub_list = logspace(-1, 3, 10);
+nI = length(I_hub_list);
+f1_ratio_I = nan(1, nI);
+
+for i = 1:nI
+    ps2 = params; ps2.use_hub_coupling = true;
+    ps2.k_sada = 1e6; ps2.I_hub = I_hub_list(i);
+    try
+        hb2 = compute_hub_beam_frequency_v22(ps2, modal);
+        if hb2.valid, f1_ratio_I(i) = hb2.freq_ratio; end
+    catch
+    end
+end
+
+% (c) Frequency ratio vs hub inertia
+cla(ax_hub_boley); hold(ax_hub_boley, 'on');
+semilogx(ax_hub_boley, I_hub_list, f1_ratio_I, 'm-^', 'LineWidth', 2, 'MarkerSize', 6);
+xlabel(ax_hub_boley, 'I_{hub} (kg·m^2)'); ylabel(ax_hub_boley, 'f1_{hub} / f1_{cant}');
+yline(ax_hub_boley, 1.0, 'k--', 'Cantilever ref.', 'LineWidth', 1);
+title(ax_hub_boley, '(c) Frequency Ratio vs Hub Inertia (k_{sada}=1e6)');
+grid(ax_hub_boley, 'on'); hold(ax_hub_boley, 'off');
+
+% --- Boley note ---
+% B is NOT recomputed with hub frequency (known limitation)
+eb = compute_effective_boley_analytical(params, f1_cant);
+
+% Summary table
+T = cell(min(5, nK), 6);
+for i = 1:min(5, nK)
+    T{i,1} = sprintf('%.0f', k_sada_list(i));
+    T{i,2} = sprintf('%.0f', I_hub_list(min(i,nI)));
+    T{i,3} = sprintf('%.4f', f1_ratio_k(i));
+    T{i,4} = sprintf('%.1f', eb.B_classical);
+    T{i,5} = sprintf('%.4f', eb.DAF_classical);
+    T{i,6} = 'N/A (hub f1 not in Boley)';
+end
+hubResultTable.Data = T;
+
+tabGroup.SelectedTab = hubTab;
+statusText.Value = {sprintf('[Hub-Beam v22] DEPRECATED 3-DOF model. f1_cant=%.4f Hz. B=%.1f (cantilever). Full Craig-Bampton needed for publication.', ...
+    f1_cant, eb.B_classical)};
+end

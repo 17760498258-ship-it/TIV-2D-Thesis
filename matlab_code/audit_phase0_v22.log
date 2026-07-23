@@ -1,0 +1,161 @@
+=== V22 PHASE 0 AUDIT: 13-Jul-2026 11:55:30 ===
+
+--- 1. FILE INVENTORY (79 .m files) ---
+
+--- 2. FILENAME vs FUNCTION NAME ---
+Mismatches: 2
+  FILE=audit_phase1.m FUNC=call
+  FILE=new_separation_callback.m FUNC=separationMetricsCallback
+Duplicate suffix files: 0
+
+--- 3. PATH CONFLICTS ---
+  OK: ThermalResponseAnalysisSystem_v21_verified
+  OK: ThermalResponseAnalysisSystem_v22_separation_verified
+  OK: performThermalAnalysis_Enhanced
+  OK: solve_structural_modes
+  OK: evaluate_boley
+  OK: compute_effective_boley_analytical
+  OK: compute_theoretical_f1
+  OK: gravity_correction_factor
+  OK: gravity_correction_factor_v21
+  OK: compute_sensitivity_tornado
+  OK: compute_sensitivity_v21
+  OK: detect_escape_time
+  OK: detect_escape_time_v21
+  OK: compute_hub_beam_frequency
+  OK: compute_hub_beam_frequency_v21
+  OK: laminate_effective_props
+  OK: laminate_CLT_v21
+  OK: compute_separation_metrics
+  OK: compute_separation_metrics_v21
+  OK: radiation_orbit_model_v21
+  OK: material_database
+  OK: orbit_presets
+  OK: compute_heat_flux_profile
+  OK: build_rayleigh_damping
+  OK: solve_thermal_transient_v21
+  OK: adapt_time_step_v21
+
+--- 4. CALL GRAPH ---
+  compute_theoretical_f1: called by 9 files
+  solve_structural_modes: called by 29 files
+  evaluate_boley: called by 9 files
+  compute_effective_boley_analytical: called by 10 files
+  performThermalAnalysis_Enhanced: called by 9 files
+  gravity_correction_factor: called by 4 files
+  compute_separation_metrics: called by 7 files
+  detect_escape_time: called by 6 files
+  compute_hub_beam_frequency: called by 7 files
+  laminate_effective_props: called by 4 files
+  compute_heat_flux_profile: called by 4 files
+
+--- 5. FALLBACK PATHS ---
+  ThermalResponseAnalysisSystem_v21_verified.m: contains fallback
+  ThermalResponseAnalysisSystem_v22_separation_verified.m: contains fallback
+  audit_phase0_v22.m: contains fallback
+  audit_phase1.m: contains fallback
+  build_phase2_deliverables.m: contains fallback
+  compute_effective_boley_analytical.m: contains fallback
+  compute_hub_beam_frequency.m: contains fallback
+  compute_sensitivity_tornado.m: contains fallback
+  compute_separation_metrics.m: contains fallback
+  compute_theoretical_f1.m: contains fallback
+  detect_escape_time.m: contains fallback
+  fix_sensitivity_delegate.m: contains fallback
+  gravity_correction_factor.m: contains fallback
+  laminate_effective_props.m: contains fallback
+  verify_v21_load.m: contains fallback
+  verify_v21_wiring.m: contains fallback
+
+--- 6. HARDCODED VALUES ---
+  ThermalResponseAnalysisSystem_v21_verified.m: 1367
+  ThermalResponseAnalysisSystem_v22_separation_verified.m: 1367
+  audit_phase0_v22.m: 2\.24
+  audit_phase0_v22.m: 0\.5
+  audit_phase0_v22.m: 0\.3
+  audit_phase0_v22.m: 0\.1
+  audit_phase0_v22.m: 0\.98
+  audit_phase0_v22.m: 1\.875
+  audit_phase0_v22.m: 1367
+  audit_phase0_v22.m: 964\.4
+  audit_phase0_v22.m: 165\.2
+  audit_phase0_v22.m: 280\.7
+  audit_script_v21.m: 0\.3
+  audit_script_v21.m: 0\.1
+  orbit_presets.m: 1367
+
+--- 7. SILENT CATCH BLOCKS ---
+  ThermalResponseAnalysisSystem_v21_verified.m:L1594
+  ThermalResponseAnalysisSystem_v21_verified.m:L1607
+  ThermalResponseAnalysisSystem_v21_verified.m:L1751
+  ThermalResponseAnalysisSystem_v21_verified.m:L2043
+  ThermalResponseAnalysisSystem_v21_verified.m:L2100
+  ThermalResponseAnalysisSystem_v21_verified.m:L2465
+  ThermalResponseAnalysisSystem_v21_verified.m:L3063
+  ThermalResponseAnalysisSystem_v21_verified.m:L3102
+  ThermalResponseAnalysisSystem_v21_verified.m:L3594
+  ThermalResponseAnalysisSystem_v21_verified.m:L3730
+  ThermalResponseAnalysisSystem_v21_verified.m:L3745
+  ThermalResponseAnalysisSystem_v21_verified.m:L3778
+  ThermalResponseAnalysisSystem_v21_verified.m:L5372
+  ThermalResponseAnalysisSystem_v21_verified.m:L5794
+  ThermalResponseAnalysisSystem_v21_verified.m:L5958
+  ThermalResponseAnalysisSystem_v21_verified.m:L5990
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L1594
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L1607
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L1751
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L2043
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L2100
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L2465
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3063
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3102
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3594
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3730
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3745
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L3778
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L5440
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L5862
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L6026
+  ThermalResponseAnalysisSystem_v22_separation_verified.m:L6058
+  audit_phase0_v22.m:L115
+  audit_script_v21.m:L67
+  audit_script_v21.m:L68
+  audit_script_v21.m:L71
+  audit_script_v21.m:L72
+  audit_script_v21.m:L77
+  audit_script_v21.m:L78
+  audit_script_v21.m:L164
+  audit_script_v21.m:L165
+  computeDAFAlpha2D.m:L185
+  compute_sensitivity_tornado.m:L60
+  debug_boley_line.m:L54
+  displayFrequencyDomainAnalysis.m:L209
+  fix_sensitivity_delegate.m:L64
+  performThermalAnalysis2D_Enhanced.m:L192
+  performThermalAnalysis2D_Enhanced.m:L207
+  performThermalAnalysis2D_Enhanced.m:L251
+  performThermalAnalysis2D_Enhanced.m:L285
+  performThermalAnalysis2D_Enhanced.m:L301
+  performThermalAnalysis_Enhanced.m:L150
+  performThermalAnalysis_Enhanced.m:L460
+  run_TIV_v21_verified.m:L70
+  run_phase6_final.m:L83
+  run_phase6_final.m:L99
+  run_phase6_final.m:L106
+  run_phase6_final.m:L113
+  run_phase6_final.m:L121
+  run_phase6_final.m:L129
+  run_phase6_final.m:L138
+  run_phase6_final.m:L145
+  run_phase6_final.m:L153
+  run_phase6_final.m:L160
+  run_phase6_final.m:L168
+  test_escape_callback.m:L55
+  test_thermal_radiation_v21.m:L35
+  test_thermal_radiation_v21.m:L51
+  test_v21_integration.m:L70
+  verify_v21_load.m:L51
+
+--- 8. MODULE -> FUNCTION MAPPING ---
+
+=== PHASE 0 AUDIT COMPLETE ===

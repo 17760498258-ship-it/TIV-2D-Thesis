@@ -1,0 +1,92 @@
+%% ===== Hub-Beam耦合分析回调 (v23) =====
+function hubBeamAnalysisCallback(~, ~)
+% [v23] Simplified modal reduction. MAC not impl. NO silent fallback.
+params = getAnalysisParameters();
+modal = solve_structural_modes(params);
+
+% --- k_sada sweep ---
+k_list = logspace(0,6,15); nK = length(k_list);
+f_rat_k = nan(1,nK); hub_p_k = nan(1,nK); beam_p_k = nan(1,nK);
+valid_k = false(1,nK);
+
+for i = 1:nK
+    ps = params; ps.use_hub_coupling = true; ps.k_sada = k_list(i); ps.I_hub = 0;
+    r = compute_hub_beam_v23(ps, modal);
+    if r.valid && r.has_coupling
+        f_rat_k(i) = r.freq_ratio; hub_p_k(i) = r.hub_participation;
+        beam_p_k(i) = r.beam_energy_fraction; valid_k(i) = true;
+    end
+end
+
+% (a) Frequency ratio vs k_sada
+cla(ax_hub_k); hold(ax_hub_k,'on');
+semilogx(ax_hub_k, k_list, f_rat_k, 'b-o','LineWidth',2,'MarkerSize',6);
+xline(ax_hub_k, 50, 'r:', 'Jiang Ry=50', 'LineWidth',1);
+xline(ax_hub_k, 5000, 'r--', 'Jiang Rxz=5000', 'LineWidth',1);
+yline(ax_hub_k, 1.0, 'k--', 'Cantilever');
+xlabel(ax_hub_k, 'k_{sada} (N·m/rad)'); ylabel(ax_hub_k, 'f_{hub}/f_{cant}');
+title(ax_hub_k, '(a) Frequency Ratio vs SADA Stiffness');
+grid(ax_hub_k,'on'); hold(ax_hub_k,'off');
+
+% (b) Participation vs k_sada
+cla(ax_hub_I); hold(ax_hub_I,'on');
+semilogx(ax_hub_k, k_list, hub_p_k, 'r-s','LineWidth',2,'MarkerSize',6);
+semilogx(ax_hub_k, k_list, beam_p_k, 'b-^','LineWidth',2,'MarkerSize',6);
+xlabel(ax_hub_k, 'k_{sada} (N·m/rad)'); ylabel(ax_hub_k, 'Energy Participation (%)');
+ylim([0,105]);
+legend(ax_hub_k, {'Hub rotation','Beam elastic'},'Location','best','Box','off');
+title(ax_hub_k, '(b) Energy Participation vs SADA Stiffness');
+grid(ax_hub_k,'on'); hold(ax_hub_k,'off');
+
+% (c) Frequency ratio vs I_hub
+cla(ax_hub_boley); hold(ax_hub_boley,'on');
+I_list = logspace(-1,3,8); nI = length(I_list);
+f_rat_I = nan(1,nI);
+for i = 1:nI
+    ps2 = params; ps2.use_hub_coupling = true; ps2.k_sada = 1e6; ps2.I_hub = I_list(i);
+    r2 = compute_hub_beam_v23(ps2, modal);
+    if r2.valid && r2.has_coupling; f_rat_I(i) = r2.freq_ratio; end
+end
+semilogx(ax_hub_boley, I_list, f_rat_I, 'm-^','LineWidth',2,'MarkerSize',6);
+xlabel(ax_hub_boley, 'I_{hub} (kg·m^2)'); ylabel(ax_hub_boley, 'f_{hub}/f_{cant}');
+yline(ax_hub_boley, 1.0, 'k--', 'Cantilever');
+title(ax_hub_boley, '(c) Frequency Ratio vs Hub Inertia');
+grid(ax_hub_boley,'on'); hold(ax_hub_boley,'off');
+
+% Table
+T = cell(min(6,nK), 6);
+for i = 1:min(6,nK)
+    T{i,1} = sprintf('%.0f', k_list(i));
+    T{i,2} = '0';
+    T{i,3} = iif_h3(valid_k(i), sprintf('%.4f',f_rat_k(i)), 'N/A');
+    T{i,4} = iif_h3(valid_k(i), sprintf('%.1f%%',beam_p_k(i)), 'N/A');
+    T{i,5} = '8.8 (cantilever)';
+    T{i,6} = 'Simplified model';
+end
+hubResultTable.Data = T;
+
+% Summary
+hubDetailText.Value = {
+    '===== Hub-Beam Coupling Analysis (v23) ====='; '';
+    '*** STATUS: Simplified modal reduction ***';
+    'NOT a full Jiang (2025) reproduction.'; '';
+    '--- Jiang reference SADA stiffness ---';
+    'K_local = diag([1e7,1e7,1e7, 5000,50,5000])';
+    'Ry (torsion about SADA axis) = 50 Nm/rad';
+    'Rx,Rz = 5000 Nm/rad; Tx,Ty,Tz = 1e7 N/m'; '';
+    '--- Limitations ---';
+    '1. Scalar k_sada only (no 6x6 matrix).';
+    '2. MAC tracking not implemented.';
+    '3. Hub translation DOFs not included.';
+    '4. Boley uses cantilever f1 (not hub f1).';
+    '5. No time-domain attitude response.';
+    sprintf('Cantilever f1 = %.6f Hz', result.f1_cant);
+};
+
+tabGroup.SelectedTab = hubTab;
+statusText.Value = {sprintf('[Hub-Beam v23] Simplified model. f1_cant=%.4f Hz. MAC: NOT IMPL. Jiang SADA: K=[1e7,1e7,1e7,5000,50,5000]', f1_cant)};
+end
+
+function s = iif_h3(cond, t, f)
+if cond; s = t; else; s = f; end
+end

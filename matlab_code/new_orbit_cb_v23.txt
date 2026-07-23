@@ -1,0 +1,58 @@
+%% ===== 轨道对比分析回调 (v23) =====
+function orbitComparisonCallback(~, ~)
+% [v23] Units fixed: period(um) in min, penumbra in s. Screening only.
+params = getAnalysisParameters();
+result = compute_orbit_comparison_v23(params);
+
+n_orb = length(result.orbits.names);
+colors = [0.8 0.2 0.2; 0.2 0.5 0.8; 0.9 0.5 0.1; 0.2 0.6 0.2; 0.5 0.3 0.7];
+
+% ==== Figure (a): B_RSS comparison ====
+cla(ax_orb_boley); hold(ax_orb_boley, 'on');
+yline(ax_orb_boley, result.B_classical, 'b--', sprintf('Classical B=%.2f',result.B_classical), 'LineWidth',1.5);
+bar(ax_orb_boley, 1:n_orb, result.orbits.B_RSS, 'FaceColor', [0.8 0.3 0.3]);
+yline(ax_orb_boley, 1, 'r:', 'B=1'); yline(ax_orb_boley, 10, 'k:', 'B=10');
+for i = 1:n_orb
+    text(ax_orb_boley, i, result.orbits.B_RSS(i)*1.1, sprintf('%.1f',result.orbits.B_RSS(i)), ...
+        'HorizontalAlignment','center','FontSize',7);
+end
+set(ax_orb_boley, 'XTick', 1:n_orb, 'XTickLabel', result.orbits.names);
+set(ax_orb_boley, 'YScale', 'log');
+ylabel(ax_orb_boley, 'B_{RSS}');
+title(ax_orb_boley, '(a) B_RSS (tau_r = penumbra duration)');
+grid(ax_orb_boley, 'on'); hold(ax_orb_boley, 'off');
+
+% ==== Figure (b): DAF_RSS ====
+cla(ax_orb_daf); hold(ax_orb_daf, 'on');
+yline(ax_orb_daf, result.DAF_classical, 'b--', sprintf('Classical DAF=%.4f',result.DAF_classical), 'LineWidth',1.5);
+bar(ax_orb_daf, 1:n_orb, result.orbits.DAF_RSS, 'FaceColor', [0.3 0.5 0.8]);
+yline(ax_orb_daf, 1.0, 'k:', 'DAF=1');
+for i = 1:n_orb
+    text(ax_orb_daf, i, result.orbits.DAF_RSS(i)+0.001, sprintf('%.4f',result.orbits.DAF_RSS(i)), ...
+        'HorizontalAlignment','center','FontSize',7);
+end
+set(ax_orb_daf, 'XTick', 1:n_orb, 'XTickLabel', result.orbits.names);
+ylim(ax_orb_daf, [0.99, 1.13]);
+ylabel(ax_orb_daf, 'DAF_{RSS}');
+title(ax_orb_daf, '(b) DAF_RSS (screening metric)');
+grid(ax_orb_daf, 'on'); hold(ax_orb_daf, 'off');
+
+% ==== Figure (c): Penumbra duration ====
+cla(ax_orb_eclipse); hold(ax_orb_eclipse, 'on');
+bar(ax_orb_eclipse, 1:n_orb, result.orbits.penumbra_s, 'FaceColor', [0.9 0.5 0.1]);
+set(ax_orb_eclipse, 'XTick', 1:n_orb, 'XTickLabel', result.orbits.names);
+set(ax_orb_eclipse, 'YScale', 'log');
+ylabel(ax_orb_eclipse, 'Penumbra Duration (s)');
+title(ax_orb_eclipse, '(c) Penumbra Duration (= tau_r for B_RSS)');
+grid(ax_orb_eclipse, 'on'); hold(ax_orb_eclipse, 'off');
+
+% ==== Table ====
+orbResultTable.Data = result.table;
+
+% ==== Summary ====
+orbDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = orbitCompTab;
+statusText.Value = {sprintf('[Orbit v23] tau_th=%.1fs B_cla=%.2f | B_RSS:%.1f-%.1f | Screening only — NOT final TIV risk', ...
+    result.tau_th, result.B_classical, min(result.orbits.B_RSS), max(result.orbits.B_RSS))};
+end

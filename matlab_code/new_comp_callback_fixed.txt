@@ -1,0 +1,135 @@
+%% ===== 复合材料铺层对比回调 (v22) =====
+function compositeAnalysisCallback(~, ~)
+% [v22] CLT analysis: ABD matrices, symmetry/balance check, no hardcoded conclusions
+params = getAnalysisParamsSafe();
+
+% Define layups — standardized naming with correct stacking sequence
+layup_data = {
+    {0,0.05,'CFRP'; 0,0.05,'CFRP'; 0,0.05,'CFRP'; 0,0.05,'CFRP'},              'UD [0]4';
+    {90,0.05,'CFRP'; 90,0.05,'CFRP'; 90,0.05,'CFRP'; 90,0.05,'CFRP'},          'UD [90]4';
+    {0,0.05,'CFRP'; 90,0.05,'CFRP'; 90,0.05,'CFRP'; 0,0.05,'CFRP'},            '[0/90]s (symmetric)';
+    {45,0.05,'CFRP'; -45,0.05,'CFRP'; -45,0.05,'CFRP'; 45,0.05,'CFRP'},        'Angle-ply [+-45]s';
+    {0,0.05,'CFRP'; 45,0.05,'CFRP'; -45,0.05,'CFRP'; 90,0.05,'CFRP'; ...
+     90,0.05,'CFRP'; -45,0.05,'CFRP'; 45,0.05,'CFRP'; 0,0.05,'CFRP'},         '[0/+-45/90]s (quasi-iso)';
+    {0,0.05,'CFRP'; 90,0.05,'CFRP'; 0,0.05,'CFRP'; 90,0.05,'CFRP'},            '[0/90/0/90] (unsymmetric)';
+};
+
+nL = size(layup_data, 1);
+L_names = layup_data(:,2);
+
+% Pre-allocate
+E_x = zeros(1,nL); E_y = zeros(1,nL); G_xy = zeros(1,nL);
+nu_xy = zeros(1,nL);
+a_x = zeros(1,nL); a_y = zeros(1,nL); a_xy = zeros(1,nL);
+k_x = zeros(1,nL); is_sym = false(1,nL); is_bal = false(1,nL);
+B_nm = zeros(1,nL); D11 = zeros(1,nL); t_tot = zeros(1,nL);
+valid = true(1,nL); model_level = cell(1,nL); notes = cell(1,nL);
+
+for i = 1:nL
+    try
+        lam = laminate_CLT_v22(layup_data{i,1});
+        E_x(i) = lam.E_eff_x/1e9; E_y(i) = lam.E_eff_y/1e9;
+        G_xy(i) = lam.G_eff_xy/1e9; nu_xy(i) = lam.nu_eff_xy;
+        a_x(i) = lam.alpha_eff_vec(1)*1e6; a_y(i) = lam.alpha_eff_vec(2)*1e6;
+        a_xy(i) = lam.alpha_eff_vec(3)*1e6;
+        k_x(i) = lam.k_eff;
+        is_sym(i) = lam.is_symmetric;
+        is_bal(i) = lam.is_balanced;
+        B_nm(i) = lam.B_norm;
+        D11(i) = lam.D(1,1);
+        t_tot(i) = lam.total_thickness*1000;
+        if isfield(lam, 'version') && contains(lam.version, 'v22')
+            model_level{i} = 'CLT v22';
+        else
+            model_level{i} = 'CLT v21';
+        end
+        notes{i} = lam.layup_desc;
+    catch ME
+        valid(i) = false;
+        model_level{i} = 'FAILED';
+        notes{i} = ME.message;
+    end
+end
+
+% (a) Elastic moduli
+cla(ax_comp_E); hold(ax_comp_E, 'on');
+bar(ax_comp_E, 1:nL, [E_x; E_y; G_xy]', 'grouped');
+set(ax_comp_E, 'XTick', 1:nL, 'XTickLabel', L_names);
+ylabel(ax_comp_E, 'Modulus (GPa)');
+legend(ax_comp_E, {'E_x','E_y','G_{xy}'}, 'Location', 'best', 'Box', 'off');
+title(ax_comp_E, '(a) Effective Elastic Moduli');
+xtickangle(ax_comp_E, 30);
+grid(ax_comp_E, 'on'); hold(ax_comp_E, 'off');
+
+% (b) CTE
+cla(ax_comp_alpha); hold(ax_comp_alpha, 'on');
+bar(ax_comp_alpha, 1:nL, [a_x; a_y]', 'grouped');
+set(ax_comp_alpha, 'XTick', 1:nL, 'XTickLabel', L_names);
+ylabel(ax_comp_alpha, 'CTE (10^{-6}/K)');
+legend(ax_comp_alpha, {'alpha_x','alpha_y'}, 'Location', 'best', 'Box', 'off');
+title(ax_comp_alpha, '(b) Effective CTE');
+xtickangle(ax_comp_alpha, 30);
+grid(ax_comp_alpha, 'on'); hold(ax_comp_alpha, 'off');
+
+% (c) B_norm + symmetry/balance
+cla(ax_comp_ratio); hold(ax_comp_ratio, 'on');
+cols_c = zeros(nL,3);
+for i=1:nL
+    if ~is_sym(i); cols_c(i,:)=[0.9 0.3 0.2];
+    elseif B_nm(i)>1e-4; cols_c(i,:)=[0.9 0.7 0.1];
+    else; cols_c(i,:)=[0.3 0.7 0.3];
+    end
+end
+bar(ax_comp_ratio, 1:nL, log10(max(B_nm,1e-20)), 'FaceColor', 'flat');
+for i=1:nL; ax_comp_ratio.Children.CData(i,:)=cols_c(i,:); end
+set(ax_comp_ratio, 'XTick', 1:nL, 'XTickLabel', L_names);
+ylabel(ax_comp_ratio, 'log10(B_norm)');
+title(ax_comp_ratio, '(c) B-matrix coupling (red=unsym, yellow=coupling, green=B~0)');
+xtickangle(ax_comp_ratio, 30);
+grid(ax_comp_ratio, 'on'); hold(ax_comp_ratio, 'off');
+
+% Table
+T = cell(nL, 12);
+for i=1:nL
+    T{i,1} = L_names{i};
+    T{i,2} = sprintf('%.2f', t_tot(i));
+    T{i,3} = sprintf('%.1f/%.1f/%.1f', E_x(i), E_y(i), G_xy(i));
+    T{i,4} = sprintf('%.1f/%.1f/%.1f', a_x(i), a_y(i), a_xy(i));
+    T{i,5} = sprintf('%.1f', k_x(i));
+    T{i,6} = iif_comp22(is_sym(i),'YES','NO');
+    T{i,7} = iif_comp22(is_bal(i),'YES','NO');
+    T{i,8} = sprintf('%.2e', B_nm(i));
+    T{i,9} = sprintf('%.2f', D11(i));
+    T{i,10} = iif_comp22(valid(i),'OK','FAIL');
+    T{i,11} = model_level{i};
+end
+compResultTable.Data = T;
+
+% Analysis text
+compDetailText.Value = {
+    '===== Composite Laminate Analysis (v22) ====='; '';
+    '--- Key corrections ---';
+    '1. No hardcoded "optimal" or "recommended" layup.';
+    '2. All conclusions require full TIV dynamic response calculation.';
+    '3. alpha/k is a SCREENING ratio, NOT a universal TIV severity criterion.';
+    '4. CTE shear component includes factor of 2 for engineering strain.';
+    '5. Layup symmetry and balance verified by ABD matrix check.';
+    '6. FGM: ABD by numerical integration, NOT assumed symmetric.';
+    ''; '--- Layup notes ---';
+    '[0/90/0/90]: NOT symmetric — stacking sequence matters.';
+    '[45/-45/45/-45]: NOT the same as [45/-45]s.';
+    'CFRP M60J: E2, G12, alpha2 are ESTIMATES (verify against datasheet).';
+    ''; '--- Wu Jianchen (2021) ---';
+    'Ply orientation should be determined by boundary conditions;';
+    'restraining deformation along fiber direction helps reduce TIV amplitude.';
+    'The literature does NOT claim +-45 is universally optimal.';
+};
+
+tabGroup.SelectedTab = compositeTab;
+statusText.Value = {sprintf('[Composite v22] %d layups | B_norm range: %.1e-%.1e | Sym: %d/%d', ...
+    nL, min(B_nm(valid)), max(B_nm(valid)), sum(is_sym), sum(valid))};
+end
+
+function s = iif_comp22(cond, t, f)
+if cond; s = t; else; s = f; end
+end

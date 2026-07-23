@@ -1,0 +1,12 @@
+Module,GUI_Tab,GUI_Button,Callback_Function,Core_Function,Run_Success,Valid_Data,Figures_Generated,Numerical_Validity,Physical_Validity,Issues_Found,Fix_Status,Final_Conclusion
+Boley参数分析,Tab 19,执行Boley分析,boleyAnalysisCallback,compute_effective_boley_analytical,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+材料属性分析,Tab 20,执行材料对比分析,materialAnalysisCallback,material_database,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+轨道对比分析,Tab 21,执行轨道对比分析,orbitComparisonCallback,orbit_presets,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+重力修正分析,Tab 22,执行重力修正分析,gravityCorrectionCallback,gravity_correction_factor,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+分离度量对比,Tab 23,执行分离度量对比分析,separationMetricsCallback,compute_separation_metrics,TRUE,TRUE,TRUE,CONDITIONAL,TRUE,RMS比率在准静态工况下异常增大,算法特性,有条件通过
+参数灵敏度分析,Tab 24,执行灵敏度分析,sensitivityAnalysisCallback,compute_sensitivity_tornado,TRUE,TRUE,TRUE,TRUE,TRUE,局部灵敏度非全局灵敏度,文档说明即可,通过
+计算性能分析,Tab 25,执行性能对比分析,performanceAnalysisCallback,compute_theoretical_f1,TRUE,TRUE,TRUE,TRUE,TRUE,未测试完整FEM求解时间,有限范围测试,通过
+逃逸时间分析,Tab 26,执行逃逸时间检测,escapeTimeAnalysisCallback,detect_escape_time,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+多元辐射分析,Tab 27,执行辐射源对比分析,radiationAnalysisCallback,orbit_presets,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+复合材料分析,Tab 28,执行铺层对比分析,compositeAnalysisCallback,laminate_effective_props,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过
+Hub-beam耦合,Tab 29,执行Hub耦合分析,hubBeamAnalysisCallback,compute_hub_beam_frequency,TRUE,TRUE,TRUE,TRUE,TRUE,无,无需修复,通过

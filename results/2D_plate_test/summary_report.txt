@@ -1,0 +1,11 @@
+=== 2D Plate TIV Export Report ===
+
+[Geometry] 3.70 x 2.50 m, h=2.00 mm, mesh 10 x 6, DOF=231
+[Results]
+  qs = 14.9132 mm
+  dyn = 0.6167 mm
+  max = 15.7928 mm
+  f_main = 0.2197 Hz
+  T_max = 294.0 K
+  elapsed = 0.47 s
+========================================================

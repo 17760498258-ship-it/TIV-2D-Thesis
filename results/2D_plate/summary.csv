@@ -1,0 +1,14 @@
+parameter,value,unit
+Lx,1.0000,m
+Ly,0.5000,m
+thickness,0.002000,m
+E,7.00e+10,Pa
+density,2700,kg_m3
+BC,cantilever,-
+qs_corner,0.386964,mm
+dyn_amplitude,0.000000,mm
+max_total_disp,0.413782,mm
+f_main_FFT,9.833984,Hz
+f1_FEM_eig,4.322478,Hz
+T_max,298.22,K
+compute_time,0.22,s

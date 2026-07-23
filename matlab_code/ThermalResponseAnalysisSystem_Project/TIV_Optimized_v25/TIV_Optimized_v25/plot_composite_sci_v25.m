@@ -1,0 +1,13 @@
+function files=plot_composite_sci_v25(r,out_dir)
+%PLOT_COMPOSITE_SCI_V25 Export static CLT screening results.
+if nargin<2||isempty(out_dir),out_dir=fullfile(pwd,'results_v25','composite');end
+if ~exist(out_dir,'dir'),mkdir(out_dir);end
+x=1:numel(r.L_names);names=string(r.L_names);
+fig=figure('Visible','off','Color','w','Units','centimeters','Position',[2 2 18 14]);t=tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
+ax=nexttile(t,1);hold(ax,'on');plot(ax,x,r.Ex,'o-','LineWidth',1.3,'DisplayName','E_x');plot(ax,x,r.Ey,'s--','LineWidth',1.3,'DisplayName','E_y');plot(ax,x,r.Gxy,'^:','LineWidth',1.3,'DisplayName','G_{xy}');set(ax,'XTick',x,'XTickLabel',names);xtickangle(ax,25);ylabel(ax,'Effective modulus (GPa)');title(ax,'(a) In-plane stiffness');legend(ax,'Location','best','Box','off');grid(ax,'on');style_sci_axes_v25(ax);
+ax=nexttile(t,2);hold(ax,'on');plot(ax,x,r.ax,'o-','LineWidth',1.3,'DisplayName','\alpha_x');plot(ax,x,r.ay,'s--','LineWidth',1.3,'DisplayName','\alpha_y');plot(ax,x,r.axy,'^:','LineWidth',1.3,'DisplayName','\alpha_{xy}');yline(ax,0,'k:','HandleVisibility','off');set(ax,'XTick',x,'XTickLabel',names);xtickangle(ax,25);ylabel(ax,'Effective CTE (10^{-6} K^{-1})');title(ax,'(b) Free in-plane thermal expansion');legend(ax,'Location','best','Box','off');grid(ax,'on');style_sci_axes_v25(ax);
+ax=nexttile(t,3);hold(ax,'on');semilogy(ax,x,max(r.chi_A,eps),'o-','LineWidth',1.3,'DisplayName','\chi_A');semilogy(ax,x,max(r.chi_B,eps),'s--','LineWidth',1.3,'DisplayName','\chi_B');semilogy(ax,x,max(r.chi_D,eps),'^:','LineWidth',1.3,'DisplayName','\chi_D');yline(ax,1e-6,'k:','10^{-6}','HandleVisibility','off');set(ax,'XTick',x,'XTickLabel',names);xtickangle(ax,25);ylabel(ax,'Dimensionless coupling index');title(ax,'(c) Laminate coupling measures');legend(ax,'Location','best','Box','off');grid(ax,'on');style_sci_axes_v25(ax);
+ax=nexttile(t,4);hold(ax,'on');plot(ax,x,r.kx_th,'o-','LineWidth',1.3,'DisplayName','\kappa_x');plot(ax,x,r.ky_th,'s--','LineWidth',1.3,'DisplayName','\kappa_y');plot(ax,x,r.kxy_th,'^:','LineWidth',1.3,'DisplayName','\kappa_{xy}');yline(ax,0,'k:','HandleVisibility','off');set(ax,'XTick',x,'XTickLabel',names);xtickangle(ax,25);ylabel(ax,'Thermal curvature per K (m^{-1} K^{-1})');title(ax,'(d) Full-ABD free thermal curvature');legend(ax,'Location','best','Box','off');grid(ax,'on');style_sci_axes_v25(ax);
+sgtitle(t,'Composite laminate CLT screening (default lamina contains estimates)','FontName','Times New Roman','FontSize',11,'FontWeight','bold');
+base=fullfile(out_dir,'composite_clt_screening_v25');files=export_sci_figure_v25(fig,base);files.csv=[base '.csv'];writetable(r.table,files.csv);close(fig);
+end

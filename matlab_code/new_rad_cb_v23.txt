@@ -1,0 +1,44 @@
+%% ===== 多辐射源分析回调 (v23) =====
+function radiationAnalysisCallback(~, ~)
+% [v23] Literature replay: ABSORBED values, no re-absorption. SSO/MEO separated.
+result = compute_multi_radiation_v23(getAnalysisParameters());
+nO = length(result.orbits);
+
+% (a) Absorbed peak reference fluxes
+cla(ax_rad_comp); hold(ax_rad_comp,'on');
+bar(ax_rad_comp, 1:nO, [result.sol_abs; result.ir_abs; result.alb_abs]', 'grouped');
+set(ax_rad_comp, 'XTick',1:nO,'XTickLabel',result.labels);
+ylabel(ax_rad_comp, 'Absorbed Boundary Flux (W/m^2)');
+legend(ax_rad_comp, {'Solar (abs)','Earth IR (abs)','Albedo (abs)'},'Location','best','Box','off');
+title(ax_rad_comp, '(a) Jiang Reference Absorbed Fluxes — ALREADY absorbed');
+grid(ax_rad_comp,'on'); hold(ax_rad_comp,'off');
+
+% (b) Orbital energy fraction
+cla(ax_rad_frac); hold(ax_rad_frac,'on');
+bar(ax_rad_frac, 1:nO, [result.sol_efrac; result.ir_efrac; result.alb_efrac]', 'stacked');
+set(ax_rad_frac, 'XTick',1:nO,'XTickLabel',result.labels);
+ylabel(ax_rad_frac, 'Estimated Orbital Energy Fraction (%)');
+legend(ax_rad_frac, {'Solar','Earth IR','Albedo'},'Location','best','Box','off');
+title(ax_rad_frac, '(b) Estimated Orbital Energy Fraction (NOT peak fraction)');
+grid(ax_rad_frac,'on'); hold(ax_rad_frac,'off');
+
+% (c) LEO time history
+cla(ax_rad_leo); hold(ax_rad_leo,'on');
+plot(ax_rad_leo, result.t_leo, result.Qs_leo, 'r-','LineWidth',1.5);
+plot(ax_rad_leo, result.t_leo, result.Qe_leo, 'b--','LineWidth',1);
+plot(ax_rad_leo, result.t_leo, result.Qa_leo, 'g:','LineWidth',1);
+plot(ax_rad_leo, result.t_leo, result.Qs_leo+result.Qe_leo+result.Qa_leo, 'k-','LineWidth',2);
+xlabel(ax_rad_leo,'Time (s)'); ylabel(ax_rad_leo,'Absorbed Flux (W/m^2)');
+legend(ax_rad_leo,{'Solar','Earth IR','Albedo','Total'},'Location','best','Box','off');
+title(ax_rad_leo, '(c) LEO: Literature Replay — Albedo=0 in Umbra');
+grid(ax_rad_leo,'on'); hold(ax_rad_leo,'off');
+
+% Table
+radResultTable.Data = result.table;
+
+% Summary
+radDetailText.Value = result.summary_cn;
+
+tabGroup.SelectedTab = radiationTab;
+statusText.Value = {sprintf('[Radiation v23] Literature replay | No double absorption | %d orbits', nO)};
+end

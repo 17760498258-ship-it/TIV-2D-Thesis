@@ -1,0 +1,10 @@
+﻿matlab.exe : {����: �ļ�: D:\CC����matlab\TIV_manuscript_Code\matlab_code\generate_final_report.m ��: 6 ��: 10
+At line:1 char:11
++ $output = & "D:\Program Files\MATLAB\R2024a\bin\matlab.exe" -nosplash ...
++           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ({����: �ļ�: D:....m ��: 6 ��: 10:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+�ֲ�����������ű�ͬ����
+} 
+ERROR: MATLAB error Exit Status: 0x00000001

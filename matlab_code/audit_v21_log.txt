@@ -1,0 +1,126 @@
+=== V21 Refactor Audit: 11-Jul-2026 12:28:19 ===
+
+--- 1. DEPENDENCY CHECK ---
+Required files (15):
+  [1] D:\CC——matlab\TIV_manuscript_Code\matlab_code\ThermalResponseAnalysisSystem_v20.m
+  [2] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_effective_boley_analytical.m
+  [3] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_heat_flux_profile.m
+  [4] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_hub_beam_frequency.m
+  [5] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_sensitivity_tornado.m
+  [6] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_separation_metrics.m
+  [7] D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_theoretical_f1.m
+  [8] D:\CC——matlab\TIV_manuscript_Code\matlab_code\daf_f_spectral.m
+  [9] D:\CC——matlab\TIV_manuscript_Code\matlab_code\detect_escape_time.m
+  [10] D:\CC——matlab\TIV_manuscript_Code\matlab_code\displayFrequencyDomainAnalysis.m
+  [11] D:\CC——matlab\TIV_manuscript_Code\matlab_code\gravity_correction_factor.m
+  [12] D:\CC——matlab\TIV_manuscript_Code\matlab_code\laminate_effective_props.m
+  [13] D:\CC——matlab\TIV_manuscript_Code\matlab_code\material_database.m
+  [14] D:\CC——matlab\TIV_manuscript_Code\matlab_code\orbit_presets.m
+  [15] D:\CC——matlab\TIV_manuscript_Code\matlab_code\performThermalAnalysis_Enhanced.m
+
+Required products (2):
+  MATLAB v24.1
+  Signal Processing Toolbox v24.1
+
+--- 2. KEY FUNCTION EXISTENCE ---
+  FOUND: compute_separation_metrics -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_separation_metrics.m
+  FOUND: compute_theoretical_f1 -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_theoretical_f1.m
+  FOUND: compute_effective_boley_analytical -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_effective_boley_analytical.m
+  FOUND: compute_heat_flux_profile -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_heat_flux_profile.m
+  FOUND: compute_hub_beam_frequency -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_hub_beam_frequency.m
+  FOUND: compute_sensitivity_tornado -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\compute_sensitivity_tornado.m
+  FOUND: detect_escape_time -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\detect_escape_time.m
+  FOUND: gravity_correction_factor -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\gravity_correction_factor.m
+  FOUND: laminate_effective_props -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\laminate_effective_props.m
+  FOUND: material_database -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\material_database.m
+  FOUND: orbit_presets -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\orbit_presets.m
+  FOUND: performThermalAnalysis_Enhanced -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\performThermalAnalysis_Enhanced.m
+  FOUND: heatFluxModel -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\heatFluxModel.m
+  FOUND: daf_alpha_improved_v20 -> D:\CC——matlab\TIV_manuscript_Code\matlab_code\daf_alpha_improved_v20.m
+
+--- 3. CALLBACK PARAMETER AUDIT ---
+ValueChangedFcn assignments found: 0
+
+Callback function signatures:
+  function tempStudyCallback(~, ~)
+  function heatRateStudyCallback(~, ~)
+  function angleSweepCallback(~, ~)
+  function previewCallback(~, ~)
+  function calculateCallback(~, ~)
+  function responseCompareCallback(~, ~)
+  function compareCallback(~, ~)
+  function exportTxtCallback(~, ~)
+  function threeZoneValidationCallback(~, ~)
+  function boleyAnalysisCallback(~, ~)
+  function materialAnalysisCallback(~, ~)
+  function orbitComparisonCallback(~, ~)
+  function gravityCorrectionCallback(~, ~)
+  function separationMetricsCallback(~, ~)
+  function sensitivityAnalysisCallback(~, ~)
+  function performanceAnalysisCallback(~, ~)
+  function escapeTimeAnalysisCallback(~, ~)
+  function radiationAnalysisCallback(~, ~)
+  function compositeAnalysisCallback(~, ~)
+  function hubBeamAnalysisCallback(~, ~)
+  function clearCallback(~, ~)
+  function dafAlphaScanCallback(~, ~)
+  function transientModeCompareCallback(~, ~)
+  function fourModeCompareCallback(~, ~)
+  function fourFreqCompareCallback(~, ~)
+
+--- 4. ERROR SUPPRESSION AUDIT ---
+try blocks: 0, catch blocks: 0
+Potentially empty catch blocks: 0
+Sample catch blocks (first 5):
+  catch params.vsun = [-1; 0; sqrt(3)];
+  catch params.gravity_direction = [0; -1; 0];
+  catch end
+  catch end
+  catch angleSweepInfo.Text = '参数错误';
+
+--- 5. ADAPTIVE DT INTEGRATION CHECK ---
+References to adaptive_dt: 3
+  adaptiveDt
+  use_adaptive_dt
+  adaptiveDt
+
+--- 6. NaN/Inf HANDLING AUDIT ---
+NaN/Inf check occurrences: 14
+
+--- 7. UNIT CONSISTENCY AUDIT ---
+E in GPa assignments: 2
+E * 1e9 conversions: 3
+mm/1000 references: 198
+
+--- 8. GRAVITY MODULE AUDIT ---
+gravity_correction_factor.m key values:
+  Hardcoded numbers: = 0.236, = 0.98, = 1.0, = 1.875, = 2.24, = 9.81
+
+--- 9. BOLEY DEFINITION AUDIT ---
+Boley definitions found: 21
+DAF = 1+1/sqrt(1+B^2) occurrences: 0
+
+--- 10. FREQUENCY INCONSISTENCY AUDIT ---
+Frequency-related references: 60
+
+--- 11. LAMINATE MODULE AUDIT ---
+CLT/ABD references in laminate: 1
+Empirical factors: 
+
+--- 12. HUB-BEAM UNIT AUDIT ---
+Flexibility terms: 12
+
+--- 13. SENSITIVITY METHOD AUDIT ---
+Global SA references: 0
+Delta values: delta = 0.30
+
+--- 14. SAFE PARAM FALLBACK AUDIT ---
+getAnalysisParamsSafe references: 6
+
+--- 15. ESCAPE TIME X-AXIS AUDIT ---
+Time/amp references: 11
+
+--- 16. HIDDEN DEFAULT SWITCHES ---
+Potentially silent catch switches: 0
+
+=== AUDIT COMPLETE ===

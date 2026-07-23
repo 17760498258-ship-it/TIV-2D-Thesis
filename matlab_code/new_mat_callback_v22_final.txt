@@ -1,0 +1,149 @@
+%% ===== 材料属性对比分析回调 (v22 final) =====
+function materialAnalysisCallback(~, ~)
+% [v22] Clean material analysis using existing axes. No layout overlap.
+params = getAnalysisParameters();
+T_range = linspace(max(params.T0,100), 500, 20);
+
+% Materials (use existing database materials, skip problematic ones in strict mode)
+all_mats = {'304SS','Be-Cu','Al-6061','CFRP','Ti-6Al-4V','Invar','Al-Li','C-C','SiC','Kapton'};
+n_all = length(all_mats);
+
+% Load all data FIRST, then plot
+loaded = false(1,n_all); E_vals = nan(1,n_all); rho_vals = nan(1,n_all);
+k_vals = nan(1,n_all); a_vals = nan(1,n_all); B_vals = nan(1,n_all);
+tau_vals = nan(1,n_all); names_ok = cell(1,n_all);
+k_T_data = cell(1,n_all); a_T_data = cell(1,n_all); alpha_T_data = cell(1,n_all);
+error_msgs = cell(1,n_all);
+
+for im = 1:n_all
+    try
+        mt = bulk_material_database_v22(all_mats{im}, 293);
+        E_vals(im) = mt.E/1e9; rho_vals(im) = mt.rho; k_vals(im) = mt.k;
+        a_vals(im) = mt.k/(mt.rho*mt.c);
+        names_ok{im} = all_mats{im};
+        loaded(im) = true;
+
+        % Temperature-dependent data for plotting
+        k_T = zeros(1,length(T_range)); a_T = zeros(1,length(T_range));
+        alpha_T = zeros(1,length(T_range));
+        for iT = 1:length(T_range)
+            mt_T = bulk_material_database_v22(all_mats{im}, T_range(iT));
+            k_T(iT) = mt_T.k; a_T(iT) = mt_T.k/(mt_T.rho*mt_T.c);
+            alpha_T(iT) = mt_T.alpha*1e6;
+        end
+        k_T_data{im} = k_T; a_T_data{im} = a_T; alpha_T_data{im} = alpha_T;
+
+        % Boley
+        try
+            pp = params; pp.material_name = all_mats{im}; pp.E = mt.E;
+            pp.rho = mt.rho; pp.k = mt.k; pp.alpha = mt.alpha; pp.c = mt.c;
+            mm = solve_structural_modes(pp);
+            bb = evaluate_boley(pp, mm);
+            B_vals(im) = bb.B_effective_analytical;
+            tau_vals(im) = bb.tau_th_classical;
+        catch
+            B_vals(im) = NaN; tau_vals(im) = NaN;
+        end
+    catch ME
+        error_msgs{im} = ME.message;
+    end
+end
+
+idx_ok = find(loaded);
+if isempty(idx_ok)
+    matDetailText.Value = {'ERROR: No materials loaded. Check material database.'};
+    return;
+end
+n_ok = length(idx_ok);
+colors = lines(n_ok);
+
+%% ==== Figure (a): Thermal diffusivity (use ax_mat_k) ====
+cla(ax_mat_k); hold(ax_mat_k, 'on');
+for j = 1:n_ok
+    im = idx_ok(j);
+    plot(ax_mat_k, T_range, a_T_data{im}, 'Color', colors(j,:), 'LineWidth', 1.5);
+end
+xlabel(ax_mat_k, 'Temperature (K)'); ylabel(ax_mat_k, 'a = k/(\rho C_p) (m^2/s)');
+set(ax_mat_k, 'YScale', 'log');
+title(ax_mat_k, '(a) Thermal Diffusivity');
+legend(ax_mat_k, names_ok(idx_ok), 'Location', 'eastoutside', 'Box', 'off', 'FontSize', 7);
+grid(ax_mat_k, 'on'); hold(ax_mat_k, 'off');
+
+%% ==== Figure (b): CTE (use ax_mat_alpha) ====
+cla(ax_mat_alpha); hold(ax_mat_alpha, 'on');
+for j = 1:n_ok
+    im = idx_ok(j);
+    plot(ax_mat_alpha, T_range, alpha_T_data{im}, 'Color', colors(j,:), 'LineWidth', 1.5);
+end
+yline(ax_mat_alpha, 0, 'k--', 'LineWidth', 0.5);
+xlabel(ax_mat_alpha, 'Temperature (K)'); ylabel(ax_mat_alpha, '\alpha (10^{-6}/K)');
+title(ax_mat_alpha, '(b) Thermal Expansion Coefficient');
+legend(ax_mat_alpha, names_ok(idx_ok), 'Location', 'eastoutside', 'Box', 'off', 'FontSize', 7);
+grid(ax_mat_alpha, 'on'); hold(ax_mat_alpha, 'off');
+
+%% ==== Figure (c): Boley + specific stiffness (use ax_mat_ratio) ====
+cla(ax_mat_ratio); hold(ax_mat_ratio, 'on');
+yyaxis(ax_mat_ratio, 'left');
+b_ok = B_vals(idx_ok);
+bar(ax_mat_ratio, 1:n_ok, b_ok, 'FaceColor', [0.3 0.5 0.8]);
+yline(ax_mat_ratio, 1, 'r--', 'B=1', 'LineWidth', 1);
+yline(ax_mat_ratio, 10, 'k:', 'B=10', 'LineWidth', 1);
+ylabel(ax_mat_ratio, 'B_{RSS}'); set(ax_mat_ratio, 'YScale', 'log');
+yyaxis(ax_mat_ratio, 'right');
+sm_ok = (E_vals(idx_ok)*1e9 ./ rho_vals(idx_ok))/1e6;
+plot(ax_mat_ratio, 1:n_ok, sm_ok, 'ro-', 'LineWidth', 2, 'MarkerSize', 8, 'MarkerFaceColor', 'r');
+ylabel(ax_mat_ratio, 'E/\rho (10^6 Pa·m^3/kg)');
+set(ax_mat_ratio, 'XTick', 1:n_ok, 'XTickLabel', names_ok(idx_ok));
+xtickangle(ax_mat_ratio, 30);
+title(ax_mat_ratio, '(c) B_RSS & Specific Stiffness');
+grid(ax_mat_ratio, 'on'); hold(ax_mat_ratio, 'off');
+
+%% ==== Table ====
+T = cell(n_ok, 10);
+for j = 1:n_ok
+    im = idx_ok(j);
+    T{j,1} = names_ok{im};
+    T{j,2} = sprintf('%.0f', rho_vals(im));
+    T{j,3} = sprintf('%.0f', E_vals(im));
+    T{j,4} = sprintf('%.1f', k_vals(im));
+    T{j,5} = sprintf('%.2e', a_vals(im));
+    T{j,6} = sprintf('%.1f', tau_vals(im));
+    T{j,7} = sprintf('%.1f', B_vals(im));
+    if B_vals(im) < 1; T{j,8} = 'Dynamic';
+    elseif B_vals(im) < 10; T{j,8} = 'Transition';
+    else; T{j,8} = 'Quasi-static'; end
+    T{j,9} = iif_ok_mat(loaded(im), 'OK', error_msgs{im});
+end
+matResultTable.Data = T;
+
+%% ==== Summary text ====
+[~, idx_best_a] = max(a_vals(idx_ok));
+[~, idx_best_sm] = max(sm_ok);
+[~, idx_lowest_B] = min(b_ok);
+
+matDetailText.Value = {
+    '===== Material Property Analysis (v22) ====='; '';
+    '--- Key notes ---';
+    '1. alpha/k is an AUXILIARY SCREENING ratio.';
+    '   NOT a universal TIV severity criterion.';
+    '2. Each material recomputes f1, tau_th, and B.';
+    '3. CFRP properties are DIRECTION-DEPENDENT.';
+    '   Axial values shown here. Verify transverse.';
+    '4. Be-Cu E=19.3 GPa — verify against datasheet.';
+    ''; '--- Current baseline ---';
+    sprintf('Best diffusivity: %s (%.2e m2/s)', names_ok{idx_best_a}, a_vals(idx_ok(idx_best_a)));
+    sprintf('Best specific stiffness: %s (%.0f MPa·m3/kg)', names_ok{idx_best_sm}, sm_ok(idx_best_sm));
+    sprintf('Lowest B_RSS: %s (%.1f)', names_ok{idx_lowest_B}, b_ok(idx_lowest_B));
+    ''; '--- Note ---';
+    'Boley-based ranking is a TIME-SCALE screening only.';
+    'Final TIV risk requires full transient FEM response.';
+};
+
+tabGroup.SelectedTab = materialTab;
+statusText.Value = {sprintf('[Material v22] %d/%d materials loaded | B_RSS: %.1f-%.1f', ...
+    n_ok, n_all, min(b_ok), max(b_ok))};
+end
+
+function s = iif_ok_mat(ok, t, f)
+if ok; s = t; else; s = f; end
+end

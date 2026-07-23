@@ -1,0 +1,63 @@
+%% ===== 参数灵敏度分析回调 (v23) =====
+function sensitivityAnalysisCallback(~, ~)
+% [v23] Table mapping fixed, S_omega/S_tau decomposition, B-invariant noted
+params = getAnalysisParameters();
+delta = 0.30;
+result = compute_boley_sensitivity_v23(params, delta);
+
+nP = length(result.pnames); ranking = result.ranking;
+
+% ==== (a): B_RSS Tornado ====
+cla(ax_sens_B); hold(ax_sens_B,'on');
+for r = 1:nP
+    i = ranking(r); y_pos = r;
+    if ~isnan(result.B_low(i)) && ~isnan(result.B_high(i))
+        plot(ax_sens_B, [result.B_low(i),result.B_high(i)], [y_pos,y_pos], 'k-','LineWidth',3);
+        plot(ax_sens_B, result.B_base, y_pos, 'k.','MarkerSize',12);
+        plot(ax_sens_B, result.B_low(i), y_pos, 's','Color',[0.2 0.4 0.8],'MarkerSize',8,'MarkerFaceColor',[0.2 0.4 0.8]);
+        plot(ax_sens_B, result.B_high(i), y_pos, 's','Color',[0.8 0.3 0.2],'MarkerSize',8,'MarkerFaceColor',[0.8 0.3 0.2]);
+    end
+end
+xline(ax_sens_B, result.B_base, 'k--','LineWidth',1);
+set(ax_sens_B, 'YTick',1:nP,'YTickLabel',result.pnames(ranking),'YDir','reverse');
+title(ax_sens_B, sprintf('(a) B_{RSS} OAT +/-%d%% (B_0=%.1f)',round(delta*100),result.B_base));
+xlabel(ax_sens_B, 'B_{RSS}  |  Blue=B(0.7p_0)  Red=B(1.3p_0)  Dot=baseline');
+grid(ax_sens_B,'on'); hold(ax_sens_B,'off');
+
+% ==== (b): Signed S_central ====
+cla(ax_sens_DAF); hold(ax_sens_DAF,'on');
+S_sorted = result.S_central(ranking);
+cols = zeros(nP,3);
+for r=1:nP
+    as=abs(S_sorted(r));
+    if as>=1; cols(r,:)=[0.8 0.2 0.2];
+    elseif as>=0.5; cols(r,:)=[0.9 0.7 0.1];
+    elseif as>=0.1; cols(r,:)=[0.2 0.6 0.2];
+    else; cols(r,:)=[0.6 0.6 0.6]; end
+end
+bh=barh(ax_sens_DAF,1:nP,S_sorted,'FaceColor','flat');
+for r=1:nP; bh.CData(r,:)=cols(r,:); end
+set(ax_sens_DAF,'YTick',1:nP,'YTickLabel',result.pnames(ranking),'YDir','reverse');
+xlabel(ax_sens_DAF,'S_{B,central} = (B_h-B_l)/(2\delta B_0)');
+title(ax_sens_DAF,sprintf('(b) Signed Central Sensitivity (+/-%d%%)',round(delta*100)));
+xline(ax_sens_DAF,0,'k-','LineWidth',1);
+grid(ax_sens_DAF,'on'); hold(ax_sens_DAF,'off');
+
+% ==== (c): S_omega / S_tau decomposition ====
+cla(ax_sens_rank); hold(ax_sens_rank,'on');
+S_o_sorted = result.S_omega(ranking); S_t_sorted = result.S_tau(ranking);
+bar(ax_sens_rank, 1:nP, [S_o_sorted; S_t_sorted]', 'stacked');
+set(ax_sens_rank,'YTick',1:nP,'YTickLabel',result.pnames(ranking),'YDir','reverse');
+xlabel(ax_sens_rank,'S_{omega} + S_{tau} contribution');
+legend(ax_sens_rank,{'S_{omega} (freq)','S_{tau} (thermal time)'},'Location','best','Box','off','FontSize',7);
+title(ax_sens_rank,'(c) Sensitivity Decomposition: Frequency + Thermal Time');
+xline(ax_sens_rank,0,'k-','LineWidth',1);
+grid(ax_sens_rank,'on'); hold(ax_sens_rank,'off');
+
+% ==== Table ====
+sensResultTable.Data = result.table;
+
+tabGroup.SelectedTab = sensitivityTab;
+statusText.Value = {sprintf('[Sensitivity v23] OAT +/-%d%% | B0=%.1f | Top: %s S=%+.2f | B-invariant: alpha,mu',...
+    round(delta*100),result.B_base,result.pnames{ranking(1)},result.S_central(ranking(1)))};
+end
