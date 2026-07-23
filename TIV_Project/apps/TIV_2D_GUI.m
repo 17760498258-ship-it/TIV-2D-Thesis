@@ -188,12 +188,12 @@ store=struct('R',[],'da',[],'freq',[]);
         p=buildP();
         try
             store.R=run_tiv_2d_case(p);
-            showAll_v6(store.R,axO1,axO2,axO3,axFC1,axFC2,axFFT,resTbl,repTxt,tg,t1);
-            stL.Text=sprintf('Done. qs=%.1fmm | DAF=%.3f | f1=%.2fHz | t=%.1fs',...
-                store.R.quasiStatic.qs_corner,store.R.DAF.DAF_corner,...
-                store.R.modal.f1,toc);
-            fprintf('[GUI] Done. qs=%.2f mm, DAF=%.3f, f1=%.2f Hz\n',...
-                store.R.quasiStatic.qs_corner,store.R.DAF.DAF_corner,store.R.modal.f1);
+            showAll_v6(store.R,axO1,axO2,axO3,axTH1,axTH2,axTP1,axTP2,...
+                axFC1,axFC2,axFFT,axDC1,axDC2,axDC3,resTbl,repTxt,tg,t1);
+            stL.Text=sprintf('Done. DAF=%.3f | f1=%.2fHz | Tmax=%.0fK | t=%.1fs',...
+                store.R.DAF.point,store.R.modal.f1,store.R.thermal.T_max,toc);
+            fprintf('[GUI] Done. DAF=%.3f, f1=%.2f Hz, Tmax=%.0f K\n',...
+                store.R.DAF.point,store.R.modal.f1,store.R.thermal.T_max);
         catch ME
             stL.Text=['Error: ' ME.message];
             uialert(fig, ME.message, 'Calculation Error');
@@ -202,157 +202,219 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function prevCB(~,~)
-        p=buildP(); Dv=p.material.E*p.geometry.h^3/(12*(1-p.material.nu^2));
-        f1e=3.472*sqrt(Dv/(p.material.rho*p.geometry.h))/(2*pi*p.geometry.Lx^2);
-        tau_th=p.material.rho*p.material.c*(p.geometry.h/2)^2/p.material.k; B0=2*pi*f1e*tau_th;
-        repTxt.Value={sprintf('f1(est)=%.4f Hz, tau_th=%.4f s, B0=%.4f, DAF(est)=%.4f',f1e,tau_th,B0,1+1/sqrt(1+B0^2))};
-        stL.Text=sprintf('Preview: f1=%.4f Hz, B0=%.4f',f1e,B0);
+        p = buildP();
+        h = p.geometry.h; E = p.material.E; nu = p.material.nu; rho = p.material.rho;
+        Dv = E*h^3/(12*(1-nu^2));
+        f1e = 3.472*sqrt(Dv/(rho*h))/(2*pi*p.geometry.Lx^2);
+        kz = iif2(isfield(p.material,'kz'), p.material.kz, p.material.k);
+        cp = iif2(isfield(p.material,'cp'), p.material.cp, p.material.c);
+        tau_th = rho*cp*(h/2)^2/kz;
+        B0 = 2*pi*f1e*tau_th;
+        repTxt.Value = {sprintf('f1(est)=%.3f Hz, tau_th=%.4f s, B0=%.2f, DAF(est)=%.3f',f1e,tau_th,B0,1+1/sqrt(1+B0^2))};
+        stL.Text = sprintf('Preview: f1=%.3f Hz, B0=%.2f', f1e, B0);
     end
 
     function multiCB(~,~)
-        stL.Text='Multi-model...'; drawnow; p=buildP();
-        models={'step','ramp (linear)','sinusoidal','exponential'}; nms={'Step','Linear','Sine','Exp'};
-        cols={[0 0 0],[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]}; lns={'-','--','-.',':'};
+        stL.Text='Multi-model (consistent comparison)...'; drawnow;
+        baseCase = buildP();
+        temporalModels = {'STEP','RAMP','SINUSOIDAL','EXPONENTIAL'};
+        nms = {'Step','Ramp','Sinusoidal','Exponential'};
+        cols = {[0 0 0],[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]};
+        lns = {'-','--','-.',':'};
         cla(axMC1);hold(axMC1,'on');cla(axMC2);hold(axMC2,'on');
-        for im=1:4
-            p2=p;p2.thermal.heat_mode=models{im};if im==1,p2.thermal.tau_r=0.01;else,p2.thermal.tau_r=3;end
-            p2.solver.t_end=15;
-            try; r2=run_tiv_2d_case(p2);
-                plot(axMC1,r2.time.t,r2.displacement.w_corner,'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
-                plot(axMC2,r2.time.t,r2.heatFlux.q_t,'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
-            catch; end
+        for im = 1:4
+            cd_i = baseCase;
+            cd_i.thermal.heat_mode = temporalModels{im};
+            % ALL models use the SAME riseTime from GUI — consistent comparison
+            cd_i.thermal.tau_r = trE.Value;  % Use GUI riseTime for all
+            cd_i.solver.t_end = min(teE.Value, 30);  % Respect user tEnd
+            try
+                r2 = run_tiv_2d_case(cd_i);
+                if strcmp(r2.status,'OK')
+                    plot(axMC1,r2.t_vec,r2.dyn.W_total(end,:)*1000,...
+                        'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
+                    plot(axMC2,r2.t_vec,r2.heatFluxTimeHistory,...
+                        'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
+                else
+                    plot(axMC1,NaN,NaN,'x','Color',cols{im},'DisplayName',[nms{im} ' FAILED']);
+                end
+            catch ME
+                fprintf('[GUI] Multi-model %s failed: %s\n',nms{im},ME.message);
+            end
         end
-        hold(axMC1,'off');legend(axMC1,'Location','best');xlabel(axMC1,'Time (s)');ylabel(axMC1,'Displacement (mm)');
-        hold(axMC2,'off');legend(axMC2,'Location','best');xlabel(axMC2,'Time (s)');ylabel(axMC2,'Heat Flux (W/m²)');
-        tg.SelectedTab=t7; stL.Text='Multi-model done.';
+        hold(axMC1,'off');legend(axMC1,'Location','best');
+        xlabel(axMC1,'Time (s)');ylabel(axMC1,'Displacement (mm)');title(axMC1,'Multi-Model Displacement');
+        hold(axMC2,'off');legend(axMC2,'Location','best');
+        xlabel(axMC2,'Time (s)');ylabel(axMC2,'Heat Flux (W/m^2)');title(axMC2,'Multi-Model Heat Flux');
+        tg.SelectedTab = t7; stL.Text = 'Multi-model done (consistent tau_r).';
     end
 
     function bcCB(~,~)
-        stL.Text='BC compare...'; drawnow; p=buildP();
-        bcs={'cantilever','simply_supported','clamped'}; nms={'Cantilever','Simply','Clamped'};
-        cols={[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]};
-        cla(axBC1);hold(axBC1,'on'); fqs=zeros(1,3);
-        for ib=1:3
-            p2=p;p2.geometry.BC=bcs{ib};p2.geometry.nx=8;p2.geometry.ny=4;p2.solver.t_end=10;
-            try; r2=run_tiv_2d_case(p2);
-                nxr=r2.params_used.geometry.nx;nyr=r2.params_used.geometry.ny;
-                nidK=(nyr)*(nxr+1)+nxr+1;
-                plot(axBC1,r2.time.t,r2.displacement.W_field(nidK,:)*1000,'Color',cols{ib},'LineWidth',2,'DisplayName',nms{ib});
-                fqs(ib)=r2.modal.f1;
-            catch; end
+        stL.Text='BC compare...'; drawnow;
+        baseCase = buildP();
+        bcs = {'CFFF','SSSS_MOVABLE','SSSS_IMMOVABLE'};
+        nms = {'Cantilever','Simply-Movable','Simply-Immovable'};
+        cols = {[0 0.45 0.74],[0.85 0.33 0.1],[0 0.62 0.45]};
+        cla(axBC1);hold(axBC1,'on'); fqs = zeros(1,3);
+        for ib = 1:3
+            cd_i = baseCase;
+            cd_i.geometry.BC = bcs{ib};
+            cd_i.geometry.nx = min(round(nxE.Value),10);
+            cd_i.geometry.ny = min(round(nyE.Value),6);
+            cd_i.solver.t_end = min(teE.Value, 15);
+            try
+                r2 = run_tiv_2d_case(cd_i);
+                if strcmp(r2.status,'OK')
+                    nidK = r2.mesh.nNodes;
+                    plot(axBC1,r2.t_vec,r2.dyn.W_total(nidK,:)*1000,...
+                        'Color',cols{ib},'LineWidth',2,'DisplayName',nms{ib});
+                    fqs(ib) = r2.modal.f1;
+                end
+            catch ME
+                fprintf('[GUI] BC %s failed: %s\n',nms{ib},ME.message);
+                fqs(ib) = NaN;
+            end
         end
-        hold(axBC1,'off');legend(axBC1,'Location','best');xlabel(axBC1,'Time (s)');ylabel(axBC1,'Displacement (mm)');
-        bar(axBC2,categorical(nms),fqs);ylabel(axBC2,'f1 (Hz)');
-        tg.SelectedTab=t8; stL.Text='BC compare done.';
+        hold(axBC1,'off');legend(axBC1,'Location','best');
+        xlabel(axBC1,'Time (s)');ylabel(axBC1,'Displacement (mm)');title(axBC1,'BC Effect on Displacement');
+        bar(axBC2,categorical(nms),fqs);ylabel(axBC2,'f1 (Hz)');title(axBC2,'Fundamental Frequency');
+        tg.SelectedTab = t8; stL.Text = 'BC compare done.';
     end
 
     function sensCB(~,~)
-        stL.Text='Sensitivity...'; drawnow; p=buildP(); p.geometry.nx=8;p.geometry.ny=4;p.solver.t_end=10;
-        hVals=[1 2 3 5 8]/1000; aVals=[10 23.6 40 60 80]*1e-6; qsH=zeros(size(hVals)); qsA=zeros(size(aVals));
-        for ih=1:length(hVals),p2=p;p2.geometry.h=hVals(ih);try;r2=run_tiv_2d_case(p2);qsH(ih)=r2.quasiStatic.qs_corner;catch;end;end
-        for ia=1:length(aVals),p2=p;p2.geometry.h=0.003;p2.material.alpha=aVals(ia);try;r2=run_tiv_2d_case(p2);qsA(ia)=r2.quasiStatic.qs_corner;catch;end;end
-        cla(axSN1);plot(axSN1,hVals*1000,qsH,'b-o','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','b');
-        xlabel(axSN1,'h (mm)');ylabel(axSN1,'qs (mm)');title(axSN1,'Effect of Thickness');
-        cla(axSN2);plot(axSN2,aVals*1e6,qsA,'r-s','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','r');
-        xlabel(axSN2,'α (×10^{-6}/K)');ylabel(axSN2,'qs (mm)');title(axSN2,'Effect of α');
-        tg.SelectedTab=t10; stL.Text='Sensitivity done.';
+        stL.Text='Sensitivity scan...'; drawnow;
+        baseCase = buildP();
+        baseCase.geometry.nx = min(round(nxE.Value),8);
+        baseCase.geometry.ny = min(round(nyE.Value),4);
+        baseCase.solver.t_end = min(teE.Value, 10);
+        hVals = [1 2 3 5 8]/1000;
+        aVals = [10 23.6 40 60 80]*1e-6;
+        wMax_h = zeros(size(hVals));
+        wMax_a = zeros(size(aVals));
+        for ih = 1:length(hVals)
+            cd_i = baseCase; cd_i.geometry.h = hVals(ih);
+            try; r2 = run_tiv_2d_case(cd_i);
+                if strcmp(r2.status,'OK'), wMax_h(ih) = max(abs(r2.dyn.W_total(end,:)))*1000; end
+            catch; wMax_h(ih) = NaN; end
+        end
+        for ia = 1:length(aVals)
+            cd_i = baseCase; cd_i.material.alpha = aVals(ia);
+            try; r2 = run_tiv_2d_case(cd_i);
+                if strcmp(r2.status,'OK'), wMax_a(ia) = max(abs(r2.dyn.W_total(end,:)))*1000; end
+            catch; wMax_a(ia) = NaN; end
+        end
+        cla(axSN1); plot(axSN1,hVals*1000,wMax_h,'b-o','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','b');
+        xlabel(axSN1,'h (mm)'); ylabel(axSN1,'Max |w| (mm)'); title(axSN1,'Effect of Thickness');
+        grid(axSN1,'on');
+        cla(axSN2); plot(axSN2,aVals*1e6,wMax_a,'r-s','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','r');
+        xlabel(axSN2,'\alpha (\times10^{-6}/K)'); ylabel(axSN2,'Max |w| (mm)'); title(axSN2,'Effect of CTE');
+        grid(axSN2,'on');
+        tg.SelectedTab = t10; stL.Text = 'Sensitivity done.';
     end
 
     function dafCB(~,~)
-        stL.Text='DAF-alpha (2D)...'; drawnow;
-        if isempty(store.R), stL.Text='Run first.'; return; end
-        R=store.R;
+        stL.Text='DAF-alpha (2D FEM scan)...'; drawnow;
+        if isempty(store.R), stL.Text='Run first, then DAF-alpha.'; return; end
+        R = store.R;
         try
-            tauRiseList=logspace(-3,2,50);
-            pu=R.params_used;
-            pPlate.Lx=pu.geometry.Lx; pPlate.Ly=pu.geometry.Ly; pPlate.h=pu.geometry.h;
-            pPlate.nx=min(pu.geometry.nx,8); pPlate.ny=min(pu.geometry.ny,4);
-            pPlate.BC=pu.geometry.BC; pPlate.E=pu.material.E; pPlate.rho=pu.material.rho;
-            pPlate.nu=pu.material.nu; pPlate.alpha_T=pu.material.alpha;
-            pPlate.k=pu.material.k; pPlate.c=pu.material.c;
-            pPlate.epsilon=pu.material.epsilon; pPlate.zeta=pu.material.zeta;
-            pTherm.I_max=pu.thermal.I_max; pTherm.sun_angle=pu.thermal.sun_angle;
-            pTherm.T0=pu.thermal.T0; pTherm.heat_mode='ramp';
-            sOpt.dt=pu.solver.dt; sOpt.t_end=min(pu.solver.t_end,15);
-            sOpt.enable_inplane=true; sOpt.enable_radiation=true; sOpt.verbose=false;
-            da=computeDAFAlpha2D(tauRiseList,pPlate,pTherm,sOpt);
-            store.da=da;
-            % Dedicated DAF-α Tab (t14)
-            safeClear(axDA1);
-            semilogx(axDA1,da.alpha_dyn,da.DAF_corner,'b-o','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','b');
-            hold(axDA1,'on');
-            semilogx(axDA1,da.alpha_dyn,da.DAF_est,'g--','LineWidth',1.5);
-            hold(axDA1,'off'); legend(axDA1,{'DAF_{corner}','DAF_{est}'},'Location','best','FontSize',10);
-            xlabel(axDA1,'\alpha_{dyn} = \tau_r / T_1'); ylabel(axDA1,'DAF');
-            title(axDA1,sprintf('2D DAF-\\alpha (f1=%.2fHz, B=%.1f)',da.f1_FEM,da.Boley_B),'FontSize',13);
-            % Subplot 2: regime text
-            safeClear(axDA2); axis(axDA2,'off'); hold(axDA2,'on');
-            if isfield(R,'criterion')
-                text(axDA2,0.05,0.9,sprintf('Regime: R%d — %s',R.criterion.regimeID,R.criterion.regimeNameCN),'FontSize',13,'FontWeight','bold');
-                text(axDA2,0.05,0.7,sprintf('alpha-dyn=%.2f  alpha-th=%.2f  TIV=%d  QS=%d',R.criterion.alpha_dyn_val,R.criterion.alpha_th_val,R.criterion.isTIVDominated,R.criterion.isQuasiStaticDominated),'FontSize',11);
-                if ~isempty(R.criterion.warningMessage)
-                    text(axDA2,0.05,0.45,R.criterion.warningMessage,'FontSize',10,'Color','r');
-                end
+            cd = R.caseDef;
+            tauRiseList = logspace(-3, 2, 30);
+            tEnd_i = max(cd.solver.tEnd, 5);
+            nDAF = length(tauRiseList);
+            DAF_vals = zeros(1, nDAF);
+            f1 = R.modal.f1; T1 = 1/max(f1, 0.01);
+            tau_th = R.boley.tau_th;
+            alpha_dyn_vals = tauRiseList / T1;
+            alpha_th_vals = tauRiseList / max(tau_th, eps);
+            % Scan tauRise — each with same base case
+            for i = 1:nDAF
+                cd_i = cd;
+                cd_i.heatFlux.riseTime = tauRiseList(i);
+                cd_i.solver.tEnd = tauRiseList(i) + max(10*T1, 5*tau_th);
+                cd_i.solver.dt = min(cd.solver.dt, min(T1/50, max(tauRiseList(i),0.01)/30));
+                try
+                    Ri = run_tiv_2d_case(cd_i);
+                    if strcmp(Ri.status,'OK'), DAF_vals(i) = Ri.DAF.point; else, DAF_vals(i) = NaN; end
+                catch, DAF_vals(i) = NaN; end
+                if mod(i,5)==0, stL.Text=sprintf('DAF scan %d/%d...',i,nDAF); drawnow; end
             end
+            store.da = struct('alpha_dyn',alpha_dyn_vals,'alpha_th',alpha_th_vals,...
+                'DAF_corner',DAF_vals,'tau_th',tau_th,'f1_FEM',f1);
+            % Plot
+            cla(axDA1);
+            semilogx(axDA1,alpha_dyn_vals,DAF_vals,'b-o','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','b');
+            xlabel(axDA1,'\alpha_{dyn} = \tau_r / T_1'); ylabel(axDA1,'DAF');
+            title(axDA1,sprintf('2D DAF-\\alpha (f1=%.2f Hz, B=%.1f)',f1,R.boley.B_effective),'FontSize',13);
+            grid(axDA1,'on');
+            % Boley info on axDA2
+            cla(axDA2); axis(axDA2,'off'); hold(axDA2,'on');
+            text(axDA2,0.05,0.9,sprintf('f1=%.3f Hz, T1=%.4f s',f1,T1),'FontSize',12);
+            text(axDA2,0.05,0.7,sprintf('tau_{th}=%.4f s, B_{eff}=%.2f',tau_th,R.boley.B_effective),'FontSize',12);
+            text(axDA2,0.05,0.5,sprintf('DAF_{theory}=%.3f',R.boley.DAF_theoretical),'FontSize',12);
+            text(axDA2,0.05,0.3,sprintf('RiseTime scan: %.1e to %.1e s',tauRiseList(1),tauRiseList(end)),'FontSize',11);
             hold(axDA2,'off');
-            % Subplot 3: DAF-α (α_th)
-            safeClear(axDA3);
-            semilogx(axDA3,da.alpha_th,da.DAF_corner,'b-o','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','b');
-            hold(axDA3,'on');
-            semilogx(axDA3,da.alpha_th,da.DAF_max,'k-^','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','k');
-            hold(axDA3,'off'); legend(axDA3,{'DAF_{corner}','DAF_{max}'},'Location','best','FontSize',10);
+            % alpha_th on axDA3
+            cla(axDA3);
+            semilogx(axDA3,alpha_th_vals,DAF_vals,'r-s','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','r');
             xlabel(axDA3,'\alpha_{th} = \tau_r / \tau_{thickness}'); ylabel(axDA3,'DAF');
-            title(axDA3,sprintf('DAF-\\alpha (Thermal) | \\tau_{th}=%.2fs',da.tau_th),'FontSize',12);
-            tg.SelectedTab=t14; stL.Text=sprintf('2D DAF-alpha done. B=%.1f',da.Boley_B);
-        catch ME; stL.Text=['DAF fail: ' ME.message]; end
+            title(axDA3,sprintf('DAF-\\alpha (Thermal) | \\tau_{th}=%.3f s',tau_th),'FontSize',12);
+            grid(axDA3,'on');
+            tg.SelectedTab = t14;
+            stL.Text = sprintf('DAF-alpha done: %d tauRise values scanned', nDAF);
+        catch ME
+            stL.Text = ['DAF fail: ' ME.message];
+            fprintf('[GUI] DAF error: %s\n', ME.getReport);
+        end
     end
 
     function freqEnergyCB(~,~)
         stL.Text='Frequency Energy...'; drawnow;
-        if isempty(store.R), stL.Text='Run first.'; return; end
-        R=store.R;
+        if isempty(store.R), stL.Text='Run first, then Freq Energy.'; return; end
+        R = store.R;
         try
-            sd.t=R.time.t; sd.q_heatFlux=R.heatFlux.q_t; sd.w_center=R.displacement.w_center;
-            sd.w_corner=R.displacement.w_corner; sd.modelType=R.heatFlux.modelType;
-            mp.naturalFrequencies=R.frequency.naturalFreqs;
-            if isempty(mp.naturalFrequencies)||all(isnan(mp.naturalFrequencies))
-                mp.naturalFrequencies=[R.modal.f1,R.modal.f2,R.modal.f3];
-                mp.naturalFrequencies=mp.naturalFrequencies(~isnan(mp.naturalFrequencies));
+            % FFT heat flux spectrum
+            [fq, Pq] = compute_fft_quick(R.heatFluxTimeHistory, R.t_vec(2)-R.t_vec(1));
+            [fw, Pw] = compute_fft_quick(R.dyn.W_total(end,:)*1000, R.t_vec(2)-R.t_vec(1));
+            cla(axFE1); validQ = fq<=min(5,max(fq)*0.5);
+            area(axFE1,fq(validQ),Pq(1:sum(validQ)),'FaceColor',[1 0.7 0.7],'EdgeColor','r');
+            xlabel(axFE1,'Hz'); ylabel(axFE1,'|Q(f)|'); title(axFE1,'Heat Flux Spectrum');
+            cla(axFE2); validW = fw<=min(5,max(fw)*0.5);
+            area(axFE2,fw(validW),Pw(1:sum(validW)),'FaceColor',[0.7 0.85 1],'EdgeColor','b');
+            hold(axFE2,'on');
+            if ~isnan(R.modal.f1)
+                xline(axFE2,R.modal.f1,'r--','LineWidth',1.2);
+                text(axFE2,R.modal.f1*1.05,max(Pw)*0.9,sprintf('f_1=%.2f',R.modal.f1),'Color','r','FontSize',9);
             end
-            mp.dampingRatio=R.modal.dampingRatio;
-            fr=computeFrequencyEnergy2D(sd,mp,struct('deltaF_frac',0.15,'verbose',false));
-            store.freq=fr;
-            safeClear(axFE1); safeClear(axFE2); safeClear(axFE3); safeClear(axFE4);
-            % Subplot 1: heat flux spectrum
-            if ~isempty(fr.spectrum_q)
-                fc=fr.f_axis(fr.f_axis<=min(5,max(fr.f_axis)*0.5)); sc=fr.spectrum_q(1:length(fc));
-                area(axFE1,fc,sc,'FaceColor',[1 0.7 0.7],'EdgeColor','r');
+            hold(axFE2,'off');
+            xlabel(axFE2,'Hz'); ylabel(axFE2,'|W(f)|'); title(axFE2,'Displacement Spectrum');
+            % Modal energy
+            cla(axFE3);
+            if length(R.modal.frequencies) >= 2
+                bar(axFE3,1:min(6,length(R.modal.frequencies)),R.modal.frequencies(1:min(6,end)));
+                xlabel(axFE3,'Mode #'); ylabel(axFE3,'Frequency (Hz)'); title(axFE3,'Modal Frequencies');
+            else
+                text(0.5,0.5,'Insufficient modes','Parent',axFE3,'FontSize',12,'HorizontalAlignment','center');
             end
-            xlabel(axFE1,'Frequency (Hz)'); ylabel(axFE1,'|Q(f)|'); title(axFE1,'Heat Flux Spectrum','FontSize',12);
-            % Subplot 2: displacement spectrum with mode markers
-            if ~isempty(fr.spectrum_wc)
-                fc2=fr.f_axis(fr.f_axis<=min(5,max(fr.f_axis)*0.5)); sc2=fr.spectrum_wc(1:length(fc2));
-                area(axFE2,fc2,sc2,'FaceColor',[0.7 0.85 1],'EdgeColor','b'); hold(axFE2,'on');
-                for j=1:length(fr.naturalFrequencies)
-                    if fr.naturalFrequencies(j)<=max(fc2)
-                        xline(axFE2,fr.naturalFrequencies(j),'r--','LineWidth',1.2);
-                        text(axFE2,fr.naturalFrequencies(j)*1.05,max(sc2)*0.9,sprintf('f_%d',j),'FontSize',9,'Color','r');
-                    end
-                end
-                hold(axFE2,'off');
-            end
-            xlabel(axFE2,'Frequency (Hz)'); ylabel(axFE2,'|W(f)|'); title(axFE2,'Displacement Spectrum','FontSize',12);
-            % Subplot 3: modal energy bars
-            bar(axFE3,1:length(fr.energyRatio_response_near_fi),fr.energyRatio_response_near_fi,'FaceColor',[0.3 0.6 0.9]);
-            xlabel(axFE3,'Mode #'); ylabel(axFE3,'Energy Ratio (%)'); title(axFE3,'Modal Energy','FontSize',12);
-            % Subplot 4: diagnostic text
-            axis(axFE4,'off'); hold(axFE4,'on');
-            text(axFE4,0.05,0.9,sprintf('f1=%.3fHz f2=%.3fHz',fr.naturalFrequencies(1),fr.naturalFrequencies(2)),'FontSize',11);
-            text(axFE4,0.05,0.75,sprintf('E_f1=%.2f%% Eff(1)=%.3f',fr.energyRatio_response_near_fi(1),fr.modalEfficiency(1)),'FontSize',11);
-            text(axFE4,0.05,0.6,'|R(w)| = |Q(w)|*|H_multi(w)|','FontSize',10);
+            cla(axFE4); axis(axFE4,'off'); hold(axFE4,'on');
+            text(axFE4,0.05,0.9,sprintf('f1=%.3f Hz',R.modal.f1),'FontSize',11);
+            text(axFE4,0.05,0.7,sprintf('f_main(FFT)=%.3f Hz',R.frequency.f_main),'FontSize',11);
+            text(axFE4,0.05,0.5,sprintf('DAF=%.3f, B=%.1f',R.DAF.point,R.boley.B_effective),'FontSize',11);
             hold(axFE4,'off');
-            tg.SelectedTab=t15; stL.Text=sprintf('Freq Energy done. E_f1=%.2f%%',fr.energyRatio_response_near_fi(1));
-        catch ME; stL.Text=['Freq fail: ' ME.message]; end
+            tg.SelectedTab = t15;
+            stL.Text = sprintf('Freq Energy done. f1=%.3f Hz', R.modal.f1);
+        catch ME
+            stL.Text = ['Freq fail: ' ME.message];
+            fprintf('[GUI] Freq error: %s\n', ME.getReport);
+        end
+    end
+    function [freq, amp] = compute_fft_quick(signal, dt)
+        nS = length(signal);
+        signal = signal - mean(signal);
+        signal = signal .* hann(nS)';
+        nFFT = max(4096, 2^nextpow2(nS*4));
+        Y = fft(signal, nFFT);
+        P2 = abs(Y/nS); amp = P2(1:floor(nFFT/2)+1); amp(2:end-1) = 2*amp(2:end-1);
+        freq = (1/dt)*(0:floor(nFFT/2))/nFFT;
     end
 
     function fftCB(~,~)
