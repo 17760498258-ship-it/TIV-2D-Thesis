@@ -1,7 +1,8 @@
-%% run_tiv_2d_case.m — 二维板热致振动统一求解入口 (M4 重写)
+%% run_tiv_2d_case.m — 二维板热致振动统一求解入口 (NL-5 重写)
 %  调用链: validate → mesh → thermal_assembly → thermal_transient →
 %          plate_assembly → thermal_load → dynamics → postprocess
 %  主模型: Q4 Mindlin-Reissner 板 + 2.5D 双表面热 FEM
+%  NL-5: 支持 LINEAR_MINDLIN / VON_KARMAN_MINDLIN 分派
 
 function result = run_tiv_2d_case(caseDef)
 fprintf('\n══════════════════════════════════════════════\n');
@@ -20,8 +21,56 @@ if isfield(caseDef,'geometry')
     cd = caseDef;
 else
     cd = convert_legacy_params(caseDef);
-    result.caseDef = cd;
 end
+
+% Normalize legacy material fields (c→cp, k→kx/ky/kz)
+if isfield(cd,'material')
+    if ~isfield(cd.material,'cp') && isfield(cd.material,'c')
+        cd.material.cp = cd.material.c; end
+    if ~isfield(cd.material,'kx') && isfield(cd.material,'k')
+        cd.material.kx = cd.material.k; cd.material.ky = cd.material.k; cd.material.kz = cd.material.k; end
+    if ~isfield(cd,'surface')
+        cd.surface.top.absorptivity = 0.5; cd.surface.top.emissivity = cd.material.epsilon;
+        cd.surface.bottom.absorptivity = 0; cd.surface.bottom.emissivity = cd.material.epsilon;
+    end
+end
+% Normalize legacy geometry fields
+if isfield(cd,'geometry') && ~isfield(cd,'boundary')
+    if isfield(cd.geometry,'BC'), cd.boundary.type = cd.geometry.BC; end
+end
+% Normalize mesh fields (may be under geometry in legacy format)
+if ~isfield(cd,'mesh')
+    if isfield(cd,'geometry')
+        cd.mesh.nx = cd.geometry.nx; cd.mesh.ny = cd.geometry.ny;
+    else
+        cd.mesh.nx = 8; cd.mesh.ny = 4;
+    end
+end
+% Normalize legacy heat flux fields (thermal→heatFlux)
+if isfield(cd,'thermal') && ~isfield(cd,'heatFlux')
+    cd.heatFlux.temporalModel = 'RAMP';
+    if isfield(cd.thermal,'heat_mode')
+        hm = lower(cd.thermal.heat_mode);
+        if contains(hm,'ramp')||contains(hm,'linear'), cd.heatFlux.temporalModel='RAMP';
+        elseif contains(hm,'sin'), cd.heatFlux.temporalModel='SINUSOIDAL';
+        elseif contains(hm,'exp'), cd.heatFlux.temporalModel='EXPONENTIAL';
+        else, cd.heatFlux.temporalModel='STEP'; end
+    end
+    cd.heatFlux.qMax = iif(cd.thermal,'I_max',1400);
+    cd.heatFlux.startTime = 0;
+    cd.heatFlux.riseTime = iif(cd.thermal,'tau_r',8);
+    cd.heatFlux.sunAngleDeg = iif(cd.thermal,'sun_angle',60);
+end
+% Normalize solver fields
+if isfield(cd,'solver') && ~isfield(cd.solver,'radiationModel')
+    cd.solver.radiationModel = 'NONLINEAR_T4';
+    if ~isfield(cd.solver,'tEnd') && isfield(cd.solver,'t_end')
+        cd.solver.tEnd = cd.solver.t_end; end
+end
+if ~isfield(cd,'gravity'), cd.gravity.enabled = false; end
+
+% Update caseDef in result with normalized copy
+result.caseDef = cd;
 
 % 单位审计
 if isfield(cd,'material') && isfield(cd.material,'E')
@@ -35,7 +84,9 @@ end
 
 %% ── [2/8] 网格生成 ───────────────────────────────────────────────────
 fprintf('  [2/8] Mesh generation...\n');
-nx = cd.mesh.nx; ny = cd.mesh.ny;
+if isfield(cd,'mesh'), nx=cd.mesh.nx; ny=cd.mesh.ny;
+elseif isfield(cd,'geometry'), nx=cd.geometry.nx; ny=cd.geometry.ny;
+else, error('run_tiv_2d_case: nx/ny not found in caseDef'); end
 Lx = cd.geometry.Lx; Ly = cd.geometry.Ly; h = cd.geometry.h;
 mesh = build_rectangular_plate_mesh(Lx, Ly, nx, ny, 5);
 result.mesh = mesh;
@@ -71,6 +122,7 @@ cos_factor = max(cosd(sunAngle), 0);
 if strcmp(modelType,'STEP'), tauRise = 0; end
 
 hf_func = @(t) struct('q_solar', heat_flux_value(t, qMax, t0, tauRise, modelType, cos_factor));
+% Note: heat_flux_value now in src/common/ (NL-0.6 standalone)
 
 sol_opts = struct('theta',0.5,'maxNewtonIter',10,'newtonTol',1e-4,...
     'T0',cd.thermal.T0,'verbose',true);
@@ -189,25 +241,43 @@ result.summary = sprintf([...
 
 fprintf('\n%s\n', result.summary);
 fprintf('  Status: %s | Elapsed: %.2f s\n', result.status, t_elapsed);
+
+%% Backward compatibility: old field names for legacy GUI showAll()
+result.time.t = t_vec;
+result.heatFlux.q_t = result.heatFluxTimeHistory;
+result.displacement.w_corner = dyn.W_total(end,:) * 1000;
+result.displacement.w_center = dyn.W_total(ceil(mesh.nNodes/2),:) * 1000;
+result.displacement.w_max = max(abs(dyn.W_total),[],1) * 1000;
+result.displacement.W_field = dyn.W_total;
+result.quasiStatic.qs_corner = mean(dyn.W_total(end,round(nSteps*0.4):end)) * 1000;
+result.DAF.DAF_corner = dyn.DAF_point;
+result.DAF.DAF_center = dyn.DAF_point;
+result.temperature.T_avg = thermal.T_avg;
+result.temperature.T_max = thermal.T_max;
+result.temperature.dT_max = thermal.dT_max;
+result.Boley.B = boley.B_effective;
+result.Boley.tau_th = boley.tau_th;
+result.fft.freq = result.frequency.freq;
+result.fft.P1 = result.frequency.amplitude;
+result.fft.f_main = result.frequency.f_main;
+result.params_used = cd;
+result.mesh.Lx = Lx;
+result.mesh.Ly = Ly;
+result.elapsed_total = result.elapsed;
+result.criterion.regimeID = 0;
+result.criterion.regimeNameCN = 'N/A';
+result.criterion.mainMechanism = '';
+result.criterion.isTIVDominated = 0;
+result.criterion.isQuasiStaticDominated = 0;
+result.criterion.warningMessage = '';
+result.criterion.explanationText = 'Backward compat stub';
+if length(modal.frequencies)>=3, result.frequency.naturalFreqs=modal.frequencies(1:3)';
+else, result.frequency.naturalFreqs=[modal.f1,NaN,NaN]; end
+result.modal.dampingRatio = 0;
+result.energy.energyRatio_response_near_f1 = 0;
 end
 
-%% ── 热流时间函数 ────────────────────────────────────────────────────
-function q = heat_flux_value(t, qMax, t0, tauRise, modelType, cos_factor)
-tau = max(t - t0, 0);
-switch upper(modelType)
-    case 'STEP'
-        q = qMax * (tau >= 0) * cos_factor;
-    case {'LINEAR','RAMP'}
-        q = qMax * min(max(tau/tauRise, 0), 1) * cos_factor;
-    case 'SINUSOIDAL'
-        q = qMax * sin(min(max(tau/tauRise, 0), 1) * pi/2) * cos_factor;
-    case 'EXPONENTIAL'
-        tauC = -tauRise / log(1 - 0.982);
-        q = qMax * (1 - exp(-tau/tauC)) * cos_factor * (tau < tauRise) + qMax * cos_factor * (tau >= tauRise);
-    otherwise
-        q = qMax * min(max(tau/tauRise,0),1) * cos_factor;
-end
-end
+% heat_flux_value moved to src/common/heat_flux_value.m (NL-0.6: STEP t<t0 fix)
 
 %% ── FFT 频谱 ─────────────────────────────────────────────────────────
 function [freq, amp, f_main] = compute_fft_spectrum(signal, dt)

@@ -187,8 +187,8 @@ store=struct('R',[],'da',[],'freq',[]);
         stL.Text='Solving...'; drawnow; tic;
         p=buildP();
         try
-            store.R=performThermalAnalysis2D_Enhanced(p);
-            showAll(store.R);
+            store.R=run_tiv_2d_case(p);
+            showAll_v6(store.R,axO1,axO2,axO3,axFC1,axFC2,axFFT,resTbl,repTxt,tg,t1);
             stL.Text=sprintf('Done. qs=%.1fmm | DAF=%.3f | f1=%.2fHz | t=%.1fs',...
                 store.R.quasiStatic.qs_corner,store.R.DAF.DAF_corner,...
                 store.R.modal.f1,toc);
@@ -217,7 +217,7 @@ store=struct('R',[],'da',[],'freq',[]);
         for im=1:4
             p2=p;p2.thermal.heat_mode=models{im};if im==1,p2.thermal.tau_r=0.01;else,p2.thermal.tau_r=3;end
             p2.solver.t_end=15;
-            try; r2=performThermalAnalysis2D_Enhanced(p2);
+            try; r2=run_tiv_2d_case(p2);
                 plot(axMC1,r2.time.t,r2.displacement.w_corner,'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
                 plot(axMC2,r2.time.t,r2.heatFlux.q_t,'Color',cols{im},'LineStyle',lns{im},'LineWidth',2,'DisplayName',nms{im});
             catch; end
@@ -234,7 +234,7 @@ store=struct('R',[],'da',[],'freq',[]);
         cla(axBC1);hold(axBC1,'on'); fqs=zeros(1,3);
         for ib=1:3
             p2=p;p2.geometry.BC=bcs{ib};p2.geometry.nx=8;p2.geometry.ny=4;p2.solver.t_end=10;
-            try; r2=performThermalAnalysis2D_Enhanced(p2);
+            try; r2=run_tiv_2d_case(p2);
                 nxr=r2.params_used.geometry.nx;nyr=r2.params_used.geometry.ny;
                 nidK=(nyr)*(nxr+1)+nxr+1;
                 plot(axBC1,r2.time.t,r2.displacement.W_field(nidK,:)*1000,'Color',cols{ib},'LineWidth',2,'DisplayName',nms{ib});
@@ -249,8 +249,8 @@ store=struct('R',[],'da',[],'freq',[]);
     function sensCB(~,~)
         stL.Text='Sensitivity...'; drawnow; p=buildP(); p.geometry.nx=8;p.geometry.ny=4;p.solver.t_end=10;
         hVals=[1 2 3 5 8]/1000; aVals=[10 23.6 40 60 80]*1e-6; qsH=zeros(size(hVals)); qsA=zeros(size(aVals));
-        for ih=1:length(hVals),p2=p;p2.geometry.h=hVals(ih);try;r2=performThermalAnalysis2D_Enhanced(p2);qsH(ih)=r2.quasiStatic.qs_corner;catch;end;end
-        for ia=1:length(aVals),p2=p;p2.geometry.h=0.003;p2.material.alpha=aVals(ia);try;r2=performThermalAnalysis2D_Enhanced(p2);qsA(ia)=r2.quasiStatic.qs_corner;catch;end;end
+        for ih=1:length(hVals),p2=p;p2.geometry.h=hVals(ih);try;r2=run_tiv_2d_case(p2);qsH(ih)=r2.quasiStatic.qs_corner;catch;end;end
+        for ia=1:length(aVals),p2=p;p2.geometry.h=0.003;p2.material.alpha=aVals(ia);try;r2=run_tiv_2d_case(p2);qsA(ia)=r2.quasiStatic.qs_corner;catch;end;end
         cla(axSN1);plot(axSN1,hVals*1000,qsH,'b-o','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','b');
         xlabel(axSN1,'h (mm)');ylabel(axSN1,'qs (mm)');title(axSN1,'Effect of Thickness');
         cla(axSN2);plot(axSN2,aVals*1e6,qsA,'r-s','LineWidth',2,'MarkerSize',8,'MarkerFaceColor','r');
