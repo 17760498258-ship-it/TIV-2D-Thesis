@@ -108,7 +108,7 @@ for n = 1:nSteps-1
         % Newton 修正
         dT = stable_linear_solve(A_total, -resid);
         T_guess = T_guess + dT;
-        T_guess = max(min(T_guess, 2000), 1);  % 物理限幅
+        if any(T_guess < 0.5) || any(T_guess > 5000), warning('T out of range [%.1f,%.1f] K at step %d',min(T_guess),max(T_guess),n); end
     end
 
     newton_iters(n+1) = iter;
@@ -118,7 +118,7 @@ for n = 1:nSteps-1
         if options.verbose
             warning('solve_transient_heat_2d: Newton failed at step %d, resid=%.2e', n, resid_norm);
         end
-        T(:, n+1) = T_n;  % 保底: 保持上一步
+        T(:, n+1) = NaN; break;  % P0-1.4: mark FAILED, stop
     else
         T(:, n+1) = T_guess;
     end
@@ -137,7 +137,7 @@ for n = 1:nSteps-1
 
     % 储存能量: ΔE = Σ (C_T·(T_{n+1} - T_n) / dt)
     dT_vec = T(:, n+1) - T_n;
-    energy.E_stored(n+1) = abs(dT_vec' * (C_T * dT_vec)) / dt;
+    P_stored = sum(C_T * dT_vec) / dt; energy.E_stored(n+1) = P_stored * dt;
 
     % 残差
     E_total = energy.E_absorbed(n+1) - energy.E_radiated_top(n+1) ...
