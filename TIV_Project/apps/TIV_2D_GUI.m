@@ -313,54 +313,92 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function dafCB(~,~)
-        stL.Text='DAF-alpha (2D FEM scan)...'; drawnow;
-        if isempty(store.R), stL.Text='Run first, then DAF-alpha.'; return; end
+        stL.Text='DAF-alpha (2D scan)...'; drawnow;
+        if isempty(store.R)
+            stL.Text='Run first, then DAF-alpha.'; return;
+        end
         R = store.R;
         try
             cd = R.caseDef;
-            tauRiseList = logspace(-3, 2, 30);
-            tEnd_i = max(cd.solver.tEnd, 5);
+            f1 = R.modal.f1;
+            T1 = 1 / max(f1, 0.01);
+            tau_th = R.boley.tau_th;
+
+            % Log-spaced tauRise — use 15 points for speed
+            tauRiseList = logspace(log10(max(T1/100, 0.01)), log10(max(50*T1, 5*tau_th)), 15);
             nDAF = length(tauRiseList);
             DAF_vals = zeros(1, nDAF);
-            f1 = R.modal.f1; T1 = 1/max(f1, 0.01);
-            tau_th = R.boley.tau_th;
-            alpha_dyn_vals = tauRiseList / T1;
-            alpha_th_vals = tauRiseList / max(tau_th, eps);
-            % Scan tauRise — each with same base case
+            err_msgs = cell(1, nDAF);
+
+            fprintf('[GUI] DAF scan: f1=%.3f Hz, T1=%.4f s, tau_th=%.4f s, %d points\n', f1, T1, tau_th, nDAF);
+
             for i = 1:nDAF
                 cd_i = cd;
                 cd_i.heatFlux.riseTime = tauRiseList(i);
-                cd_i.solver.tEnd = tauRiseList(i) + max(10*T1, 5*tau_th);
-                cd_i.solver.dt = min(cd.solver.dt, min(T1/50, max(tauRiseList(i),0.01)/30));
+                cd_i.heatFlux.temporalModel = 'RAMP';  % Ramp for DAF scan
+                % tEnd: riseTime + 5*T1 to capture response (reduced from 10 for speed)
+                cd_i.solver.tEnd = tauRiseList(i) + max(5*T1, 3*tau_th);
+                % dt: resolve rise with at least 10 steps, lower bound T1/100
+                cd_i.solver.dt = max(min(cd.solver.dt, min(T1/30, tauRiseList(i)/10)), T1/150);
+
                 try
                     Ri = run_tiv_2d_case(cd_i);
-                    if strcmp(Ri.status,'OK'), DAF_vals(i) = Ri.DAF.point; else, DAF_vals(i) = NaN; end
-                catch, DAF_vals(i) = NaN; end
-                if mod(i,5)==0, stL.Text=sprintf('DAF scan %d/%d...',i,nDAF); drawnow; end
+                    if strcmp(Ri.status,'OK')
+                        DAF_vals(i) = Ri.DAF.point;
+                    else
+                        DAF_vals(i) = NaN;
+                        err_msgs{i} = sprintf('FAILED: %s', strjoin(Ri.failures,'; '));
+                    end
+                catch ME
+                    DAF_vals(i) = NaN;
+                    err_msgs{i} = ME.message;
+                end
+                stL.Text = sprintf('DAF scan %d/%d (tau_r=%.2e s)...', i, nDAF, tauRiseList(i));
+                drawnow;
             end
+
+            alpha_dyn_vals = tauRiseList / T1;
+            alpha_th_vals  = tauRiseList / max(tau_th, eps);
+            valid_pts = ~isnan(DAF_vals);
+
             store.da = struct('alpha_dyn',alpha_dyn_vals,'alpha_th',alpha_th_vals,...
-                'DAF_corner',DAF_vals,'tau_th',tau_th,'f1_FEM',f1);
-            % Plot
+                'DAF_corner',DAF_vals,'tau_th',tau_th,'f1_FEM',f1,'valid',valid_pts);
+
+            % Subplot 1: DAF vs alpha_dyn
             cla(axDA1);
-            semilogx(axDA1,alpha_dyn_vals,DAF_vals,'b-o','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','b');
-            xlabel(axDA1,'\alpha_{dyn} = \tau_r / T_1'); ylabel(axDA1,'DAF');
-            title(axDA1,sprintf('2D DAF-\\alpha (f1=%.2f Hz, B=%.1f)',f1,R.boley.B_effective),'FontSize',13);
+            if any(valid_pts)
+                semilogx(axDA1,alpha_dyn_vals(valid_pts),DAF_vals(valid_pts),...
+                    'b-o','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','b');
+            end
+            xlabel(axDA1,'\alpha_{dyn} = \tau_r / T_1'); ylabel(axDA1,'DAF_{point}');
+            title(axDA1,sprintf('2D DAF-\\alpha (f1=%.2f Hz, B_{eff}=%.1f)',f1,R.boley.B_effective),'FontSize',13);
             grid(axDA1,'on');
-            % Boley info on axDA2
+
+            % Subplot 2: diagnostic text
             cla(axDA2); axis(axDA2,'off'); hold(axDA2,'on');
-            text(axDA2,0.05,0.9,sprintf('f1=%.3f Hz, T1=%.4f s',f1,T1),'FontSize',12);
-            text(axDA2,0.05,0.7,sprintf('tau_{th}=%.4f s, B_{eff}=%.2f',tau_th,R.boley.B_effective),'FontSize',12);
-            text(axDA2,0.05,0.5,sprintf('DAF_{theory}=%.3f',R.boley.DAF_theoretical),'FontSize',12);
-            text(axDA2,0.05,0.3,sprintf('RiseTime scan: %.1e to %.1e s',tauRiseList(1),tauRiseList(end)),'FontSize',11);
+            text(axDA2,0.05,0.95,sprintf('f1 = %.3f Hz, T1 = %.4f s',f1,T1),'FontSize',11);
+            text(axDA2,0.05,0.80,sprintf('tau_{th} = %.4f s',tau_th),'FontSize',11);
+            text(axDA2,0.05,0.65,sprintf('B_{eff} = %.2f, DAF_{theory} = %.3f',R.boley.B_effective,R.boley.DAF_theoretical),'FontSize',11);
+            text(axDA2,0.05,0.50,sprintf('DAF_{point} = %.3f (from Run)',R.DAF.point),'FontSize',11);
+            text(axDA2,0.05,0.35,sprintf('Scanned: %d tauRise, %d valid',nDAF,sum(valid_pts)),'FontSize',11);
+            failed_idx = find(~valid_pts);
+            if ~isempty(failed_idx)
+                text(axDA2,0.05,0.20,sprintf('%d failed points',length(failed_idx)),'FontSize',10,'Color','r');
+            end
             hold(axDA2,'off');
-            % alpha_th on axDA3
+
+            % Subplot 3: DAF vs alpha_th
             cla(axDA3);
-            semilogx(axDA3,alpha_th_vals,DAF_vals,'r-s','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','r');
-            xlabel(axDA3,'\alpha_{th} = \tau_r / \tau_{thickness}'); ylabel(axDA3,'DAF');
-            title(axDA3,sprintf('DAF-\\alpha (Thermal) | \\tau_{th}=%.3f s',tau_th),'FontSize',12);
+            if any(valid_pts)
+                semilogx(axDA3,alpha_th_vals(valid_pts),DAF_vals(valid_pts),...
+                    'r-s','LineWidth',2,'MarkerSize',6,'MarkerFaceColor','r');
+            end
+            xlabel(axDA3,'\alpha_{th} = \tau_r / \tau_{thickness}'); ylabel(axDA3,'DAF_{point}');
+            title(axDA3,sprintf('DAF-\\alpha (Thermal) | \\tau_{th}=%.4f s',tau_th),'FontSize',12);
             grid(axDA3,'on');
+
             tg.SelectedTab = t14;
-            stL.Text = sprintf('DAF-alpha done: %d tauRise values scanned', nDAF);
+            stL.Text = sprintf('DAF-alpha done: %d/%d valid points', sum(valid_pts), nDAF);
         catch ME
             stL.Text = ['DAF fail: ' ME.message];
             fprintf('[GUI] DAF error: %s\n', ME.getReport);
