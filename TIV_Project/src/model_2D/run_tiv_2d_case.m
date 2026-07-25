@@ -239,8 +239,12 @@ result.summary = sprintf([...
     thermal.T_max, thermal.dT_max, ...
     thermal.maxEnergyResidual, dyn.identity_residual_max, t_elapsed);
 
+% P0 provenance
+result.provenance.thermalAssemblyFile    = which('assemble_thermal_2d');
+result.provenance.radiationAssemblyMethod = 'Q4_CONSISTENT_GAUSS_2X2';
+result.provenance.codeVersion            = 'v5.1_P0_CLOSURE';
 fprintf('\n%s\n', result.summary);
-fprintf('  Status: %s | Elapsed: %.2f s\n', result.status, t_elapsed);
+fprintf('  Status: %s | Elapsed: %.2f s | Radiation: %s\n', result.status, t_elapsed, result.provenance.radiationAssemblyMethod);
 
 %% Backward compatibility: old field names for legacy GUI showAll()
 result.time.t = t_vec;

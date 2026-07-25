@@ -25,6 +25,8 @@ nNodes = mesh.nNodes;
 R_rad = zeros(nNodes, 1);
 J_rad = sparse(nNodes, nNodes);
 P_rad = 0;
+totalArea = 0;
+audit = struct();
 
 gp = [-1/sqrt(3), 1/sqrt(3)];
 wp = [1, 1];
@@ -60,8 +62,17 @@ for eid = 1:mesh.nElem
 
         % Total radiated power
         P_rad = P_rad + q_rad_gp * dA;
+        totalArea = totalArea + dA;
     end; end
 end
+
+% P0 audit
+expectedArea = mesh.dx * mesh.dy * mesh.nElem;
+audit.integratedArea    = totalArea;
+audit.expectedArea      = expectedArea;
+audit.relativeAreaError = abs(totalArea - expectedArea) / expectedArea;
+audit.minGaussTemperature = min(T_surface);
+audit.maxGaussTemperature = max(T_surface);
 end
 
 function [N, dN_dxi, dN_deta] = q4_rad_shape(xi, eta)

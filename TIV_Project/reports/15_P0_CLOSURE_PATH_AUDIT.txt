@@ -1,0 +1,25 @@
+P0 CLOSURE PATH AUDIT
+Date: 25-Jul-2026 20:22:52
+MATLAB: 24.1.0.2537033 (R2024a)
+
+
+TIV_2D_GUI:
+  D:\CC——matlab\TIV_manuscript_Code\TIV_Project\apps\TIV_2D_GUI.m
+
+assemble_thermal_2d:
+  D:\CC——matlab\TIV_manuscript_Code\TIV_Project\src\model_2D\thermal\assemble_thermal_2d.m
+
+solve_transient_heat_2d:
+  D:\CC——matlab\TIV_manuscript_Code\TIV_Project\src\model_2D\thermal\solve_transient_heat_2d.m
+
+assemble_surface_radiation_q4:
+  D:\CC——matlab\TIV_manuscript_Code\TIV_Project\src\model_2D\thermal\assemble_surface_radiation_q4.m
+
+run_tiv_2d_case:
+  D:\CC——matlab\TIV_manuscript_Code\TIV_Project\src\model_2D\run_tiv_2d_case.m
+
+
+ACTIVE RADIATION METHOD:
+  assemble_thermal_2d: radiation_q4_nonlinear → assemble_surface_radiation_q4
+  solve_transient_heat_2d: radiation_jacobian_q4 → assemble_surface_radiation_q4
+  NO dx*dy per-node radiation in active path
