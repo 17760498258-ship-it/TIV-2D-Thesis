@@ -634,7 +634,14 @@ store=struct('R',[],'da',[],'freq',[]);
         p.material.epsilon=epE.Value; p.material.zeta=zE.Value;
         p.thermal.heat_mode=hfD.Value; p.thermal.I_max=imE.Value;
         p.thermal.tau_r=trE.Value; p.thermal.sun_angle=saE.Value; p.thermal.T0=t0E.Value;
+        p.thermal.T_ref=t0E.Value; p.thermal.T_space=4;
+        p.thermal.T_initial=t0E.Value;
+        p.surface.top.absorptivity=0.5; p.surface.top.emissivity=epE.Value;
+        p.surface.bottom.absorptivity=0; p.surface.bottom.emissivity=epE.Value;
         p.solver.dt=dtE.Value; p.solver.t_end=teE.Value; p.solver.coupled=cpC.Value;
+        p.damping.zeta=zE.Value; p.damping.model='RAYLEIGH_MASS_PROPORTIONAL';
+        p.gravity.enabled=grC.Value;
+        if grC.Value, p.gravity.g_value=9.81; else, p.gravity.g_value=0; end
     end
 end
 
