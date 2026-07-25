@@ -8,7 +8,7 @@
 %
 %  Theory: Lewis et al. "Fundamentals of FEM for Heat & Fluid Flow" (2004)
 
-function [R_rad, J_rad, P_rad] = assemble_surface_radiation_q4(mesh, T_surface, emissivity, sigmaSB, T_space)
+function [R_rad, J_rad, P_rad, audit] = assemble_surface_radiation_q4(mesh, T_surface, emissivity, sigmaSB, T_space)
 % assemble_surface_radiation_q4 — Consistent Q4 surface radiation assembly
 %
 %  mesh        — from build_rectangular_plate_mesh
