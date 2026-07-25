@@ -38,7 +38,7 @@ addSec(LG,r,'── Geometry / 几何 ──',[0 0.3 0.6]); r=r+1;
 [~,hE] =addRow(LG,r,'h (mm):',5.0,[1e-2 50]); r=r+1;
 [~,nxE]=addRow(LG,r,'nx:',10,[2 50]); r=r+1;
 [~,nyE]=addRow(LG,r,'ny:',5,[2 50]); r=r+1;
-geoInf=uilabel(LG,'Text','A=2.00 m² | AR=2.0 | elem=50 | DOF=198','FontSize',9,'FontColor',[0.3 0.5 0.6]);
+geoInf=uilabel(LG,'Text','A=0.50 m² | AR=2.0 | elem=50 | DOF=330','FontSize',9,'FontColor',[0.3 0.5 0.6]);
 geoInf.Layout.Row=r; r=r+1;
 
 % --- Material (绿) ---
@@ -47,7 +47,7 @@ addSec(LG,r,'── Material / 力学 ──',[0 0.5 0.2]); r=r+1;
 [~,rE] =addRow(LG,r,'ρ (kg/m³):',1800,[10 20000]); r=r+1;
 [~,nE] =addRow(LG,r,'ν:',0.3,[0 0.5]); r=r+1;
 [~,zE] =addRow(LG,r,'ζ:',0.03,[0 0.5]); r=r+1;
-matInf=uilabel(LG,'Text','D=52.4 N·m | G=26.3 GPa','FontSize',9,'FontColor',[0.3 0.5 0.6]);
+matInf=uilabel(LG,'Text','D=91.6 N·m | G=3.08 GPa','FontSize',9,'FontColor',[0.3 0.5 0.6]);
 matInf.Layout.Row=r; r=r+1;
 
 % --- Thermal (红) ---
@@ -202,6 +202,7 @@ store=struct('R',[],'da',[],'freq',[]);
     end
 
     function prevCB(~,~)
+        updateDerivedDisplay();
         p = buildP();
         h = p.geometry.h; E = p.material.E; nu = p.material.nu; rho = p.material.rho;
         Dv = E*h^3/(12*(1-nu^2));
@@ -212,6 +213,18 @@ store=struct('R',[],'da',[],'freq',[]);
         B0 = 2*pi*f1e*tau_th;
         repTxt.Value = {sprintf('f1(est)=%.3f Hz, tau_th=%.4f s, B0=%.2f, DAF(est)=%.3f',f1e,tau_th,B0,1+1/sqrt(1+B0^2))};
         stL.Text = sprintf('Preview: f1=%.3f Hz, B0=%.2f', f1e, B0);
+    end
+
+    function updateDerivedDisplay()
+        % P0-7 fix: dynamic derived parameter display
+        Lx = LxE.Value; Ly = LyE.Value; h_mm = hE.Value; h = h_mm / 1000;
+        nx = round(nxE.Value); ny = round(nyE.Value);
+        A = Lx * Ly; nElem = nx * ny; nNodes = (nx+1)*(ny+1); nDOF = 5*nNodes;
+        E_val = EE.Value * 1e9; nu = nE.Value;
+        G_val = E_val / (2*(1+nu));
+        D_val = E_val * h^3 / (12*(1-nu^2));
+        geoInf.Text = sprintf('A=%.2f m\\^2 | AR=%.1f | nElem=%d | nDOF=%d', A, Lx/max(Ly,eps), nElem, nDOF);
+        matInf.Text = sprintf('D=%.1f N\\cdotm | G=%.2f GPa', D_val, G_val/1e9);
     end
 
     function multiCB(~,~)
