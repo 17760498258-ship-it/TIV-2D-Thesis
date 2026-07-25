@@ -1,0 +1,9 @@
+%% newmark_solver.m — Newmark-β 兼容包装器
+%  已拆分为: newmark_step.m / newmark_full.m / stable_linear_solve.m
+%  本文件仅提供迁移提示
+function newmark_solver()
+    error(['newmark_solver: 已拆分为独立文件。请使用:\n' ...
+           '  newmark_step(K_eff,M,C,P,dt,u,v,a)\n' ...
+           '  newmark_full(K,K_eff,M,C,P,dt,nSteps,U0)\n' ...
+           '  stable_linear_solve(A,b)']);
+end

@@ -1,0 +1,48 @@
+TIV_2D Refactor — Test Summary
+Generated: 2026-07-22
+MATLAB: R2024a (24.1.0.2537033)
+Branch: refactor/2d-mindlin-core
+
+═══════════════════════════════════════
+  M1: Mindlin Plate Element
+═══════════════════════════════════════
+
+[PASS] test_mindlin_static_ssss
+  Description: SSSS square plate uniform load vs Navier series
+  Mesh: 24×24, DOF: 2807
+  Reference: w_center = 0.00406235·q0·Lx⁴/D = 0.620565 mm
+  FEM: w_center = 0.621006 mm
+  Error: 0.071% (< 2% threshold)
+  K symmetry: ‖K-K'‖/‖K‖ = 3.28e-17
+
+[PASS] test_mindlin_modes_ssss
+  Description: SSSS square plate natural frequencies vs Kirchhoff theory
+  Mesh: 24×24
+  Reference: ω_mn = π²√(D/ρh)·[(m/Lx)²+(n/Ly)²]
+  f1=48.917 Hz, f2=f3=122.293 Hz, f4=195.670 Hz
+  Max frequency error: 0.524% (< 2% threshold)
+
+═══════════════════════════════════════
+  M2: Thermal FEM
+═══════════════════════════════════════
+
+[PASS] test_heat_transient_through_thickness
+  Description: Through-thickness transient conduction (aluminum)
+  τ_th = ρ·cp·(h/2)²/kz = 0.00513 s
+  ΔT(t=τ_th)/ΔT_ss = 0.623 (theory: 0.632, 1-1/e)
+  Steady-state ΔT error within 10%
+
+═══════════════════════════════════════
+  M3: Thermal Load Coupling
+═══════════════════════════════════════
+
+[PASS] test_uniform_free_thermal_expansion
+  Description: Uniform ΔT=100K, cantilever plate
+  Characteristic thermal expansion: 2.36e-3 m
+  Max spurious transverse deflection: 4.76e-13 m
+  Ratio: 2.02e-10 (< 1e-6 threshold)
+  Conclusion: No spurious bending from uniform heating
+
+═══════════════════════════════════════
+  Overall: 4/4 TESTS PASS
+═══════════════════════════════════════

@@ -1,0 +1,21 @@
+ENVIRONMENT AND PATH AUDIT
+Date: 25-Jul-2026 14:03:22
+MATLAB: 24.1.0.2537033 (R2024a)
+OS: PCWIN64
+Project: D:\CC——matlab\TIV_manuscript_Code\TIV_Project
+
+--- TIV_2D_GUI ---
+
+--- run_tiv_2d_case ---
+
+--- solve_plate_transient ---
+
+--- solve_plate_modes ---
+
+--- showAll_v6 ---
+
+--- compute_heat_flux_profile ---
+
+--- material_database ---
+
+--- orbit_presets ---

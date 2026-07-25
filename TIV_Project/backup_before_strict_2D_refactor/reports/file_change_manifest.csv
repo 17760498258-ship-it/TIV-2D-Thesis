@@ -1,0 +1,28 @@
+File,Action,Reason,TheorySource,Test,Status
+M0_PROJECT_CLEANUP,,,,
+apps/ThermalResponseAnalysisSystem_v25.m,Modified,Function v22→v25 + path fix + eval→parse_numeric_vector3,M0 user spec,Manual,Verified
+src/common/newmark_solver.m,Split,One file had 3 functions with wrong filename,MATLAB convention,which audit,Verified
+src/common/newmark_step.m,New,Split from newmark_solver.m,Newmark (1959),which audit,Verified
+src/common/newmark_full.m,New,Split from newmark_solver.m,Newmark (1959),which audit,Verified
+src/common/stable_linear_solve.m,New,Split from newmark_solver (stable_solve),Bathe (1996),which audit,Verified
+src/common/stable_solve.m,New,Alias to stable_linear_solve for backward compat,,which audit,Verified
+src/common/parse_numeric_vector3.m,New,Safe vector input (replaces eval),,M0 user spec,Untested
+src/model_2D/run_tiv_2d_case.m,Modified,Function renamed solve_2D_TIV_response→run_tiv_2d_case,MATLAB convention,which audit,Verified
+src/model_2D/plate/assemble_plate_system.m,Rewritten,5 DOF/node Mindlin assembly from old ACM (12 DOF),Hughes (1987),test_mindlin_static_ssss,Verified
+src/model_2D/plate/element_mindlin_q4.m,Rewritten,Q4 Mindlin-Reissner element (Km+Kb+Ks, SRI),Zienkiewicz vol.2 (2005),test_mindlin_static_ssss,Verified
+src/model_2D/plate/element_mass_plate_q4.m,Rewritten,Delegate to element_mindlin_q4,,test_mindlin_modes_ssss,Verified
+src/model_2D/thermal/compute_2D_thermal_load.m,Modified,Function renamed plate_heat_flux→compute_2D_thermal_load,MATLAB convention,which audit,Verified
+src/common/stable_linear_solve.m,Modified,Fixed sparse pinv compatibility,,test_mindlin_static_ssss,Verified
+legacy/,New,Archived old grillage solver and ACM-based modules,M0 user spec,,Done
+M1_MINDLIN_PLATE,,,,
+tests/test_mindlin_static_ssss.m,New,SSSS square plate static (Navier reference),Timoshenko (1959),MATLAB R2024a,PASS err=0.071%
+tests/test_mindlin_modes_ssss.m,New,SSSS square plate modal (Kirchhoff reference),Leissa (1973),MATLAB R2024a,PASS err=0.524%
+M2_THERMAL_PENDING,,,,
+src/model_2D/thermal/element_heat_q4.m,STUB,Q4 thermal element not yet implemented,,,Pending
+src/model_2D/thermal/assemble_thermal_2d.m,STUB,2D thermal assembly not yet implemented,,,Pending
+M3_THERMAL_LOAD_PENDING,,,,
+src/model_2D/coupling/computeThermalStress2D.m,EXISTS,Old grillage-based thermal stress (needs rewrite),,test_thermal_load_self_equilibrium,Not run
+M4_DYNAMICS_PENDING,,,,
+src/model_2D/thermal/solve_transient_heat_2d.m,EXISTS,Old lumped-capacity solver (needs FEM rewrite),,,Not rewritten
+M5_GUI_PENDING,,,,
+apps/TIV_2D_GUI.m,EXISTS,v5.2 already patched for path (needs run_tiv_2d_case integration),,,Not integrated
