@@ -1,6 +1,8 @@
-# TIV_2D Final Acceptance Report v5.1
+# SUPERSEDED — CORE P0 UNRESOLVED — NOT ACCEPTED
 
-**Date**: 2026-07-24 | **MATLAB**: R2024a | **Tests**: 6/6 PASS
+**Original Date**: 2026-07-24 | **Superseded**: 2026-07-24
+**Reason**: P0 radiation (dx*dy per-node), P1 hardcoded absorptivity/Tspace unresolved.
+**Replaced by**: reports/21_FINAL_ACCEPTANCE_AFTER_P0_CLOSURE.md (pending)
 
 ## 1. 温度场
 

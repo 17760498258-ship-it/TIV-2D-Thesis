@@ -91,7 +91,7 @@ for n = 1:nSteps-1
         R_eff  = theta * R_val + (1-theta) * R_func(T_n);
 
         % Jacobian of radiation: dR/dT (对角, 每节点 4·ε·σ·T³·A)
-        J_rad = radiation_jacobian(T_guess, thermal_sys.rad_params, thermal_sys.A_node);
+        J_rad = radiation_jacobian_q4(T_guess, thermal_sys.rad_params);
 
         % 总 Jacobian: A_lhs + θ·J_rad
         A_total = A_lhs + theta * J_rad;
@@ -182,26 +182,16 @@ if options.verbose
 end
 end
 
-%% ── 辐射 Jacobian ────────────────────────────────────────────────────
-function J_rad = radiation_jacobian(T, rad_params, A_node)
+%% ── Q4 radiation Jacobian (P0 FIX: consistent surface integral) ────────
+function J_rad = radiation_jacobian_q4(T, rad_params)
 nDOF = length(T);
 J_rad = sparse(nDOF, nDOF);
-
-if strcmp(rad_params.model, 'LINEARIZED')
-    return;  % 已在 K_T 中
-end
-
-sigma_SB = rad_params.sigma_SB;
-eps_top  = rad_params.eps_top;
-eps_bot  = rad_params.eps_bot;
-nNodes   = rad_params.nNodes;
-
-for i = 1:nNodes
-    dof_top = 2*(i-1) + 1;
-    dof_bot = 2*(i-1) + 2;
-    Tt = max(T(dof_top), 1);
-    Tb = max(T(dof_bot), 1);
-    J_rad(dof_top, dof_top) = 4 * eps_top * sigma_SB * Tt^3 * A_node;
-    J_rad(dof_bot, dof_bot) = 4 * eps_bot * sigma_SB * Tb^3 * A_node;
-end
+if strcmp(rad_params.model, 'LINEARIZED'), return; end
+nNodes = rad_params.nNodes;
+T_top = T(1:2:end);
+T_bot = T(2:2:end);
+[~, J_top, ~] = assemble_surface_radiation_q4(rad_params.mesh, T_top, rad_params.eps_top, rad_params.sigma_SB, rad_params.T_space);
+[~, J_bot, ~] = assemble_surface_radiation_q4(rad_params.mesh, T_bot, rad_params.eps_bot, rad_params.sigma_SB, rad_params.T_space);
+J_rad(1:2:end, 1:2:end) = J_top;
+J_rad(2:2:end, 2:2:end) = J_bot;
 end

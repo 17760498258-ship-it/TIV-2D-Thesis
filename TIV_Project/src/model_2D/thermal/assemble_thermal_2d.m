@@ -75,41 +75,22 @@ for eid = 1:nElem
     Q_abs(edof) = Q_abs(edof) + F_e;
 end
 
-%% ── 辐射向量 ─────────────────────────────────────────────────────────
+%% ── 辐射向量 (P0 FIX: Q4 consistent surface integral) ─────────────────
 sigma_SB = 5.67e-8;
 T_space  = options.T_space;
-
-% 存储辐射参数供函数句柄使用
 rad_params.eps_top     = eps_top;
 rad_params.eps_bot     = eps_bot;
 rad_params.sigma_SB    = sigma_SB;
 rad_params.T_space     = T_space;
 rad_params.nNodes      = nNodes;
 rad_params.model       = options.radiationModel;
-
-% 面积 (每节点控制面积, 用于集总辐射)
-A_node = mesh.dx * mesh.dy;
+rad_params.mesh        = mesh;  % Store for Q4 integral
 
 if strcmp(options.radiationModel, 'LINEARIZED')
-    T_ref = options.T_ref;
-    h_rad_top = 4 * eps_top * sigma_SB * T_ref^3;
-    h_rad_bot = 4 * eps_bot * sigma_SB * T_ref^3;
-
-    R_rad_func = @(T) radiation_linear(T, h_rad_top, h_rad_bot, ...
-        T_space, A_node, nNodes);
-
-    % 将线性辐射加入 K_T (h_rad * A_node 加到对角线)
-    for i = 1:nNodes
-        dof_top = 2*(i-1) + 1;
-        dof_bot = 2*(i-1) + 2;
-        K_T(dof_top, dof_top) = K_T(dof_top, dof_top) + h_rad_top * A_node;
-        K_T(dof_bot, dof_bot) = K_T(dof_bot, dof_bot) + h_rad_bot * A_node;
-        % 常数部分加入 Q_abs
-        Q_abs(dof_top) = Q_abs(dof_top) + h_rad_top * T_space * A_node;
-        Q_abs(dof_bot) = Q_abs(dof_bot) + h_rad_bot * T_space * A_node;
-    end
+    error('LINEARIZED radiation removed in P0 fix. Use NONLINEAR_T4 with assemble_surface_radiation_q4.');
 else
-    R_rad_func = @(T) radiation_nonlinear_t4(T, rad_params, A_node);
+    % P0: Use Q4 consistent surface integral (NO dx*dy per-node)
+    R_rad_func = @(T) radiation_q4_nonlinear(T, rad_params);
 end
 
 %% ── 打包输出 ─────────────────────────────────────────────────────────
@@ -120,33 +101,18 @@ thermal_sys.Q_abs       = Q_abs;
 thermal_sys.R_rad_func  = R_rad_func;
 thermal_sys.nThermalDOF = nThermalDOF;
 thermal_sys.rad_params  = rad_params;
-thermal_sys.A_node      = A_node;
-
-fprintf('  [assemble_thermal_2d] %d elem, %d thermal DOF | radiation: %s\n', ...
-    nElem, nThermalDOF, options.radiationModel);
+fprintf('  [assemble_thermal_2d] %d elem, %d thermal DOF | radiation: Q4_GAUSS_2X2\n', ...
+    nElem, nThermalDOF);
 end
 
-%% ── 线性辐射 ─────────────────────────────────────────────────────────
-function R = radiation_linear(T, h_rad_top, h_rad_bot, T_space, A_node, nNodes)
-R = zeros(2*nNodes, 1);
-for i = 1:nNodes
-    dof_top = 2*(i-1) + 1;
-    dof_bot = 2*(i-1) + 2;
-    R(dof_top) = h_rad_top * A_node * (T(dof_top) - T_space);
-    R(dof_bot) = h_rad_bot * A_node * (T(dof_bot) - T_space);
-end
-end
-
-%% ── 非线性 T⁴ 辐射 ───────────────────────────────────────────────────
-function R = radiation_nonlinear_t4(T, p, A_node)
+%% ── Q4 nonlinear radiation (P0 FIX: consistent surface integral) ─────────
+function R = radiation_q4_nonlinear(T, p)
 nNodes = p.nNodes;
 R = zeros(2*nNodes, 1);
-for i = 1:nNodes
-    dof_top = 2*(i-1) + 1;
-    dof_bot = 2*(i-1) + 2;
-    Tt = max(T(dof_top), 1);
-    Tb = max(T(dof_bot), 1);
-    R(dof_top) = p.eps_top * p.sigma_SB * A_node * (Tt^4 - p.T_space^4);
-    R(dof_bot) = p.eps_bot * p.sigma_SB * A_node * (Tb^4 - p.T_space^4);
-end
+T_top = T(1:2:end);
+T_bot = T(2:2:end);
+[R_top, ~, ~] = assemble_surface_radiation_q4(p.mesh, T_top, p.eps_top, p.sigma_SB, p.T_space);
+[R_bot, ~, ~] = assemble_surface_radiation_q4(p.mesh, T_bot, p.eps_bot, p.sigma_SB, p.T_space);
+R(1:2:end) = R_top;
+R(2:2:end) = R_bot;
 end
