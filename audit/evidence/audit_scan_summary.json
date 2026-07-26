@@ -1,0 +1,2642 @@
+{
+  "generated_utc": "2026-07-26T06:30:06.318702+00:00",
+  "python": "3.12.13 (main, Mar  3 2026, 15:01:35) [MSC v.1944 64 bit (AMD64)]",
+  "project": {
+    "root": "D:\\CC——matlab\\TIV_manuscript_Code",
+    "inventory_total": 3271,
+    "extension_counts": {
+      ".csv": 317,
+      ".docx": 21,
+      ".json": 16,
+      ".m": 2274,
+      ".mat": 50,
+      ".md": 196,
+      ".pdf": 178,
+      ".txt": 214,
+      ".xlsx": 5
+    },
+    "extension_bytes": {
+      ".csv": 24358463,
+      ".docx": 18743369,
+      ".json": 26667,
+      ".m": 41594693,
+      ".mat": 14245646,
+      ".md": 1400871,
+      ".pdf": 10842364,
+      ".txt": 7579613,
+      ".xlsx": 54074
+    },
+    "m_file_count": 2274,
+    "active_m_file_count": 727,
+    "duplicate_function_count": 108,
+    "duplicate_basename_count": 116,
+    "duplicate_functions": {
+      "iif": [
+        "2D_code_review_results\\generate_all_figures.m",
+        "run_validation_v2.m",
+        "tests\\diagnose_2D_backend.m"
+      ],
+      "plate_solver_2D_robust": [
+        "2D_plate_improvement_results\\plate_solver_2D_robust.m",
+        "src\\model_2D\\plate_solver_2D_robust.m",
+        "TIV_Project\\src\\model_2D\\plate_solver_2D_robust.m"
+      ],
+      "TIV_2D_GUI": [
+        "apps\\TIV_2D_GUI.m",
+        "TIV_Project\\apps\\TIV_2D_GUI.m",
+        "TIV_Project\\apps\\TIV_2D_GUI_original.m"
+      ],
+      "myok": [
+        "examples\\run_2D_TIV_optimized.m",
+        "run_2D_TIV_optimized.m",
+        "test_performThermalAnalysis2D_Enhanced.m",
+        "tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "TIV_Project\\examples\\isotropic_square_plate\\run_2D_TIV_optimized.m",
+        "TIV_Project\\tests\\test_performThermalAnalysis2D_Enhanced.m"
+      ],
+      "classify_amplitude_regime_v24": [
+        "matlab_code\\classify_amplitude_regime_v24.m",
+        "matlab_code\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\classify_amplitude_regime_v24.m"
+      ],
+      "composite_material_database_v24": [
+        "matlab_code\\composite_material_database_v24.m",
+        "matlab_code\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\composite_material_database_v24.m"
+      ],
+      "compute_boley_sensitivity_v23": [
+        "matlab_code\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_boley_sensitivity_v23.m"
+      ],
+      "compute_composite_clt_v24": [
+        "matlab_code\\compute_composite_clt_v24.m",
+        "matlab_code\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_composite_clt_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\compute_composite_clt_v24.m"
+      ],
+      "compute_effective_boley_analytical": [
+        "matlab_code\\compute_effective_boley_analytical.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_effective_boley_analytical.m",
+        "src\\common\\compute_effective_boley_analytical.m"
+      ],
+      "compute_escape_analysis_v23": [
+        "matlab_code\\compute_escape_analysis_v23.m",
+        "matlab_code\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_compute_escape_analysis_v23.m"
+      ],
+      "compute_gravity_correction_v24": [
+        "matlab_code\\compute_gravity_correction_v24.m",
+        "matlab_code\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_gravity_correction_v24.m"
+      ],
+      "compute_heat_flux_profile": [
+        "matlab_code\\compute_heat_flux_profile.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_heat_flux_profile.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_heat_flux_profile.m",
+        "src\\common\\compute_heat_flux_profile.m",
+        "src\\common\\thermal_load_model.m",
+        "TIV_Project\\src\\common\\compute_heat_flux_profile.m"
+      ],
+      "compute_heat_flux_profile_v25": [
+        "matlab_code\\compute_heat_flux_profile_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_heat_flux_profile_v25.m"
+      ],
+      "compute_hub_beam_frequency": [
+        "matlab_code\\compute_hub_beam_frequency.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_hub_beam_frequency.m"
+      ],
+      "compute_hub_beam_v24": [
+        "matlab_code\\compute_hub_beam_v24.m",
+        "matlab_code\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_hub_beam_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\hub\\compute_hub_beam_v24.m"
+      ],
+      "compute_multi_radiation_v23": [
+        "matlab_code\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_multi_radiation_v23.m"
+      ],
+      "compute_orbit_comparison_v24": [
+        "matlab_code\\compute_orbit_comparison_v24.m",
+        "matlab_code\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_orbit_comparison_v24.m"
+      ],
+      "compute_separation_comparison_v23": [
+        "matlab_code\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_separation_comparison_v23.m"
+      ],
+      "compute_separation_metrics": [
+        "matlab_code\\compute_separation_metrics.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_separation_metrics.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_separation_metrics.m"
+      ],
+      "compute_theoretical_f1": [
+        "matlab_code\\compute_theoretical_f1.m",
+        "src\\common\\compute_theoretical_f1.m",
+        "src\\model_1D\\compute_theoretical_f1.m"
+      ],
+      "detect_escape_time": [
+        "matlab_code\\detect_escape_time.m",
+        "matlab_code\\results\\escape_before_fix_detect_escape_time.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time.m"
+      ],
+      "detect_escape_time_v21": [
+        "matlab_code\\detect_escape_time_v21.m",
+        "matlab_code\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time_v21.m"
+      ],
+      "local_bp": [
+        "matlab_code\\diagnose_boley_render.m",
+        "matlab_code\\verify_blank_v28.m",
+        "matlab_code\\verify_boley_final.m",
+        "matlab_code\\verify_boley_runtime.m",
+        "matlab_code\\verify_figd.m",
+        "matlab_code\\verify_table_v25.m"
+      ],
+      "element_factory": [
+        "matlab_code\\element_factory.m",
+        "src\\model_1D\\element_factory.m"
+      ],
+      "evaluate_boley": [
+        "matlab_code\\evaluate_boley.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\evaluate_boley.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\evaluate_boley.m"
+      ],
+      "evaluate_boley_v25": [
+        "matlab_code\\evaluate_boley_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\evaluate_boley_v25.m"
+      ],
+      "local_full_params": [
+        "matlab_code\\export_innovation_results.m",
+        "matlab_code\\verify_all_innovations.m"
+      ],
+      "gravity_correction_factor": [
+        "matlab_code\\gravity_correction_factor.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\gravity_correction_factor.m",
+        "src\\common\\gravity_correction_factor.m",
+        "TIV_Project\\src\\common\\gravity_correction_factor.m"
+      ],
+      "iif_str": [
+        "matlab_code\\iif_str.m",
+        "matlab_code\\validation_results_v20\\comprehensive_test.m",
+        "matlab_code\\validation_results_v20\\comprehensive_test_v2.m"
+      ],
+      "jiang2025_hub_sada_dataset": [
+        "matlab_code\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\v22_verified_delivery\\src\\hub\\jiang2025_hub_sada_dataset.m"
+      ],
+      "model_to_params": [
+        "matlab_code\\model_to_params.m",
+        "src\\model_1D\\model_to_params.m"
+      ],
+      "separationMetricsCallback": [
+        "matlab_code\\new_separation_callback.m",
+        "matlab_code\\separationMetricsCallback_v22.m"
+      ],
+      "orbit_presets": [
+        "matlab_code\\orbit_presets.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\orbit_presets.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\orbit_presets.m",
+        "src\\common\\orbit_presets.m",
+        "TIV_Project\\src\\common\\orbit_presets.m"
+      ],
+      "orbit_presets_v25": [
+        "matlab_code\\orbit_presets_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_optimized_audit\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\orbit_presets_v25.m"
+      ],
+      "performThermalAnalysis_Enhanced": [
+        "matlab_code\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\TIV_v22_optimized_audit\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\performThermalAnalysis_Enhanced.m",
+        "src\\model_1D\\compute_1D_response.m"
+      ],
+      "render_boley_screening_v22": [
+        "matlab_code\\render_boley_screening_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\render_boley_screening_v22.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22": [
+        "matlab_code\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_runtime_fix.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_unification.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_composite_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_gravity_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_growth_event_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_hub_beam_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_material_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_multi_radiation_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_sensitivity_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_before_separation_optimization.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "matlab_code\\v22_verified_delivery\\ThermalResponseAnalysisSystem_v22_verified.m"
+      ],
+      "run_escape_parameter_sweep_v24": [
+        "matlab_code\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\run_escape_parameter_sweep_v24.m"
+      ],
+      "solve_prestressed_modal": [
+        "matlab_code\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_optimized_audit\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\solve_prestressed_modal.m"
+      ],
+      "solve_structural_modes": [
+        "matlab_code\\solve_structural_modes.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\solve_structural_modes.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\solve_structural_modes.m"
+      ],
+      "compute_boley_scan_v24": [
+        "matlab_code\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\boley\\compute_boley_scan_v24.m"
+      ],
+      "plot_boley_sci_v24": [
+        "matlab_code\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\boley\\plot_boley_sci_v24.m"
+      ],
+      "parse_numeric_vector3": [
+        "matlab_code\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\v22_verified_delivery\\src\\common\\parse_numeric_vector3.m",
+        "TIV_Project\\src\\common\\parse_numeric_vector3.m"
+      ],
+      "unified_result_structure": [
+        "matlab_code\\src\\common\\unified_result_structure.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\common\\unified_result_structure.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\common\\unified_result_structure.m",
+        "matlab_code\\v22_verified_delivery\\src\\common\\unified_result_structure.m"
+      ],
+      "laminate_CLT_v24": [
+        "matlab_code\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\laminate_CLT_v24.m"
+      ],
+      "build_escape_result_table_v24": [
+        "matlab_code\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\build_escape_result_table_v24.m"
+      ],
+      "compute_escape_analysis_v24": [
+        "matlab_code\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\compute_escape_analysis_v24.m"
+      ],
+      "compute_linear_stability_v24": [
+        "matlab_code\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\compute_linear_stability_v24.m"
+      ],
+      "detect_change_point_v24": [
+        "matlab_code\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\detect_change_point_v24.m"
+      ],
+      "detect_engineering_event_v24": [
+        "matlab_code\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\detect_engineering_event_v24.m"
+      ],
+      "escapeTimeAnalysisCallback": [
+        "matlab_code\\src\\escape\\escape_callback_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\escape_callback_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\escape_callback_v24.m"
+      ],
+      "estimate_growth_rate_robust_v24": [
+        "matlab_code\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\estimate_growth_rate_robust_v24.m"
+      ],
+      "extract_cycle_amplitude_v24": [
+        "matlab_code\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\extract_cycle_amplitude_v24.m"
+      ],
+      "validate_escape_numerics_v24": [
+        "matlab_code\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\validate_escape_numerics_v24.m"
+      ],
+      "compute_material_analysis_v24": [
+        "matlab_code\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\material\\compute_material_analysis_v24.m"
+      ],
+      "plot_material_sci_v24": [
+        "matlab_code\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\material\\plot_material_sci_v24.m"
+      ],
+      "local_default_params": [
+        "matlab_code\\test_boley_gui_integration.m",
+        "matlab_code\\test_gravity_fem_check.m",
+        "matlab_code\\test_gravity_regression.m"
+      ],
+      "test_CLT_core_v24": [
+        "matlab_code\\tests\\test_CLT_core_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_CLT_core_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_CLT_core_v24.m"
+      ],
+      "test_cycle_amplitude_v24": [
+        "matlab_code\\tests\\test_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_cycle_amplitude_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_cycle_amplitude_v24.m"
+      ],
+      "test_growth_rate_v24": [
+        "matlab_code\\tests\\test_growth_rate_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_growth_rate_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_growth_rate_v24.m"
+      ],
+      "test_hub_beam_core_v24": [
+        "matlab_code\\tests\\test_hub_beam_core_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_hub_beam_core_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_hub_beam_core_v24.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22_reviewed": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\ThermalResponseAnalysisSystem_v22_reviewed.m"
+      ],
+      "material_database": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\material_database.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\material_database.m",
+        "src\\common\\material_database.m",
+        "TIV_Project\\src\\common\\material_database.m"
+      ],
+      "ThermalResponseAnalysisSystem_v25": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\ThermalResponseAnalysisSystem_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v25.m",
+        "TIV_Project\\apps\\ThermalResponseAnalysisSystem_v25.m"
+      ],
+      "tiv_startup_v25_1": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\tiv_startup_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\tiv_startup_v25_1.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22_optimized": [
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_optimized_audit\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\ThermalResponseAnalysisSystem_v22_optimized.m"
+      ],
+      "TIV_Model": [
+        "matlab_code\\TIV_Model.m",
+        "src\\model_1D\\TIV_Model.m"
+      ],
+      "TIV_solve": [
+        "matlab_code\\TIV_solve.m",
+        "src\\model_1D\\TIV_solve.m"
+      ],
+      "apply_journal_style_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\apply_journal_style_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\apply_journal_style_v28.m"
+      ],
+      "compute_probabilistic_risk_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\compute_probabilistic_risk_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_probabilistic_risk_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_probabilistic_risk_v22opt.m"
+      ],
+      "compute_spectral_screening_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\compute_spectral_screening_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_spectral_screening_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_spectral_screening_v22opt.m"
+      ],
+      "export_journal_figure_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\export_journal_figure_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\export_journal_figure_v28.m"
+      ],
+      "generate_journal_figures_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\generate_journal_figures_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\generate_journal_figures_v28.m"
+      ],
+      "inverse_heat_flux_tikhonov_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\inverse_heat_flux_tikhonov_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\inverse_heat_flux_tikhonov_v28.m"
+      ],
+      "run_gui_callback_suite_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_gui_callback_suite_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_gui_callback_suite_v28.m"
+      ],
+      "run_optimized_v22": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_optimized_v22.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_optimized_v22.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\run_optimized_v22.m"
+      ],
+      "run_static_audit_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_static_audit_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_static_audit_v28.m"
+      ],
+      "simulate_lumped_temperature_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\simulate_lumped_temperature_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\simulate_lumped_temperature_v28.m"
+      ],
+      "smoke_test_callbacks_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\smoke_test_callbacks_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\smoke_test_callbacks_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\smoke_test_callbacks_v22opt.m"
+      ],
+      "tiv_default_params_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\tiv_default_params_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\tiv_default_params_v28.m"
+      ],
+      "validate_optimized_v22": [
+        "matlab_code\\TIV_v22_optimized_audit\\validate_optimized_v22.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\validate_optimized_v22.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\validate_optimized_v22.m"
+      ],
+      "verify_gui_layout_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\verify_gui_layout_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\verify_gui_layout_v28.m"
+      ],
+      "case_template": [
+        "matlab_code\\v22_verified_delivery\\validation_cases\\case_template.m",
+        "matlab_code\\validation_cases\\case_template.m"
+      ],
+      "create_audit_tables": [
+        "results\\Claude对比分析\\create_audit_tables.m",
+        "results\\Claude对比分析\\scripts\\create_audit_tables.m"
+      ],
+      "export_fig": [
+        "results\\Claude对比分析\\enhanced_verification_part1_4.m",
+        "results\\Claude对比分析\\enhanced_verification_part5_7.m",
+        "results\\Claude对比分析\\run_all_verification_v21.m",
+        "results\\Claude对比分析\\run_all_verification_v21_complete.m"
+      ],
+      "final_all_figures": [
+        "results\\Claude对比分析\\final_all_figures.m",
+        "results\\Claude对比分析\\scripts\\final_all_figures.m"
+      ],
+      "generate_final_docx_report": [
+        "results\\Claude对比分析\\generate_final_docx_report.m",
+        "results\\Claude对比分析\\scripts\\generate_final_docx_report.m"
+      ],
+      "journal_figures_final": [
+        "results\\Claude对比分析\\journal_figures_final.m",
+        "results\\Claude对比分析\\scripts\\journal_figures_final.m"
+      ],
+      "master_journal_figures": [
+        "results\\Claude对比分析\\master_journal_figures.m",
+        "results\\Claude对比分析\\scripts\\master_journal_figures.m"
+      ],
+      "daf_alpha_improved_v20": [
+        "src\\common\\daf_alpha_improved_v20.m",
+        "TIV_Project\\src\\common\\daf_alpha_improved_v20.m"
+      ],
+      "daf_f_spectral": [
+        "src\\common\\daf_f_spectral.m",
+        "TIV_Project\\src\\common\\daf_f_spectral.m"
+      ],
+      "export_results": [
+        "src\\common\\export_results.m",
+        "TIV_Project\\src\\common\\export_results.m"
+      ],
+      "fft_analysis": [
+        "src\\common\\fft_analysis.m",
+        "TIV_Project\\src\\common\\fft_analysis.m"
+      ],
+      "newmark_step": [
+        "src\\common\\newmark_solver.m",
+        "TIV_Project\\src\\common\\newmark_step.m"
+      ],
+      "set_journal_style": [
+        "src\\common\\plot_settings.m",
+        "TIV_Project\\src\\common\\set_journal_style.m"
+      ],
+      "classifyDAFAlphaRegime2D": [
+        "src\\model_2D\\classifyDAFAlphaRegime2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\classifyDAFAlphaRegime2D.m"
+      ],
+      "classifyHeatFluxOrbitSuitability": [
+        "src\\model_2D\\classifyHeatFluxOrbitSuitability.m",
+        "TIV_Project\\src\\model_2D\\coupling\\classifyHeatFluxOrbitSuitability.m"
+      ],
+      "computeDAFAlpha2D": [
+        "src\\model_2D\\computeDAFAlpha2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeDAFAlpha2D.m"
+      ],
+      "computeFrequencyEnergy2D": [
+        "src\\model_2D\\computeFrequencyEnergy2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeFrequencyEnergy2D.m"
+      ],
+      "computeThermalStress2D": [
+        "src\\model_2D\\computeThermalStress2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeThermalStress2D.m"
+      ],
+      "plate_params": [
+        "src\\model_2D\\create_2D_plate_model.m",
+        "src\\model_2D\\plate_params.m",
+        "TIV_Project\\src\\model_2D\\plate_params.m"
+      ],
+      "evaluateThermalBuckling2D": [
+        "src\\model_2D\\evaluateThermalBuckling2D.m",
+        "TIV_Project\\src\\model_2D\\stability\\evaluateThermalBuckling2D.m"
+      ],
+      "heatFluxModel": [
+        "src\\model_2D\\heatFluxModel.m",
+        "TIV_Project\\src\\model_2D\\thermal\\heatFluxModel.m"
+      ],
+      "heatFluxModel2D": [
+        "src\\model_2D\\heatFluxModel2D.m",
+        "TIV_Project\\src\\model_2D\\thermal\\heatFluxModel2D.m"
+      ],
+      "performThermalAnalysis2D_Enhanced": [
+        "src\\model_2D\\performThermalAnalysis2D_Enhanced.m",
+        "TIV_Project\\src\\model_2D\\performThermalAnalysis2D_Enhanced.m"
+      ],
+      "plot_2D_results": [
+        "src\\model_2D\\plot_2D_results.m",
+        "TIV_Project\\src\\model_2D\\plot_2D_results.m"
+      ],
+      "postprocess_2D_response": [
+        "src\\model_2D\\postprocess_2D_response.m",
+        "TIV_Project\\src\\model_2D\\postprocess_2D_response.m"
+      ],
+      "validate_result_physics": [
+        "tests\\validate_result_physics.m",
+        "TIV_Project\\tests\\validate_result_physics.m"
+      ]
+    },
+    "duplicate_basenames": {
+      "plate_solver_2D_robust": [
+        "2D_plate_improvement_results\\plate_solver_2D_robust.m",
+        "src\\model_2D\\plate_solver_2D_robust.m",
+        "TIV_Project\\src\\model_2D\\plate_solver_2D_robust.m"
+      ],
+      "TIV_2D_GUI": [
+        "apps\\TIV_2D_GUI.m",
+        "TIV_Project\\apps\\TIV_2D_GUI.m"
+      ],
+      "example_2D_plate_TIV": [
+        "examples\\example_2D_plate_TIV.m",
+        "TIV_Project\\examples\\isotropic_square_plate\\example_2D_plate_TIV.m"
+      ],
+      "run_2D_TIV_optimized": [
+        "examples\\run_2D_TIV_optimized.m",
+        "run_2D_TIV_optimized.m",
+        "TIV_Project\\examples\\isotropic_square_plate\\run_2D_TIV_optimized.m"
+      ],
+      "classify_amplitude_regime_v24": [
+        "matlab_code\\classify_amplitude_regime_v24.m",
+        "matlab_code\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\classify_amplitude_regime_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\classify_amplitude_regime_v24.m"
+      ],
+      "composite_material_database_v24": [
+        "matlab_code\\composite_material_database_v24.m",
+        "matlab_code\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\composite_material_database_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\composite_material_database_v24.m"
+      ],
+      "compute_boley_sensitivity_v23": [
+        "matlab_code\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_boley_sensitivity_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_boley_sensitivity_v23.m"
+      ],
+      "compute_composite_clt_v24": [
+        "matlab_code\\compute_composite_clt_v24.m",
+        "matlab_code\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_composite_clt_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_composite_clt_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\compute_composite_clt_v24.m"
+      ],
+      "compute_effective_boley_analytical": [
+        "matlab_code\\compute_effective_boley_analytical.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_effective_boley_analytical.m",
+        "src\\common\\compute_effective_boley_analytical.m"
+      ],
+      "compute_gravity_correction_v24": [
+        "matlab_code\\compute_gravity_correction_v24.m",
+        "matlab_code\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\gravity\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_gravity_correction_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_gravity_correction_v24.m"
+      ],
+      "compute_heat_flux_profile": [
+        "matlab_code\\compute_heat_flux_profile.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_heat_flux_profile.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_heat_flux_profile.m",
+        "src\\common\\compute_heat_flux_profile.m",
+        "TIV_Project\\src\\common\\compute_heat_flux_profile.m"
+      ],
+      "compute_heat_flux_profile_v25": [
+        "matlab_code\\compute_heat_flux_profile_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_heat_flux_profile_v25.m"
+      ],
+      "compute_hub_beam_frequency": [
+        "matlab_code\\compute_hub_beam_frequency.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_hub_beam_frequency.m"
+      ],
+      "compute_hub_beam_v24": [
+        "matlab_code\\compute_hub_beam_v24.m",
+        "matlab_code\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\hub\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_hub_beam_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_hub_beam_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\hub\\compute_hub_beam_v24.m"
+      ],
+      "compute_multi_radiation_v23": [
+        "matlab_code\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_multi_radiation_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_multi_radiation_v23.m"
+      ],
+      "compute_orbit_comparison_v24": [
+        "matlab_code\\compute_orbit_comparison_v24.m",
+        "matlab_code\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\orbit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_orbit_comparison_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_orbit_comparison_v24.m"
+      ],
+      "compute_separation_comparison_v23": [
+        "matlab_code\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_optimized_audit\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_separation_comparison_v23.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_separation_comparison_v23.m"
+      ],
+      "compute_separation_metrics": [
+        "matlab_code\\compute_separation_metrics.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\compute_separation_metrics.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\compute_separation_metrics.m"
+      ],
+      "compute_theoretical_f1": [
+        "matlab_code\\compute_theoretical_f1.m",
+        "src\\common\\compute_theoretical_f1.m",
+        "src\\model_1D\\compute_theoretical_f1.m"
+      ],
+      "element_factory": [
+        "matlab_code\\element_factory.m",
+        "src\\model_1D\\element_factory.m"
+      ],
+      "evaluate_boley": [
+        "matlab_code\\evaluate_boley.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\evaluate_boley.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\evaluate_boley.m"
+      ],
+      "evaluate_boley_v25": [
+        "matlab_code\\evaluate_boley_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\evaluate_boley_v25.m"
+      ],
+      "gravity_correction_factor": [
+        "matlab_code\\gravity_correction_factor.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\gravity_correction_factor.m",
+        "src\\common\\gravity_correction_factor.m",
+        "TIV_Project\\src\\common\\gravity_correction_factor.m"
+      ],
+      "jiang2025_hub_sada_dataset": [
+        "matlab_code\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\hub\\jiang2025_hub_sada_dataset.m",
+        "matlab_code\\v22_verified_delivery\\src\\hub\\jiang2025_hub_sada_dataset.m"
+      ],
+      "model_to_params": [
+        "matlab_code\\model_to_params.m",
+        "src\\model_1D\\model_to_params.m"
+      ],
+      "orbit_presets": [
+        "matlab_code\\orbit_presets.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\orbit_presets.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\orbit_presets.m",
+        "src\\common\\orbit_presets.m",
+        "TIV_Project\\src\\common\\orbit_presets.m"
+      ],
+      "orbit_presets_v25": [
+        "matlab_code\\orbit_presets_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_optimized_audit\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\orbit_presets_v25.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\orbit_presets_v25.m"
+      ],
+      "performThermalAnalysis_Enhanced": [
+        "matlab_code\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\TIV_v22_optimized_audit\\performThermalAnalysis_Enhanced.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\performThermalAnalysis_Enhanced.m"
+      ],
+      "render_boley_screening_v22": [
+        "matlab_code\\render_boley_screening_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\render_boley_screening_v22.m"
+      ],
+      "escape_before_fix_compute_escape_analysis_v23": [
+        "matlab_code\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_compute_escape_analysis_v23.m"
+      ],
+      "escape_before_fix_detect_escape_time": [
+        "matlab_code\\results\\escape_before_fix_detect_escape_time.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time.m"
+      ],
+      "escape_before_fix_detect_escape_time_v21": [
+        "matlab_code\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time_v21.m"
+      ],
+      "escape_before_fix_ThermalResponseAnalysisSystem_v22": [
+        "matlab_code\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m"
+      ],
+      "run_escape_parameter_sweep_v24": [
+        "matlab_code\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\run_escape_parameter_sweep_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\run_escape_parameter_sweep_v24.m"
+      ],
+      "solve_prestressed_modal": [
+        "matlab_code\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_optimized_audit\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\solve_prestressed_modal.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\solve_prestressed_modal.m"
+      ],
+      "solve_structural_modes": [
+        "matlab_code\\solve_structural_modes.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\solve_structural_modes.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\solve_structural_modes.m"
+      ],
+      "compute_boley_scan_v24": [
+        "matlab_code\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\compute_boley_scan_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\boley\\compute_boley_scan_v24.m"
+      ],
+      "plot_boley_sci_v24": [
+        "matlab_code\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\boley\\plot_boley_sci_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\boley\\plot_boley_sci_v24.m"
+      ],
+      "parse_numeric_vector3": [
+        "matlab_code\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\common\\parse_numeric_vector3.m",
+        "matlab_code\\v22_verified_delivery\\src\\common\\parse_numeric_vector3.m",
+        "TIV_Project\\src\\common\\parse_numeric_vector3.m"
+      ],
+      "unified_result_structure": [
+        "matlab_code\\src\\common\\unified_result_structure.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\common\\unified_result_structure.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\common\\unified_result_structure.m",
+        "matlab_code\\v22_verified_delivery\\src\\common\\unified_result_structure.m"
+      ],
+      "laminate_CLT_v24": [
+        "matlab_code\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\composite\\laminate_CLT_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\composite\\laminate_CLT_v24.m"
+      ],
+      "build_escape_result_table_v24": [
+        "matlab_code\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\build_escape_result_table_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\build_escape_result_table_v24.m"
+      ],
+      "compute_escape_analysis_v24": [
+        "matlab_code\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_optimized_audit\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\src\\escape\\compute_escape_analysis_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\compute_escape_analysis_v24.m"
+      ],
+      "compute_linear_stability_v24": [
+        "matlab_code\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\compute_linear_stability_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\compute_linear_stability_v24.m"
+      ],
+      "detect_change_point_v24": [
+        "matlab_code\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\detect_change_point_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\detect_change_point_v24.m"
+      ],
+      "detect_engineering_event_v24": [
+        "matlab_code\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\detect_engineering_event_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\detect_engineering_event_v24.m"
+      ],
+      "escape_callback_v24": [
+        "matlab_code\\src\\escape\\escape_callback_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\escape_callback_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\escape_callback_v24.m"
+      ],
+      "estimate_growth_rate_robust_v24": [
+        "matlab_code\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\estimate_growth_rate_robust_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\estimate_growth_rate_robust_v24.m"
+      ],
+      "extract_cycle_amplitude_v24": [
+        "matlab_code\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\extract_cycle_amplitude_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\extract_cycle_amplitude_v24.m"
+      ],
+      "validate_escape_numerics_v24": [
+        "matlab_code\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\escape\\validate_escape_numerics_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\escape\\validate_escape_numerics_v24.m"
+      ],
+      "compute_material_analysis_v24": [
+        "matlab_code\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\material\\compute_material_analysis_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\material\\compute_material_analysis_v24.m"
+      ],
+      "plot_material_sci_v24": [
+        "matlab_code\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\src\\material\\plot_material_sci_v24.m",
+        "matlab_code\\v22_verified_delivery\\src\\material\\plot_material_sci_v24.m"
+      ],
+      "run_boley_verification_v24": [
+        "matlab_code\\tests\\run_boley_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_boley_verification_v24.m"
+      ],
+      "run_gravity_verification_v24": [
+        "matlab_code\\tests\\run_gravity_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_gravity_verification_v24.m"
+      ],
+      "run_material_verification_v24": [
+        "matlab_code\\tests\\run_material_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_material_verification_v24.m"
+      ],
+      "run_orbit_verification_v24": [
+        "matlab_code\\tests\\run_orbit_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_orbit_verification_v24.m"
+      ],
+      "run_sensitivity_verification_v24": [
+        "matlab_code\\tests\\run_sensitivity_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_sensitivity_verification_v24.m"
+      ],
+      "run_separation_verification_v24": [
+        "matlab_code\\tests\\run_separation_verification_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\run_separation_verification_v24.m"
+      ],
+      "test_CLT_core_v24": [
+        "matlab_code\\tests\\test_CLT_core_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_CLT_core_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_CLT_core_v24.m"
+      ],
+      "test_cycle_amplitude_v24": [
+        "matlab_code\\tests\\test_cycle_amplitude_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_cycle_amplitude_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_cycle_amplitude_v24.m"
+      ],
+      "test_escape_sweep_structures_v24": [
+        "matlab_code\\tests\\test_escape_sweep_structures_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_escape_sweep_structures_v24.m"
+      ],
+      "test_growth_rate_v24": [
+        "matlab_code\\tests\\test_growth_rate_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_growth_rate_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_growth_rate_v24.m"
+      ],
+      "test_hub_beam_core_v24": [
+        "matlab_code\\tests\\test_hub_beam_core_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\test_hub_beam_core_v24.m",
+        "matlab_code\\v22_verified_delivery\\tests\\test_hub_beam_core_v24.m"
+      ],
+      "verify_four_modules_v24": [
+        "matlab_code\\tests\\verify_four_modules_v24.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\tests\\verify_four_modules_v24.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\ThermalResponseAnalysisSystem_v22.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v22.m"
+      ],
+      "material_database": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\material_database.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_v26_reviewed_patch\\TIV_v26_reviewed_patch\\src_v26\\material_database.m",
+        "src\\common\\material_database.m",
+        "TIV_Project\\src\\common\\material_database.m"
+      ],
+      "ThermalResponseAnalysisSystem_v25": [
+        "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\ThermalResponseAnalysisSystem_v25.m",
+        "matlab_code\\ThermalResponseAnalysisSystem_v25.m",
+        "TIV_Project\\apps\\ThermalResponseAnalysisSystem_v25.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22_optimized": [
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_optimized_audit\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\ThermalResponseAnalysisSystem_v22_optimized.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\ThermalResponseAnalysisSystem_v22_optimized.m"
+      ],
+      "ThermalResponseAnalysisSystem_v22_verified": [
+        "matlab_code\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "matlab_code\\v22_verified_delivery\\ThermalResponseAnalysisSystem_v22_verified.m"
+      ],
+      "TIV_Model": [
+        "matlab_code\\TIV_Model.m",
+        "src\\model_1D\\TIV_Model.m"
+      ],
+      "TIV_solve": [
+        "matlab_code\\TIV_solve.m",
+        "src\\model_1D\\TIV_solve.m"
+      ],
+      "apply_journal_style_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\apply_journal_style_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\apply_journal_style_v28.m"
+      ],
+      "compute_probabilistic_risk_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\compute_probabilistic_risk_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_probabilistic_risk_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_probabilistic_risk_v22opt.m"
+      ],
+      "compute_spectral_screening_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\compute_spectral_screening_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\compute_spectral_screening_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\compute_spectral_screening_v22opt.m"
+      ],
+      "export_journal_figure_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\export_journal_figure_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\export_journal_figure_v28.m"
+      ],
+      "generate_journal_figures_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\generate_journal_figures_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\generate_journal_figures_v28.m"
+      ],
+      "inverse_heat_flux_tikhonov_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\inverse_heat_flux_tikhonov_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\inverse_heat_flux_tikhonov_v28.m"
+      ],
+      "run_gui_callback_suite_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_gui_callback_suite_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_gui_callback_suite_v28.m"
+      ],
+      "run_optimized_v22": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_optimized_v22.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_optimized_v22.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\run_optimized_v22.m"
+      ],
+      "run_static_audit_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\run_static_audit_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\run_static_audit_v28.m"
+      ],
+      "simulate_lumped_temperature_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\simulate_lumped_temperature_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\simulate_lumped_temperature_v28.m"
+      ],
+      "smoke_test_callbacks_v22opt": [
+        "matlab_code\\TIV_v22_optimized_audit\\smoke_test_callbacks_v22opt.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\smoke_test_callbacks_v22opt.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\smoke_test_callbacks_v22opt.m"
+      ],
+      "tiv_default_params_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\tiv_default_params_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\tiv_default_params_v28.m"
+      ],
+      "validate_optimized_v22": [
+        "matlab_code\\TIV_v22_optimized_audit\\validate_optimized_v22.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\validate_optimized_v22.m",
+        "matlab_code\\TIV_v22_reviewed_20260726\\TIV_v22_reviewed_20260726\\validate_optimized_v22.m"
+      ],
+      "verify_gui_layout_v28": [
+        "matlab_code\\TIV_v22_optimized_audit\\verify_gui_layout_v28.m",
+        "matlab_code\\TIV_v22_optimized_reanalysis_v28\\verify_gui_layout_v28.m"
+      ],
+      "case_template": [
+        "matlab_code\\v22_verified_delivery\\validation_cases\\case_template.m",
+        "matlab_code\\validation_cases\\case_template.m"
+      ],
+      "create_audit_tables": [
+        "results\\Claude对比分析\\create_audit_tables.m",
+        "results\\Claude对比分析\\scripts\\create_audit_tables.m"
+      ],
+      "final_all_figures": [
+        "results\\Claude对比分析\\final_all_figures.m",
+        "results\\Claude对比分析\\scripts\\final_all_figures.m"
+      ],
+      "generate_final_docx_report": [
+        "results\\Claude对比分析\\generate_final_docx_report.m",
+        "results\\Claude对比分析\\scripts\\generate_final_docx_report.m"
+      ],
+      "journal_figures_final": [
+        "results\\Claude对比分析\\journal_figures_final.m",
+        "results\\Claude对比分析\\scripts\\journal_figures_final.m"
+      ],
+      "master_journal_figures": [
+        "results\\Claude对比分析\\master_journal_figures.m",
+        "results\\Claude对比分析\\scripts\\master_journal_figures.m"
+      ],
+      "run_2D_heatFlux_DAF_validation": [
+        "run_2D_heatFlux_DAF_validation.m",
+        "tests\\run_2D_heatFlux_DAF_validation.m",
+        "TIV_Project\\tests\\run_2D_heatFlux_DAF_validation.m"
+      ],
+      "daf_alpha_improved_v20": [
+        "src\\common\\daf_alpha_improved_v20.m",
+        "TIV_Project\\src\\common\\daf_alpha_improved_v20.m"
+      ],
+      "daf_f_spectral": [
+        "src\\common\\daf_f_spectral.m",
+        "TIV_Project\\src\\common\\daf_f_spectral.m"
+      ],
+      "export_results": [
+        "src\\common\\export_results.m",
+        "TIV_Project\\src\\common\\export_results.m"
+      ],
+      "fft_analysis": [
+        "src\\common\\fft_analysis.m",
+        "TIV_Project\\src\\common\\fft_analysis.m"
+      ],
+      "newmark_solver": [
+        "src\\common\\newmark_solver.m",
+        "TIV_Project\\src\\common\\newmark_solver.m"
+      ],
+      "classifyDAFAlphaRegime2D": [
+        "src\\model_2D\\classifyDAFAlphaRegime2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\classifyDAFAlphaRegime2D.m"
+      ],
+      "classifyHeatFluxOrbitSuitability": [
+        "src\\model_2D\\classifyHeatFluxOrbitSuitability.m",
+        "TIV_Project\\src\\model_2D\\coupling\\classifyHeatFluxOrbitSuitability.m"
+      ],
+      "compute_2D_thermal_load": [
+        "src\\model_2D\\compute_2D_thermal_load.m",
+        "TIV_Project\\src\\model_2D\\thermal\\compute_2D_thermal_load.m"
+      ],
+      "computeDAFAlpha2D": [
+        "src\\model_2D\\computeDAFAlpha2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeDAFAlpha2D.m"
+      ],
+      "computeFrequencyEnergy2D": [
+        "src\\model_2D\\computeFrequencyEnergy2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeFrequencyEnergy2D.m"
+      ],
+      "computeThermalStress2D": [
+        "src\\model_2D\\computeThermalStress2D.m",
+        "TIV_Project\\src\\model_2D\\coupling\\computeThermalStress2D.m"
+      ],
+      "evaluateThermalBuckling2D": [
+        "src\\model_2D\\evaluateThermalBuckling2D.m",
+        "TIV_Project\\src\\model_2D\\stability\\evaluateThermalBuckling2D.m"
+      ],
+      "heatFluxModel": [
+        "src\\model_2D\\heatFluxModel.m",
+        "TIV_Project\\src\\model_2D\\thermal\\heatFluxModel.m"
+      ],
+      "heatFluxModel2D": [
+        "src\\model_2D\\heatFluxModel2D.m",
+        "TIV_Project\\src\\model_2D\\thermal\\heatFluxModel2D.m"
+      ],
+      "performThermalAnalysis2D_Enhanced": [
+        "src\\model_2D\\performThermalAnalysis2D_Enhanced.m",
+        "TIV_Project\\src\\model_2D\\performThermalAnalysis2D_Enhanced.m"
+      ],
+      "plate_params": [
+        "src\\model_2D\\plate_params.m",
+        "TIV_Project\\src\\model_2D\\plate_params.m"
+      ],
+      "plot_2D_results": [
+        "src\\model_2D\\plot_2D_results.m",
+        "TIV_Project\\src\\model_2D\\plot_2D_results.m"
+      ],
+      "postprocess_2D_response": [
+        "src\\model_2D\\postprocess_2D_response.m",
+        "TIV_Project\\src\\model_2D\\postprocess_2D_response.m"
+      ],
+      "test_heatFluxModel": [
+        "test_heatFluxModel.m",
+        "tests\\test_heatFluxModel.m",
+        "TIV_Project\\tests\\test_heatFluxModel.m"
+      ],
+      "test_performThermalAnalysis2D_Enhanced": [
+        "test_performThermalAnalysis2D_Enhanced.m",
+        "tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "TIV_Project\\tests\\test_performThermalAnalysis2D_Enhanced.m"
+      ],
+      "compare_2D_with_literature": [
+        "tests\\compare_2D_with_literature.m",
+        "TIV_Project\\tests\\compare_2D_with_literature.m"
+      ],
+      "run_validation_2D_backend": [
+        "tests\\run_validation_2D_backend.m",
+        "TIV_Project\\tests\\run_validation_2D_backend.m"
+      ],
+      "run_validation_2D_plate": [
+        "tests\\run_validation_2D_plate.m",
+        "TIV_Project\\tests\\run_validation_2D_plate.m"
+      ],
+      "validate_result_physics": [
+        "tests\\validate_result_physics.m",
+        "TIV_Project\\tests\\validate_result_physics.m"
+      ]
+    },
+    "filename_mismatches": [
+      {
+        "relative_path": "2D_code_improvement_results\\backup\\plate_heat_flux_backup.m",
+        "function_name": "plate_heat_flux"
+      },
+      {
+        "relative_path": "2D_code_improvement_results\\backup\\plate_params_backup.m",
+        "function_name": "plate_params"
+      },
+      {
+        "relative_path": "2D_code_improvement_results\\backup\\plate_solver_2D_backup.m",
+        "function_name": "plate_solver_2D"
+      },
+      {
+        "relative_path": "2D_code_improvement_results\\backup\\solve_2D_TIV_response_backup.m",
+        "function_name": "solve_2D_TIV_response"
+      },
+      {
+        "relative_path": "2D_code_review_results\\generate_all_figures.m",
+        "function_name": "iif"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\common\\newmark_solver.m",
+        "function_name": "newmark_step"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\common\\plot_settings.m",
+        "function_name": "set_journal_style"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\common\\thermal_load_model.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\model_2D\\compute_2D_thermal_load.m",
+        "function_name": "plate_heat_flux"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\model_2D\\create_2D_plate_model.m",
+        "function_name": "plate_params"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\model_2D\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\model_2D\\solve_2D_plate_response.m",
+        "function_name": "plate_solver_2D"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\plate\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\plate\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "backup_before_2D_literature_based_optimization\\TIV_2D_GUI_original_backup.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\apps\\ThermalResponseAnalysisSystem_v25.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\examples\\isotropic_square_plate\\run_2D_TIV_optimized.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\common\\newmark_solver.m",
+        "function_name": "newmark_step"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\model_2D\\plate\\assemble_plate_system.m",
+        "function_name": "assemble_plate_stiffness_mass"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\model_2D\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\model_2D\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\model_2D\\run_tiv_2d_case.m",
+        "function_name": "solve_2D_TIV_response"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\src\\model_2D\\thermal\\compute_2D_thermal_load.m",
+        "function_name": "plate_heat_flux"
+      },
+      {
+        "relative_path": "backup_before_2D_refactor\\TIV_Project_backup_20260722_173628\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_material_revision_20260717_150458\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\backup_before_v22_theory_revision_20260717_135628\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\debug_growth2.m",
+        "function_name": "debug_esc_params2"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\debug_growth_v24.m",
+        "function_name": "debug_esc_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\debug_prestress.m",
+        "function_name": "debug_default_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\diagnose_boley_render.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\diagnose_inv_render.m",
+        "function_name": "local_tiv"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\export_innovation_results.m",
+        "function_name": "local_full_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\build_final_report_simple.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\debug_gui_axes.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\demo_flutter_criterion_v21_tmp.m",
+        "function_name": "conditional_str"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\generate_final_report.m",
+        "function_name": "generate_markdown_report"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\strict_gui_final.m",
+        "function_name": "findBtn"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\strict_gui_reproduction_v20.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\strict_gui_reproduction_v20_fixed.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\verify_all_v21.m",
+        "function_name": "base_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\legacy_v20\\verify_flutter_v21_step1.m",
+        "function_name": "create_test_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\new_boley_callback_v22.m",
+        "function_name": "boleyAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\new_separation_callback.m",
+        "function_name": "separationMetricsCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\quick_hf_test.m",
+        "function_name": "local_ivp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\separationMetricsCallback_v22.m",
+        "function_name": "separationMetricsCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\test_boley_gui_integration.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\test_core_model.m",
+        "function_name": "local_cm_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\test_gravity_fem_check.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\test_gravity_regression.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\obsolete_callbacks\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_effective_boley_analytical_legacy_v21.m",
+        "function_name": "compute_effective_boley_analytical"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_heat_flux_profile_legacy_v21.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\evaluate_boley_legacy_v21.m",
+        "function_name": "evaluate_boley"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\material_database_legacy_v21.m",
+        "function_name": "material_database"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\orbit_presets_legacy_v21.m",
+        "function_name": "orbit_presets"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\performThermalAnalysis_Enhanced_legacy_v22.m",
+        "function_name": "performThermalAnalysis_Enhanced"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\solve_structural_modes_legacy_v21.m",
+        "function_name": "solve_structural_modes"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\obsolete_callbacks\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_effective_boley_analytical_legacy_v21.m",
+        "function_name": "compute_effective_boley_analytical"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_heat_flux_profile_legacy_v21.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\evaluate_boley_legacy_v21.m",
+        "function_name": "evaluate_boley"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\material_database_legacy_v21.m",
+        "function_name": "material_database"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\orbit_presets_legacy_v21.m",
+        "function_name": "orbit_presets"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\performThermalAnalysis_Enhanced_legacy_v22.m",
+        "function_name": "performThermalAnalysis_Enhanced"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\solve_structural_modes_legacy_v21.m",
+        "function_name": "solve_structural_modes"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\tiv_startup_v25.m",
+        "function_name": "tiv_startup_v25_1"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_runtime_fix.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_unification.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_composite_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_gravity_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_growth_event_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_hub_beam_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_material_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_multi_radiation_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_sensitivity_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_before_separation_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\v22_verified_delivery\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\v22_verified_delivery\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\validate_tiv_innovations.m",
+        "function_name": "local_tiv_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\validation_results_v20\\comprehensive_test.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\validation_results_v20\\comprehensive_test_v2.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\validation_results_v20\\generate_docx_report.m",
+        "function_name": "convertMarkdownToHtml"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_all_innovations.m",
+        "function_name": "local_full_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_blank_v28.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_boley_final.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_boley_runtime.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_boley_v25.m",
+        "function_name": "local_boley_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_figd.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_growth_v24.m",
+        "function_name": "local_esc_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_gui_v22.m",
+        "function_name": "default_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_hub_v24.m",
+        "function_name": "local_hub_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_p0.m",
+        "function_name": "get_test_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_sens_v24.m",
+        "function_name": "local_sens_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_sep_v24.m",
+        "function_name": "local_sep_params"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\matlab_code\\verify_table_v25.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\tests\\diagnose_2D_backend.m",
+        "function_name": "iif"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\tests\\run_debug_2D_plate.m",
+        "function_name": "findN"
+      },
+      {
+        "relative_path": "backup_before_codex_optimization\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\common\\newmark_solver.m",
+        "function_name": "newmark_step"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\common\\plot_settings.m",
+        "function_name": "set_journal_style"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\common\\thermal_load_model.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\model_2D\\compute_2D_thermal_load.m",
+        "function_name": "plate_heat_flux"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\model_2D\\create_2D_plate_model.m",
+        "function_name": "plate_params"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\model_2D\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\model_2D\\solve_2D_plate_response.m",
+        "function_name": "plate_solver_2D"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\plate\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "backup_before_reorganization\\plate\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\build_final_report_simple.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\debug_gui_axes.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\demo_flutter_criterion_v21_tmp.m",
+        "function_name": "conditional_str"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\generate_final_report.m",
+        "function_name": "generate_markdown_report"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\strict_gui_final.m",
+        "function_name": "findBtn"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\strict_gui_reproduction_v20.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\strict_gui_reproduction_v20_fixed.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\ThermalResponseAnalysisSystem_v21_verified.m",
+        "function_name": "ThermalResponseAnalysisSystem_v20"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\verify_all_v21.m",
+        "function_name": "base_params"
+      },
+      {
+        "relative_path": "backup_before_v21_verified\\verify_flutter_v21_step1.m",
+        "function_name": "create_test_params"
+      },
+      {
+        "relative_path": "backup_v20_migration\\TIV_2D_GUI_v5_backup.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "backup_v20_migration\\TIV_2D_GUI_v6_backup.m",
+        "function_name": "TIV_2D_GUI_v6"
+      },
+      {
+        "relative_path": "examples\\run_2D_TIV_optimized.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "legacy\\TIV_2D_GUI_v6_archived.m",
+        "function_name": "TIV_2D_GUI_v6"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_material_revision_20260717_150458\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_v22_theory_revision_20260717_135628\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\backup_before_v22_theory_revision_20260717_135628\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\debug_growth2.m",
+        "function_name": "debug_esc_params2"
+      },
+      {
+        "relative_path": "matlab_code\\debug_growth_v24.m",
+        "function_name": "debug_esc_params"
+      },
+      {
+        "relative_path": "matlab_code\\debug_prestress.m",
+        "function_name": "debug_default_params"
+      },
+      {
+        "relative_path": "matlab_code\\diagnose_boley_render.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "matlab_code\\diagnose_inv_render.m",
+        "function_name": "local_tiv"
+      },
+      {
+        "relative_path": "matlab_code\\export_innovation_results.m",
+        "function_name": "local_full_params"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\build_final_report_simple.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\debug_gui_axes.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\demo_flutter_criterion_v21_tmp.m",
+        "function_name": "conditional_str"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\generate_final_report.m",
+        "function_name": "generate_markdown_report"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\strict_gui_final.m",
+        "function_name": "findBtn"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\strict_gui_reproduction_v20.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\strict_gui_reproduction_v20_fixed.m",
+        "function_name": "findButtonByText"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\verify_all_v21.m",
+        "function_name": "base_params"
+      },
+      {
+        "relative_path": "matlab_code\\legacy_v20\\verify_flutter_v21_step1.m",
+        "function_name": "create_test_params"
+      },
+      {
+        "relative_path": "matlab_code\\new_boley_callback_v22.m",
+        "function_name": "boleyAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\new_separation_callback.m",
+        "function_name": "separationMetricsCallback"
+      },
+      {
+        "relative_path": "matlab_code\\quick_hf_test.m",
+        "function_name": "local_ivp"
+      },
+      {
+        "relative_path": "matlab_code\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "matlab_code\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "matlab_code\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "matlab_code\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\separationMetricsCallback_v22.m",
+        "function_name": "separationMetricsCallback"
+      },
+      {
+        "relative_path": "matlab_code\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\test_boley_gui_integration.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "matlab_code\\test_core_model.m",
+        "function_name": "local_cm_params"
+      },
+      {
+        "relative_path": "matlab_code\\test_gravity_fem_check.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "matlab_code\\test_gravity_regression.m",
+        "function_name": "local_default_params"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\obsolete_callbacks\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_effective_boley_analytical_legacy_v21.m",
+        "function_name": "compute_effective_boley_analytical"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_heat_flux_profile_legacy_v21.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\evaluate_boley_legacy_v21.m",
+        "function_name": "evaluate_boley"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\material_database_legacy_v21.m",
+        "function_name": "material_database"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\orbit_presets_legacy_v21.m",
+        "function_name": "orbit_presets"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\performThermalAnalysis_Enhanced_legacy_v22.m",
+        "function_name": "performThermalAnalysis_Enhanced"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\solve_structural_modes_legacy_v21.m",
+        "function_name": "solve_structural_modes"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\backup_before_v25_1_repair\\TIV_Optimized_v25\\legacy\\source_snapshots\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\results\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\obsolete_callbacks\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_compute_escape_analysis_v23.m",
+        "function_name": "compute_escape_analysis_v23"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time.m",
+        "function_name": "detect_escape_time"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_detect_escape_time_v21.m",
+        "function_name": "detect_escape_time_v21"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\results_before_v25\\escape_before_fix_ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_effective_boley_analytical_legacy_v21.m",
+        "function_name": "compute_effective_boley_analytical"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\compute_heat_flux_profile_legacy_v21.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\evaluate_boley_legacy_v21.m",
+        "function_name": "evaluate_boley"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\material_database_legacy_v21.m",
+        "function_name": "material_database"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\orbit_presets_legacy_v21.m",
+        "function_name": "orbit_presets"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\performThermalAnalysis_Enhanced_legacy_v22.m",
+        "function_name": "performThermalAnalysis_Enhanced"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\solve_structural_modes_legacy_v21.m",
+        "function_name": "solve_structural_modes"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\legacy\\source_snapshots\\ThermalResponseAnalysisSystem_v22.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22_reviewed"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_Project\\TIV_Optimized_v25\\TIV_Optimized_v25\\tiv_startup_v25.m",
+        "function_name": "tiv_startup_v25_1"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_runtime_fix.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_boley_unification.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_composite_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_gravity_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_growth_event_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_hub_beam_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_material_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_multi_radiation_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_sensitivity_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_before_separation_optimization.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\v22_verified_delivery\\src\\escape\\escape_callback_v24.m",
+        "function_name": "escapeTimeAnalysisCallback"
+      },
+      {
+        "relative_path": "matlab_code\\v22_verified_delivery\\ThermalResponseAnalysisSystem_v22_verified.m",
+        "function_name": "ThermalResponseAnalysisSystem_v22"
+      },
+      {
+        "relative_path": "matlab_code\\validate_tiv_innovations.m",
+        "function_name": "local_tiv_params"
+      },
+      {
+        "relative_path": "matlab_code\\validation_results_v20\\comprehensive_test.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "matlab_code\\validation_results_v20\\comprehensive_test_v2.m",
+        "function_name": "iif_str"
+      },
+      {
+        "relative_path": "matlab_code\\validation_results_v20\\generate_docx_report.m",
+        "function_name": "convertMarkdownToHtml"
+      },
+      {
+        "relative_path": "matlab_code\\verify_all_innovations.m",
+        "function_name": "local_full_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_blank_v28.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "matlab_code\\verify_boley_final.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "matlab_code\\verify_boley_runtime.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "matlab_code\\verify_boley_v25.m",
+        "function_name": "local_boley_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_figd.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "matlab_code\\verify_growth_v24.m",
+        "function_name": "local_esc_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_gui_v22.m",
+        "function_name": "default_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_hub_v24.m",
+        "function_name": "local_hub_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_p0.m",
+        "function_name": "get_test_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_sens_v24.m",
+        "function_name": "local_sens_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_sep_v24.m",
+        "function_name": "local_sep_params"
+      },
+      {
+        "relative_path": "matlab_code\\verify_table_v25.m",
+        "function_name": "local_bp"
+      },
+      {
+        "relative_path": "results\\Claude对比分析\\enhanced_verification_part1_4.m",
+        "function_name": "export_fig"
+      },
+      {
+        "relative_path": "results\\Claude对比分析\\enhanced_verification_part5_7.m",
+        "function_name": "export_fig"
+      },
+      {
+        "relative_path": "results\\Claude对比分析\\figure_scripts\\fix_margins_v2.m",
+        "function_name": "sty"
+      },
+      {
+        "relative_path": "results\\Claude对比分析\\run_all_verification_v21.m",
+        "function_name": "export_fig"
+      },
+      {
+        "relative_path": "results\\Claude对比分析\\run_all_verification_v21_complete.m",
+        "function_name": "export_fig"
+      },
+      {
+        "relative_path": "run_2D_TIV_optimized.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "run_validation_v2.m",
+        "function_name": "iif"
+      },
+      {
+        "relative_path": "src\\common\\newmark_solver.m",
+        "function_name": "newmark_step"
+      },
+      {
+        "relative_path": "src\\common\\plot_settings.m",
+        "function_name": "set_journal_style"
+      },
+      {
+        "relative_path": "src\\common\\thermal_load_model.m",
+        "function_name": "compute_heat_flux_profile"
+      },
+      {
+        "relative_path": "src\\model_1D\\compute_1D_response.m",
+        "function_name": "performThermalAnalysis_Enhanced"
+      },
+      {
+        "relative_path": "src\\model_2D\\compute_2D_thermal_load.m",
+        "function_name": "plate_heat_flux"
+      },
+      {
+        "relative_path": "src\\model_2D\\create_2D_plate_model.m",
+        "function_name": "plate_params"
+      },
+      {
+        "relative_path": "src\\model_2D\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "src\\model_2D\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "src\\model_2D\\solve_2D_plate_response.m",
+        "function_name": "plate_solver_2D"
+      },
+      {
+        "relative_path": "src\\plotting\\plot_journal_style.m",
+        "function_name": "styleAx"
+      },
+      {
+        "relative_path": "test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "tests\\diagnose_2D_backend.m",
+        "function_name": "iif"
+      },
+      {
+        "relative_path": "tests\\run_debug_2D_plate.m",
+        "function_name": "findN"
+      },
+      {
+        "relative_path": "tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\apps\\TIV_2D_GUI_original.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_2D_physical_fix\\apps\\TIV_2D_GUI_original.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_2D_physical_fix\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_GUI_v51_refactor\\apps\\TIV_2D_GUI_original.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_GUI_v51_refactor\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\apps\\TIV_2D_GUI_original.m",
+        "function_name": "TIV_2D_GUI"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\examples\\isotropic_square_plate\\run_2D_TIV_optimized.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\legacy\\grillage_screening_solver.m",
+        "function_name": "plate_solver_2D_robust"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\legacy\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\legacy\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\legacy\\solve_2D_TIV_response_legacy.m",
+        "function_name": "run_tiv_2d_case"
+      },
+      {
+        "relative_path": "TIV_Project\\backup_before_strict_2D_refactor\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\examples\\isotropic_square_plate\\run_2D_TIV_optimized.m",
+        "function_name": "myok"
+      },
+      {
+        "relative_path": "TIV_Project\\legacy\\grillage_screening_solver.m",
+        "function_name": "plate_solver_2D_robust"
+      },
+      {
+        "relative_path": "TIV_Project\\legacy\\plate_analysis_modules.m",
+        "function_name": "plate_angle_sweep"
+      },
+      {
+        "relative_path": "TIV_Project\\legacy\\plate_static_demo.m",
+        "function_name": "solve_grillage_plate"
+      },
+      {
+        "relative_path": "TIV_Project\\legacy\\solve_2D_TIV_response_legacy.m",
+        "function_name": "run_tiv_2d_case"
+      },
+      {
+        "relative_path": "TIV_Project\\tests\\test_performThermalAnalysis2D_Enhanced.m",
+        "function_name": "myok"
+      }
+    ],
+    "main_function_count": 126,
+    "main_functions": [
+      "ThermalResponseAnalysisSystem_v22_optimized",
+      "updateBoleyRadiationState",
+      "setJournalStyle",
+      "applyResultAxesStyle",
+      "boley_axis_style_v27",
+      "updateGeometry",
+      "updateHeatFluxInfo",
+      "orbitDropdownChanged",
+      "updateCyclicControls",
+      "gravityModeChanged",
+      "updateExpTauControls",
+      "updateAnalysisTypeInfo",
+      "getAnalysisParameters",
+      "parseVector3Strict",
+      "validateAnalysisParameters",
+      "flutterAngleChanged",
+      "crossSectionChanged",
+      "materialDropdownChanged",
+      "updateSunAngleFromVector",
+      "updateVectorFromSunAngle",
+      "updateAngleSweepInfo",
+      "tempStudyCallback",
+      "displayTempStudyResults_corrected",
+      "heatRateStudyCallback",
+      "displayHeatRateStudyResults_v192",
+      "myIif",
+      "iif_str",
+      "myBeffStr",
+      "myTeffStr",
+      "angleSweepCallback",
+      "compute_phase_diff_angle",
+      "displayAngleSweepResults",
+      "previewCallback",
+      "calculateCallback",
+      "responseCompareCallback",
+      "displayResponseCompareResults",
+      "computeInstantAmplitude",
+      "computeNormalizedEnergy",
+      "displayHeatFluxResults",
+      "displayVibrationResults",
+      "displayDisplacementAnalysis",
+      "displayDeformationResults",
+      "displayFlutterResults",
+      "displayFrequencyResultsEnhanced",
+      "displayAngleResults",
+      "updateAngleInfoText",
+      "compareCallback",
+      "displayCompareResults",
+      "exportTxtCallback",
+      "displayDataResults",
+      "threeZoneValidationCallback",
+      "displayThreeZoneValidation",
+      "boleyAnalysisCallback",
+      "local_get_param_safe",
+      "materialAnalysisCallback",
+      "orbitComparisonCallback",
+      "iif_orb",
+      "orb_label_off",
+      "orb_label_daf",
+      "gravityCorrectionCallback",
+      "separationMetricsCallback",
+      "sensitivityAnalysisCallback",
+      "performanceAnalysisCallback",
+      "escapeTimeAnalysisCallback",
+      "toggleEscapeTable",
+      "updateEscapeTable",
+      "radiationAnalysisCallback",
+      "compositeAnalysisCallback",
+      "hubBeamAnalysisCallback",
+      "iif_hub",
+      "compute_boley_scan_optimized",
+      "local_get_frequency",
+      "local_extract_f1",
+      "local_daf",
+      "classify_boley_screening_region",
+      "local_classify",
+      "local_get_option",
+      "local_get_param",
+      "local_validate_positive_scalar",
+      "local_validate_unit_interval",
+      "local_make_summary",
+      "local_pass_text",
+      "render_boley_gui_optimized",
+      "local_style_axes",
+      "plot_boley_sci_optimized",
+      "local_sci_axes",
+      "local_close_figure",
+      "compute_material_analysis_optimized",
+      "local_summary",
+      "mat_compute_local_pass_text",
+      "local_names_and_sources",
+      "local_numeric_field",
+      "local_logical_field",
+      "local_fill_from_table",
+      "local_table_numeric",
+      "local_text_column",
+      "local_option",
+      "local_param",
+      "local_pad_numeric",
+      "local_pad_logical",
+      "local_pad_cell",
+      "local_scalar_text",
+      "render_material_gui_optimized",
+      "local_table_to_uitable_cell",
+      "local_uitable_safe_data",
+      "local_uitable_safe_scalar",
+      "mat_gui_local_plot",
+      "mat_gui_local_limits",
+      "mat_gui_local_offset",
+      "mat_gui_local_annotation_y",
+      "mat_gui_local_missing_text",
+      "mat_local_short_names",
+      "mat_gui_local_status_style",
+      "plot_material_sci_optimized",
+      "mat_sci_local_subset",
+      "mat_sci_local_plot",
+      "mat_sci_local_limits",
+      "mat_sci_local_offset",
+      "mat_sci_local_annotation_y",
+      "mat_sci_local_missing_text",
+      "mat_sci_local_style",
+      "mat_sci_write_summary",
+      "mat_sci_local_close",
+      "inverseSpectralCallback",
+      "probabilisticRiskCallback",
+      "iif_inv"
+    ],
+    "solver_function_count": 33,
+    "solver_functions": [
+      "performThermalAnalysis_Enhanced",
+      "stable_solve",
+      "compute_boley_parameters",
+      "compute_exact_natural_frequency",
+      "extract_frequency_high_precision",
+      "build_damping_matrix_unified",
+      "vibration_analysis_module",
+      "coupled_vibration_with_flux_v16",
+      "uncoupled_vibration_with_flux_v18",
+      "newmark_step_v16",
+      "newmark_full_v16",
+      "deformation_analysis_module",
+      "flutter_analysis_module",
+      "conditional_str",
+      "solve_uncoupled_temp_with_flux_v16",
+      "solve_coupled_temp_with_flux_v16",
+      "compute_radiation_heat_with_flux_v16",
+      "compute_radiation_heat_with_flux_v16_pernode",
+      "newton_temp_with_flux_v16",
+      "temp_residual_with_flux_v16",
+      "compute_thermal_load_with_flux",
+      "compute_thermal_moment_z",
+      "assemble_stiffmass",
+      "compute_gravity_load",
+      "compute_angle",
+      "newmark_step",
+      "newmark_full",
+      "build_complete_damping_matrix",
+      "newmark_full_with_damping",
+      "compute_effective_boley_from_response",
+      "compute_geometric_stiffness",
+      "compute_flutter_criterion_yuan_xiang",
+      "iif"
+    ],
+    "callbacks": [
+      "angleSweepCallback",
+      "boleyAnalysisCallback",
+      "calculateCallback",
+      "clearCallback",
+      "compareCallback",
+      "compositeAnalysisCallback",
+      "crossSectionChanged",
+      "dafAlphaScanCallback",
+      "escapeTimeAnalysisCallback",
+      "exportTxtCallback",
+      "fourFreqCompareCallback",
+      "fourModeCompareCallback",
+      "gravityCorrectionCallback",
+      "gravityModeChanged",
+      "heatRateStudyCallback",
+      "hubBeamAnalysisCallback",
+      "inverseSpectralCallback",
+      "materialAnalysisCallback",
+      "materialDropdownChanged",
+      "orbitComparisonCallback",
+      "orbitDropdownChanged",
+      "performanceAnalysisCallback",
+      "previewCallback",
+      "probabilisticRiskCallback",
+      "radiationAnalysisCallback",
+      "responseCompareCallback",
+      "sensitivityAnalysisCallback",
+      "separationMetricsCallback",
+      "tempStudyCallback",
+      "threeZoneValidationCallback",
+      "transientModeCompareCallback",
+      "updateAnalysisTypeInfo",
+      "updateBoleyRadiationState",
+      "updateCyclicControls",
+      "updateExpTauControls",
+      "updateHeatFluxInfo",
+      "updateSunAngleFromVector",
+      "updateVectorFromSunAngle"
+    ],
+    "known_calls": {
+      "performThermalAnalysis_Enhanced": {
+        "main_occurrences": 10,
+        "solver_occurrences": 1
+      },
+      "compute_heat_flux_profile": {
+        "main_occurrences": 1,
+        "solver_occurrences": 3
+      },
+      "displayVibrationResults": {
+        "main_occurrences": 2,
+        "solver_occurrences": 0
+      },
+      "solve_structural_modes": {
+        "main_occurrences": 8,
+        "solver_occurrences": 0
+      },
+      "evaluate_boley": {
+        "main_occurrences": 0,
+        "solver_occurrences": 0
+      },
+      "material_database": {
+        "main_occurrences": 1,
+        "solver_occurrences": 1
+      },
+      "compute_material_analysis_v24": {
+        "main_occurrences": 1,
+        "solver_occurrences": 0
+      },
+      "orbit_presets": {
+        "main_occurrences": 1,
+        "solver_occurrences": 0
+      },
+      "compute_separation_metrics": {
+        "main_occurrences": 0,
+        "solver_occurrences": 2
+      },
+      "compute_hub_beam_frequency": {
+        "main_occurrences": 0,
+        "solver_occurrences": 1
+      },
+      "compute_effective_boley_analytical": {
+        "main_occurrences": 0,
+        "solver_occurrences": 1
+      }
+    }
+  },
+  "literature": {
+    "root": "D:\\ccl尝试\\TIV_Literatrue_Project\\literature",
+    "file_count": 422,
+    "extension_counts": {
+      ".caj": 2,
+      ".doc": 3,
+      ".docx": 1,
+      ".md": 4,
+      ".pdf": 136,
+      ".pptx": 3,
+      ".py": 1,
+      ".sh": 2,
+      ".txt": 270
+    },
+    "primary_txt_count": 135,
+    "primary_txt_nonempty": 135,
+    "primary_txt_theme_counts": {
+      "tiv_thermal_shock": 61,
+      "thermoelastic_dynamics": 56,
+      "boley": 49,
+      "space_beam_boom": 51,
+      "orbit_flux_eclipse": 21,
+      "flutter_growth": 38,
+      "gravity": 32,
+      "multi_radiation": 10,
+      "composite": 57,
+      "hub_beam": 26,
+      "inverse_heat_flux": 2,
+      "uncertainty_risk": 21,
+      "matlab_fem_validation": 64
+    },
+    "pdf_count": 136,
+    "pdf_status_counts": {
+      "ok": 118,
+      "image_or_low_text": 4,
+      "unreadable": 14
+    },
+    "pdf_with_matching_text": 135,
+    "pdf_without_matching_text": [
+      "pdf\\大型空间结构热−动力学耦合分析方法综述.pdf"
+    ],
+    "docx_records": [
+      {
+        "relative_path": "pdf\\大型空间结构热致稳定性试验验证技术-猴年版2.0（公开）.docx",
+        "size_bytes": 18472778,
+        "modified_utc": "2017-09-28T06:27:40+00:00",
+        "status": "ok",
+        "error": "",
+        "paragraph_count": 647,
+        "table_count": 15,
+        "characters": 56213,
+        "visual_render_status": "not_available_soffice_missing"
+      }
+    ]
+  }
+}
