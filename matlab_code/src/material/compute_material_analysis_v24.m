@@ -228,16 +228,144 @@ end
 %% ══════════════════════════════════════════════════════════════════════════
 function result = run_tiv_comparison_v24(params, options)
 % TIV_RESPONSE_COMPARISON: same geometry/coating, run FEM per material
+default_ids = {'liyan2014_ss','wang2022_304ss','al6061_ref'};
+material_ids = default_ids;
+if isfield(options,'material_ids') && ~isempty(options.material_ids)
+    material_ids = cellstr(string(options.material_ids));
+end
+T_eval = params.T0;
+if isfield(options,'T_ref'), T_eval = options.T_ref; end
+validateattributes(T_eval,{'numeric'},{'scalar','finite','positive'});
+
+nM = numel(material_ids);
+names = strings(nM,1);
+valid = false(nM,1);
+publication_valid = false(nM,1);
+source_status = strings(nM,1);
+errors = strings(nM,1);
+f1 = nan(nM,1);
+tau_cond = nan(nM,1);
+peak_total = nan(nM,1);
+peak_quasi_static = nan(nM,1);
+peak_dynamic = nan(nM,1);
+rms_dynamic = nan(nM,1);
+DAF = nan(nM,1);
+max_temperature = nan(nM,1);
+elapsed_s = nan(nM,1);
+peak_stress_Pa = nan(nM,1);
+histories = cell(nM,1);
+properties = cell(nM,1);
+
+for i = 1:nM
+    names(i) = string(material_ids{i});
+    try
+        mt = material_database_v24(material_ids{i},T_eval);
+        properties{i} = mt;
+        source_status(i) = string(mt.validation_status);
+        publication_valid(i) = mt.valid_for_publication && ...
+            T_eval >= mt.valid_T_range(1) && T_eval <= mt.valid_T_range(2);
+        required = [mt.E,mt.rho,mt.nu,mt.c,mt.k,mt.alpha];
+        if ~mt.is_isotropic || any(~isfinite(required))
+            errors(i) = "无法验证：缺少各向同性瞬态求解所需参数。";
+            continue;
+        end
+
+        pp = params;
+        pp.E = mt.E;
+        pp.rho = mt.rho;
+        pp.nu = mt.nu;
+        pp.G = mt.E/(2*(1+mt.nu));
+        pp.c = mt.c;
+        pp.k = mt.k;
+        pp.alpha = mt.alpha;
+        % Optical properties deliberately remain those of the current GUI
+        % coating/environment so the comparison changes material only.
+        pp.material_name = 'User';
+        pp.use_temp_dependent = false;
+        if isfield(options,'t_end')
+            pp.t_end = options.t_end;
+        end
+        if isfield(options,'dt')
+            pp.dt = options.dt;
+        end
+
+        tic;
+        [t,u,T0,~,extra] = performThermalAnalysis_Enhanced(pp);
+        elapsed_s(i) = toc;
+        di = extra.displacement_info;
+        modal = solve_structural_modes(pp);
+        b = evaluate_boley(pp,modal);
+        f1(i) = modal.frequencies(1);
+        tau_cond(i) = b.tau_th_cond;
+        peak_total(i) = max(abs(u(end-3,:)));
+        peak_quasi_static(i) = max(abs(di.tip_quasi_static));
+        peak_dynamic(i) = max(abs(di.tip_dynamic));
+        rms_dynamic(i) = sqrt(mean(di.tip_dynamic.^2));
+        DAF(i) = di.amplification_factor;
+        max_temperature(i) = max(T0(:));
+        histories{i} = struct('time_s',t(:),'tip_total_m',u(end-3,:).', ...
+            'tip_quasi_static_m',di.tip_quasi_static(:), ...
+            'tip_dynamic_m',di.tip_dynamic(:),'temperature_K',T0);
+        valid(i) = all(isfinite([f1(i),tau_cond(i),peak_total(i), ...
+            peak_quasi_static(i),peak_dynamic(i),rms_dynamic(i),DAF(i), ...
+            max_temperature(i)]));
+        % Stress recovery is not present in the current 1D solver; retain
+        % NaN instead of fabricating a root-fiber stress.
+        peak_stress_Pa(i) = NaN;
+    catch ME
+        errors(i) = string(sprintf('%s: %s',ME.identifier,ME.message));
+    end
+end
+
+table_headers = {'MaterialID','T_eval_K','SourceStatus','PublicationValid', ...
+    'f1_Hz','tau_cond_s','PeakTotal_m','PeakQuasiStatic_m', ...
+    'PeakDynamic_m','RMSDynamic_m','DAF','MaxTemperature_K', ...
+    'PeakStress_Pa','Elapsed_s','Valid','Error'};
+tbl = cell(nM,numel(table_headers));
+for i = 1:nM
+    tbl(i,:) = {char(names(i)),T_eval,char(source_status(i)), ...
+        publication_valid(i),f1(i),tau_cond(i),peak_total(i), ...
+        peak_quasi_static(i),peak_dynamic(i),rms_dynamic(i),DAF(i), ...
+        max_temperature(i),peak_stress_Pa(i),elapsed_s(i),valid(i), ...
+        char(errors(i))};
+end
+
 result = struct();
 result.mode = 'TIV_RESPONSE_COMPARISON';
-result.status = 'NOT_IMPLEMENTED';
-result.warning = 'TIV_RESPONSE_COMPARISON mode requires full thermal-structural FEM per material. Not yet implemented. Use PROPERTY_AUDIT mode for property screening.';
+result.status = 'TRANSIENT_FEM_COMPLETED_WITH_SOURCE_LIMITS';
+result.has_FEM = any(valid);
+result.valid = valid;
+result.material_ids = material_ids;
+result.material_names = names;
+result.T_eval_K = T_eval;
+result.properties = properties;
+result.source_status = source_status;
+result.publication_valid = publication_valid;
+result.f1_Hz = f1;
+result.tau_cond_s = tau_cond;
+result.peak_total_m = peak_total;
+result.peak_quasi_static_m = peak_quasi_static;
+result.peak_dynamic_m = peak_dynamic;
+result.rms_dynamic_m = rms_dynamic;
+result.DAF = DAF;
+result.max_temperature_K = max_temperature;
+result.peak_stress_Pa = peak_stress_Pa;
+result.elapsed_s = elapsed_s;
+result.histories = histories;
+result.table_headers = table_headers;
+result.table = tbl;
+result.errors = errors;
+result.units = tiv_units_schema();
+result.model_scope = ...
+    'Same-geometry 1D beam transient comparison; identical optical coating; not laminate/3D FEM.';
 result.summary_cn = {
-    '===== TIV 响应对比 (v24) ====='; '';
-    '当前状态: NOT_IMPLEMENTED';
-    'TIV_RESPONSE_COMPARISON 需要对每种材料运行完整热-结构时域求解。';
-    '请使用 PROPERTY_AUDIT 模式查看材料属性筛查结果。';
-};
+    '【1. 功能目的】在相同几何、附件、涂层和热环境下逐材料运行真实一维瞬态热-结构求解。';
+    sprintf('【2. 结果正确性与理论解释】已完成 %d/%d 个材料算例；频率、热时间尺度、总/准静态/动态位移均来自当前求解。',sum(valid),nM);
+    sprintf('【3. 能否用于论文】源温区内且来源有效的算例数为 %d；其余仅可作方法演示。',sum(publication_valid & valid));
+    '【4. 创新性、适用条件与风险提示】当前求解为一维等效梁；尚未实现应力恢复，PeakStress_Pa 保持 NaN，不能作为强度结论。';
+    };
+result.warning = ...
+    'Peak stress is unavailable in the current solver and is intentionally NaN; source-temperature limits must be respected.';
 end
 
 function s = iif_m24(cond, t, f)

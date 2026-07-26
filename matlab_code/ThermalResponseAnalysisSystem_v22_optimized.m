@@ -1819,8 +1819,11 @@ end
 if p.ne < 2 || p.ne ~= round(p.ne)
     error('TIV:Input:InvalidMesh', '单元数ne必须为不小于2的整数。');
 end
-if p.Mtip < 0 || p.Jtip < 0 || p.mu < 0 || p.g < 0
-    error('TIV:Input:NegativeValue', '末端质量、末端惯量、阻尼和重力加速度不得为负。');
+if p.Mtip < 0 || p.Jtip < 0 || p.g < 0
+    error('TIV:Input:NegativeValue', '末端质量、末端惯量和重力加速度不得为负。');
+end
+if p.mu < 0 || p.mu >= 1
+    error('TIV:Input:DampingRatio', '阻尼比必须满足 0 <= mu < 1。');
 end
 if p.nu <= -1 || p.nu >= 0.5
     error('TIV:Input:Poisson', '各向同性泊松比必须满足 -1 < nu < 0.5。');
@@ -4830,9 +4833,11 @@ try
 
     matAuditInfoLabel.Text = sprintf('%d valid | %d modal | %d total | %.1f K', ...
         result.n_validated_property_cards, n_modal, n_total, result.T_ref);
-    if result.comparison_available
-        matLevelInfoLabel.Text = sprintf(['VALIDATED COMPARISON AVAILABLE (%d cards); ' ...
-            'transient TIV not run'], result.n_validated_property_cards);
+    if result.transient.has_FEM
+        matLevelInfoLabel.Text = sprintf(['TRANSIENT 1D TIV COMPLETED (%d/%d); ' ...
+            'source-valid=%d'], sum(result.transient.valid), ...
+            numel(result.transient.valid), ...
+            sum(result.transient.publication_valid & result.transient.valid));
         matLevelInfoLabel.FontColor = [0.05, 0.40, 0.16];
     else
         matLevelInfoLabel.Text = 'VALIDATED COMPARISON UNAVAILABLE (<2 valid cards); no ranking';
@@ -4847,7 +4852,7 @@ try
             mat_compute_local_pass_text(result.comparison_available), ...
             result.frequency_control_regime); ...
         export_msg; ...
-        '数据等级：PROPERTY_AND_MODAL_SCREENING_ONLY；瞬态TIV未运行。'};
+        sprintf('数据等级：%s；峰值应力尚无恢复链路，保持NaN。',result.analysis_level)};
 
     tabGroup.SelectedTab = materialTab;
 
@@ -7287,8 +7292,12 @@ summary_cn = local_summary(names, screening_status, warning_text, ...
     Jtip_Jbeam, near_duplicate_of, is_user_input, validated_property_mask, ...
     validated_modal_mask, comparison_available, modal_comparison_available);
 
+transient_options = struct('mode','TIV_RESPONSE_COMPARISON','T_ref',T_ref);
+transient = compute_material_analysis_v24(params, transient_options);
+summary_cn = [summary_cn; {''}; transient.summary_cn(:)];
+
 result = struct();
-result.analysis_level = 'PROPERTY_AND_MODAL_SCREENING_ONLY';
+result.analysis_level = 'PROPERTY_MODAL_AND_1D_TRANSIENT_COMPARISON';
 result.T_ref = T_ref;
 result.T0_gui = local_param(params,'T0',NaN);
 result.tau_r_current = tau_r_current;
@@ -7346,6 +7355,7 @@ result.display_table = display_table;
 result.summary_cn = summary_cn;
 result.audit = audit;
 result.raw_v24 = raw;
+result.transient = transient;
 end
 
 function summary = local_summary(names, status, warnings, a, alpha, sm, f1, ...
@@ -7644,7 +7654,12 @@ mat_gui_local_plot(ax_f1, result, result.f1, ...
     '(d) Fundamental Frequency with Current Tip Attachments', ...
     'f_1 (Hz)', false, '%.4f', false);
 
-if isfield(result,'display_table') && istable(result.display_table)
+if isfield(result,'transient') && result.transient.has_FEM
+    result_table.Data = local_uitable_safe_data(result.transient.table);
+    result_table.ColumnName = result.transient.table_headers;
+    result_table.ColumnWidth = 'auto';
+    display_T = [];
+elseif isfield(result,'display_table') && istable(result.display_table)
     display_T = result.display_table;
 elseif istable(result.table)
     display_T = result.table;
@@ -7659,7 +7674,7 @@ if istable(display_T)
     % UITable-safe scalar while preserving numeric values and NaN.
     result_table.Data = local_table_to_uitable_cell(display_T);
     result_table.ColumnName = cellstr(string(display_T.Properties.VariableNames));
-else
+elseif ~(isfield(result,'transient') && result.transient.has_FEM)
     result_table.Data = local_uitable_safe_data(result.table);
 end
 try, result_table.RowName = []; catch, end
