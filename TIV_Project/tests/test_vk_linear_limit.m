@@ -17,8 +17,6 @@ results.tangent_ok = r_tan.passed;
 
 % Linear limit: VK should match linear Mindlin at small displacement
 fprintf('\n--- Linear Limit ---\n');
-d_small = 1e-8 * h * randn(20,1);  % Very small displacement
-[f_int_vk, K_t_vk, ~] = element_mindlin_vk_q4(xy, d_small, [], material);
 [K_lin, ~, ~] = element_mindlin_q4(xy, h, E, nu, rho);
 
 % Compare tangent stiffness at zero displacement vs linear stiffness
@@ -45,4 +43,3 @@ else
     fprintf('  OVERALL: FAIL\n');
 end
 end
-function s=iif_str(c,t,f), if c, s=t; else, s=f; end; end

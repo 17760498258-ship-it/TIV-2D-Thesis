@@ -87,7 +87,8 @@ state_e.strain_energy = 0;
 state_e.n_gauss_pts = 0;
 
 %% Membrane + bending: 2x2 Gauss
-for i = 1:2; for j = 1:2
+for i = 1:2
+for j = 1:2
     xi=gp2(i); eta=gp2(j); w=wp2(i)*wp2(j);
     [N_s, dN_dxi, dN_deta] = q4_shape_vk(xi, eta);
     J=[dN_dxi'*xy(:,1) dN_dxi'*xy(:,2); dN_deta'*xy(:,1) dN_deta'*xy(:,2)];
@@ -143,7 +144,6 @@ for i = 1:2; for j = 1:2
 
     % Geometric tangent from membrane forces (initial stress)
     for k=1:4; ik=5*(k-1);
-        K_t_e(ik+3,ik+3) = K_t_e(ik+3,ik+3) + dV * (N_vec(1)*dN_dx(k)^2 + N_vec(2)*dN_dy(k)^2 + 2*N_vec(3)*dN_dx(k)*dN_dy(k));
         for l=1:4; jl=5*(l-1);
             K_t_e(ik+3,jl+3) = K_t_e(ik+3,jl+3) + dV * (N_vec(1)*dN_dx(k)*dN_dx(l) + N_vec(2)*dN_dy(k)*dN_dy(l) + N_vec(3)*(dN_dx(k)*dN_dy(l)+dN_dy(k)*dN_dx(l)));
         end
@@ -155,7 +155,8 @@ for i = 1:2; for j = 1:2
     state_e.gp_Mx(end+1) = M_vec(1); state_e.gp_My(end+1) = M_vec(2);
     state_e.gp_Mxy(end+1) = M_vec(3);
     state_e.strain_energy = state_e.strain_energy + 0.5*dV*(eps_mech'*N_vec + kappa_mech'*M_vec);
-end; end
+end
+end
 
 %% Shear: 1x1 SRI
 if strcmp(options.integration,'SRI')

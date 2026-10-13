@@ -1,175 +1,215 @@
-function result = compute_orbit_comparison_v24(params)
-% compute_orbit_comparison_v24 — Orbit Boley screening + dense curve (v24)
-% Fixes: GEO 36000km consistency, SSO/MEO REPRESENTATIVE, dense tau_r scan
-% Table: 16 columns, LITERATURE_REPLAY vs REPRESENTATIVE_PRESET marked.
+function result = compute_orbit_comparison_v24(params,options)
+%COMPUTE_ORBIT_COMPARISON_V24 Orbit heat-history and transition-response audit.
+%
+% Geometry and heat-flux values come only from orbit_presets_v25. LEO, GEO
+% and DRO are local-literature replay presets. SSO/MEO provide geometry
+% only; their heat histories and transient responses remain NaN because
+% beta angle, LTAN, attitude and source fluxes are unavailable.
+%
+% The dynamic solve covers the eclipse-to-sunlight transition plus six
+% structural cycles. It is not a full-orbit thermoelastic propagation.
 
-modal = solve_structural_modes(params);
-f1 = modal.frequencies(1); omega1 = modal.omega(1);
+if nargin<2, options=struct(); end
+[params,normalization]=normalize_tiv_params(params);
+parameter_audit=validate_tiv_parameters(params);
+modal=solve_structural_modes(params);
+f1=modal.frequencies(1); omega1=modal.omega(1); T1=1/f1;
+b=evaluate_boley(params,modal);
+tau_th=b.tau_th_classical;
+B_classical=b.B_classical;
+DAF_classical=b.DAF_theory_classical;
 
-bb = evaluate_boley(params, modal);
-tau_th = bb.tau_th_classical;
-B_classical = omega1 * tau_th;
-DAF_classical = 1 + 1/sqrt(1 + B_classical^2);
+codes={'LEO','SSO','MEO','GEO','DRO'};
+nO=numel(codes);
+presets=cell(1,nO);
+names=cell(1,nO);
+alt_km=nan(1,nO); period_s=nan(1,nO); umbra_s=nan(1,nO);
+pen_s=nan(1,nO); shadow_ratio=nan(1,nO);
+solar=nan(1,nO); earth_ir=nan(1,nO); albedo=nan(1,nO);
+source=cell(1,nO); geometry_source=cell(1,nO);
+is_literature=false(1,nO); flux_available=false(1,nO);
 
-%% ── Orbit data (Jiang 2025 for LEO/GEO/DRO, SSO/MEO representative) ──
-% GEO altitude: 36000 km per Jiang 2025 (NOT 35786 km standard GEO)
-orbit_data = {
-    'LEO', 508,    5687,   2146,    9,    'LITERATURE_REPLAY (Jiang 2025)';
-    'SSO', 600,    5800,   2100,   10,    'REPRESENTATIVE_PRESET (not Jiang)';
-    'MEO', 20200,  43200,  4500,   45,    'REPRESENTATIVE_PRESET (GPS-like)';
-    'GEO', 36000,  86400,  3860,  150,    'LITERATURE_REPLAY (Jiang 2025)';
-    'DRO', 70000,  1209600,17280, 2196,   'LITERATURE_REPLAY (Jiang 2025)';
-};
-n_orb = size(orbit_data,1);
+orbit_time=cell(1,nO); incident_flux=cell(1,nO);
+absorbed_flux=cell(1,nO); heat_info=cell(1,nO);
+transition_time=cell(1,nO); transition_temperature=cell(1,nO);
+transition_total=cell(1,nO); transition_quasi_static=cell(1,nO);
+transition_dynamic=cell(1,nO); transition_extra=cell(1,nO);
+DAF_fem=nan(1,nO); peak_total_m=nan(1,nO);
+peak_dynamic_m=nan(1,nO); rms_dynamic_m=nan(1,nO);
+max_temperature_K=nan(1,nO); transient_valid=false(1,nO);
+errors=strings(1,nO); elapsed_s=nan(1,nO);
 
-orb_names = orbit_data(:,1); alt_km = cell2mat(orbit_data(:,2));
-period_s = cell2mat(orbit_data(:,3)); umbra_s = cell2mat(orbit_data(:,4));
-pen_s = cell2mat(orbit_data(:,5)); data_status = orbit_data(:,6);
+for i=1:nO
+    orb=orbit_presets_v25(codes{i});
+    presets{i}=orb; names{i}=orb.name; alt_km(i)=orb.altitude_km;
+    period_s(i)=orb.period_s; umbra_s(i)=orb.umbra_s;
+    pen_s(i)=orb.penumbra_s; shadow_ratio(i)=orb.shadow_ratio;
+    solar(i)=orb.solar_boundary; earth_ir(i)=orb.earth_IR_boundary;
+    albedo(i)=orb.albedo_boundary; source{i}=orb.data_source;
+    geometry_source{i}=orb.geometry_source;
+    is_literature(i)=orb.is_literature_replay;
+    flux_available(i)=all(isfinite([solar(i),earth_ir(i),albedo(i)]));
+    if ~flux_available(i)
+        errors(i)="无法验证：缺少 beta/LTAN/姿态或逐源热流参数。";
+        continue;
+    end
 
-%% ── Dense tau_r scan for continuous Boley curve ───────────────────────
-tau_r_dense = logspace(log10(0.5), log10(3000), 120);
-tau_eff_dense = hypot(tau_th, tau_r_dense);
-B_eff_dense = omega1 * tau_eff_dense;
-DAF_eff_dense = 1 + 1./sqrt(1 + B_eff_dense.^2);
-alpha_dense = tau_r_dense / tau_th;
+    % One-orbit external heat-flux history on a reporting grid.
+    nOrbit=max(361,round(localOption(options,'orbit_history_points',721)));
+    torb=linspace(0,period_s(i),nOrbit);
+    po=params;
+    po.orbit_preset=codes{i};
+    po.use_multi_radiation=true;
+    [qorb,hinfo]=compute_heat_flux_profile(torb,po);
+    orbit_time{i}=torb(:);
+    absorbed_flux{i}=qorb(:);
+    incident_flux{i}=hinfo.incident(:); % NaN for already-applied source data
+    heat_info{i}=hinfo;
 
-%% ── Per-orbit RSS screening ───────────────────────────────────────────
-tau_RSS = hypot(tau_th, pen_s');
-B_RSS = omega1 * tau_RSS;
-DAF_RSS = 1 + 1./sqrt(1 + B_RSS.^2);
-
-regions = cell(1, n_orb);
-for i = 1:n_orb
-    dyn_excess = 100 * (DAF_RSS(i) - 1);
-    if dyn_excess > 10,       regions{i} = 'Dynamic-transition';
-    elseif dyn_excess > 5,    regions{i} = 'Weak-dynamic';
-    elseif dyn_excess > 2,    regions{i} = 'Quasi-static screening';
-    elseif dyn_excess > 1,    regions{i} = 'Deep quasi-static';
-    else,                     regions{i} = 'Dynamic negligible';
+    % Transition-only coupled 1D solve. Full-orbit integration would be
+    % prohibitively long for GEO/DRO at a structure-resolving time step.
+    ps=params;
+    ps.orbit_preset='manual';
+    ps.use_multi_radiation=true;
+    ps.flux_semantics='applied_boundary_flux';
+    ps.heat_flux_mode='linear';
+    ps.heat_flux_max=solar(i);
+    ps.earth_ir=earth_ir(i);
+    ps.albedo_flux=albedo(i);
+    ps.heat_flux_start_time=0;
+    ps.heat_flux_rise_time=pen_s(i);
+    ps.heat_flux_cyclic=false;
+    ps.t_end=pen_s(i)+6*T1;
+    try
+        tic;
+        [tt,u,T0,~,extra]=performThermalAnalysis_Enhanced(ps);
+        elapsed_s(i)=toc;
+        di=extra.displacement_info;
+        transition_time{i}=tt(:);
+        transition_temperature{i}=T0;
+        transition_total{i}=u(end-3,:).';
+        transition_quasi_static{i}=di.tip_quasi_static(:);
+        transition_dynamic{i}=di.tip_dynamic(:);
+        transition_extra{i}=extra;
+        DAF_fem(i)=di.amplification_factor;
+        peak_total_m(i)=max(abs(transition_total{i}));
+        peak_dynamic_m(i)=max(abs(transition_dynamic{i}));
+        rms_dynamic_m(i)=sqrt(mean(transition_dynamic{i}.^2));
+        max_temperature_K(i)=max(T0(:));
+        transient_valid(i)=all(isfinite([DAF_fem(i),peak_total_m(i), ...
+            peak_dynamic_m(i),rms_dynamic_m(i),max_temperature_K(i)]));
+    catch ME
+        errors(i)=string(sprintf('%s: %s',ME.identifier,ME.message));
     end
 end
 
-%% ── tau_r_crit: B_eff = 10 ────────────────────────────────────────────
-tau_r_crit = NaN;
-if B_eff_dense(1) < 10 && B_eff_dense(end) > 10
-    tau_r_crit = interp1(B_eff_dense, tau_r_dense, 10, 'pchip');
+tau_RSS=hypot(tau_th,pen_s);
+B_RSS=omega1*tau_RSS;
+DAF_RSS=1+1./sqrt(1+B_RSS.^2);
+DAF_error_pct=100*abs(DAF_fem-DAF_RSS)./DAF_RSS;
+regions=cell(1,nO);
+for i=1:nO
+    excess=100*(DAF_RSS(i)-1);
+    if excess>10, regions{i}='Dynamic-transition';
+    elseif excess>5, regions{i}='Weak-dynamic';
+    elseif excess>2, regions{i}='Quasi-static screening';
+    elseif excess>1, regions{i}='Deep quasi-static';
+    else, regions{i}='Dynamic negligible'; end
+end
+data_status=cell(1,nO);
+for i=1:nO
+    if is_literature(i), data_status{i}='LITERATURE_REPLAY';
+    else, data_status{i}='GEOMETRY_ONLY_REPRESENTATIVE'; end
 end
 
-%% ── Table (16 columns) ────────────────────────────────────────────────
-tbl = cell(n_orb, 16);
-for i = 1:n_orb
-    tbl{i,1}  = orb_names{i};
-    tbl{i,2}  = sprintf('%d', alt_km(i));
-    tbl{i,3}  = sprintf('%d', period_s(i));
-    tbl{i,4}  = sprintf('%.0f', period_s(i)/60);
-    tbl{i,5}  = sprintf('%d', umbra_s(i));
-    tbl{i,6}  = sprintf('%.0f', umbra_s(i)/60);
-    tbl{i,7}  = sprintf('%.0f', pen_s(i));
-    tbl{i,8}  = sprintf('%.2f', B_classical);
-    tbl{i,9}  = sprintf('%.2f', B_RSS(i));
-    tbl{i,10} = sprintf('%.4f', DAF_RSS(i));
-    tbl{i,11} = 'NOT_RUN';  % DAF_FEM
-    tbl{i,12} = regions{i};
-    tbl{i,13} = data_status{i};
-    tbl{i,14} = 'SCREENING_ONLY';
-    tbl{i,15} = iif_o4(strcmp(data_status{i}(1:9),'LITERATUR'), 'Literature', 'Preset');
-    tbl{i,16} = '';
+tau_r_dense=logspace(log10(0.5),log10(max(3000,max(pen_s))),180);
+tau_eff_dense=hypot(tau_th,tau_r_dense);
+B_eff_dense=omega1*tau_eff_dense;
+DAF_eff_dense=1+1./sqrt(1+B_eff_dense.^2);
+alpha_dense=tau_r_dense/tau_th;
+tau_r_crit=NaN;
+if B_eff_dense(1)<10 && B_eff_dense(end)>10
+    tau_r_crit=interp1(B_eff_dense,tau_r_dense,10,'pchip');
 end
 
-%% ── Sensitivity decomposition ──────────────────────────────────────────
-S_tau_th_pct = 100 * tau_th^2 ./ (tau_th^2 + pen_s.^2);
-S_tau_r_pct  = 100 * pen_s.^2  ./ (tau_th^2 + pen_s.^2);
-result.sensitivity = struct('S_tau_th_pct', S_tau_th_pct, 'S_tau_r_pct', S_tau_r_pct, ...
-    'note', 'Local log-sensitivity of B_RSS to tau_th and tau_r. Not energy or displacement.');
+S_tau_th_pct=100*tau_th^2./(tau_th^2+pen_s.^2);
+S_tau_r_pct=100*pen_s.^2./(tau_th^2+pen_s.^2);
 
-%% ── Critical transition time table ─────────────────────────────────────
-tolerances_pct = [10, 5, 2, 1];
-n_tol = length(tolerances_pct);
-crit_table = cell(n_tol, 5);
-for i = 1:n_tol
-    delta = tolerances_pct(i) / 100;
-    B_crit = sqrt(1/delta^2 - 1);
-    arg = (B_crit/omega1)^2 - tau_th^2;
-    if arg > 0
-        tau_r_crit_i = sqrt(arg);
-        status_i = 'FINITE';
-    else
-        tau_r_crit_i = 0;
-        status_i = 'ALREADY_SATISFIED';
-    end
-    crit_table{i,1} = tolerances_pct(i);
-    crit_table{i,2} = delta;
-    crit_table{i,3} = round(B_crit, 3);
-    crit_table{i,4} = round(tau_r_crit_i, 1);
-    crit_table{i,5} = status_i;
+table_labels={'Orbit','Altitude_km','Period_s','Umbra_s','Penumbra_s', ...
+    'SolarApplied_W_m2','EarthIRApplied_W_m2','AlbedoApplied_W_m2', ...
+    'B_classical','B_RSS','DAF_RSS','DAF_1D_Transition', ...
+    'DAF_Error_pct','PeakTotal_m','PeakDynamic_m','RMSDynamic_m', ...
+    'MaxTemperature_K','DataLevel','TransientValid','Source','Error'};
+tbl=cell(nO,numel(table_labels));
+for i=1:nO
+    if is_literature(i), level='LITERATURE_REPLAY';
+    else, level='GEOMETRY_ONLY_REPRESENTATIVE'; end
+    tbl(i,:)={codes{i},alt_km(i),period_s(i),umbra_s(i),pen_s(i), ...
+        solar(i),earth_ir(i),albedo(i),B_classical,B_RSS(i),DAF_RSS(i), ...
+        DAF_fem(i),DAF_error_pct(i),peak_total_m(i),peak_dynamic_m(i), ...
+        rms_dynamic_m(i),max_temperature_K(i),level,transient_valid(i), ...
+        source{i},char(errors(i))};
 end
-result.critical_transition_table = crit_table;
 
-%% ── Summary ────────────────────────────────────────────────────────────
-if ~isnan(tau_r_crit)
-    crit_line = sprintf('传统 B=10 对应 tau_r ≈ %.1f s (DAF ≈ 1.10)。', tau_r_crit);
+validErrors=DAF_error_pct(transient_valid);
+if isempty(validErrors), meanErr=NaN; maxErr=NaN;
+else, meanErr=mean(validErrors); maxErr=max(validErrors); end
+
+summary_cn={
+    '【1. 功能目的】比较五类轨道的几何、逐源施加热流、轨道热流时程与日照过渡瞬态响应。';
+    sprintf('【2. 结果正确性与理论解释】几何预设 %d/%d 可用；热流与一维过渡瞬态 %d/%d 可用。',nO,nO,sum(transient_valid),nO);
+    sprintf('Boley-RSS 与一维过渡 DAF 的平均/最大差为 %.2f%% / %.2f%%；该差异包含模型形式误差。',meanErr,maxErr);
+    sprintf('【3. 能否用于论文】LEO/GEO/DRO 为本地文献重放参数；SSO/MEO 因缺少 beta/LTAN/姿态/热流，无法定量验证。');
+    '【4. 创新性、适用条件与风险提示】动态结果只覆盖出影过渡及六个结构周期，不是完整一轨热—结构传播；incident 字段因来源给出施加边界热流而保持 NaN。';
+    };
+
+result=struct();
+result.status='ORBIT_HISTORY_PLUS_TRANSITION_1D_PARTIAL';
+result.has_FEM=any(transient_valid);
+result.full_orbit_structural_FEM=false;
+result.f1=f1; result.omega1=omega1; result.tau_th=tau_th;
+result.B_classical=B_classical; result.DAF_classical=DAF_classical;
+result.tau_r_crit=tau_r_crit;
+result.tau_r_dense=tau_r_dense; result.tau_eff_dense=tau_eff_dense;
+result.B_eff_dense=B_eff_dense; result.DAF_eff_dense=DAF_eff_dense;
+result.alpha_dense=alpha_dense;
+result.presets=presets;
+result.orbits=struct('codes',{codes},'names',{names},'alt_km',alt_km, ...
+    'period_s',period_s,'umbra_s',umbra_s,'pen_s',pen_s, ...
+    'shadow_ratio',shadow_ratio,'solar_applied_W_m2',solar, ...
+    'earth_ir_applied_W_m2',earth_ir,'albedo_applied_W_m2',albedo, ...
+    'B_RSS',B_RSS,'DAF_RSS',DAF_RSS,'DAF_fem',DAF_fem, ...
+    'DAF_error_pct',DAF_error_pct,'regions',{regions}, ...
+    'data_status',{data_status},'transient_valid',transient_valid, ...
+    'source',{source},'geometry_source',{geometry_source}, ...
+    'is_literature',is_literature,'flux_available',flux_available);
+result.orbit_time=orbit_time;
+result.incident_flux=incident_flux;
+result.absorbed_flux=absorbed_flux;
+result.heat_flux_info=heat_info;
+result.transition=struct('time_s',{transition_time}, ...
+    'temperature_K',{transition_temperature},'total_m',{transition_total}, ...
+    'quasi_static_m',{transition_quasi_static},'dynamic_m',{transition_dynamic}, ...
+    'extra',{transition_extra},'peak_total_m',peak_total_m, ...
+    'peak_dynamic_m',peak_dynamic_m,'rms_dynamic_m',rms_dynamic_m, ...
+    'max_temperature_K',max_temperature_K,'elapsed_s',elapsed_s, ...
+    'valid',transient_valid,'errors',errors);
+result.sensitivity=struct('S_tau_th_pct',S_tau_th_pct, ...
+    'S_tau_r_pct',S_tau_r_pct, ...
+    'note','Local log-sensitivity of B_RSS, not energy/displacement share.');
+result.table_labels=table_labels;
+result.table=tbl;
+result.summary_cn=summary_cn;
+result.validation=struct('parameter_audit',parameter_audit, ...
+    'normalization',normalization,'mean_DAF_error_pct',meanErr, ...
+    'max_DAF_error_pct',maxErr);
+result.units=tiv_units_schema();
+end
+
+function value=localOption(options,name,defaultValue)
+if isfield(options,name) && ~isempty(options.(name))
+    value=options.(name);
 else
-    crit_line = 'B_RSS 在当前范围未穿越 B=10。';
+    value=defaultValue;
 end
-
-summary_cn = {
-    '===== 轨道热激励时间尺度筛查与无量纲判据 (v25.5) ====='; '';
-    sprintf('结构: f1=%.6f Hz, omega1=%.4f rad/s', f1, omega1);
-    sprintf('热特征时间 tau_th = %.2f s (经典传导)', tau_th);
-    sprintf('经典 B_classical = %.2f, DAF_classical = %.4f', B_classical, DAF_classical); '';
-    '--- 基于半影持续时间的解析筛查 ---'; '';
-    crit_line; '';
-    '--- LEO/SSO (penumbra 9-10 s, tau_r/tau_th ≈ 0.36-0.40) ---';
-    'B_RSS ≈ 9-10, 动态附加量 ≈ 10.5%%, Dynamic-transition 区。';
-    '半影过渡时间约为热特征时间的 0.36-0.40 倍, 惯性效应不可忽略。'; '';
-    '--- MEO (penumbra 45 s, tau_r/tau_th ≈ 1.78) ---';
-    'B_RSS ≈ 18, 动态附加量 ≈ 5.5%%, Weak-dynamic 区。';
-    '已脱离强动态过渡区, 但动态附加量仍>5%%, 不能视为完全准静态。'; '';
-    '--- GEO (penumbra 150 s, tau_r/tau_th ≈ 5.94) ---';
-    'B_RSS ≈ 53, 动态附加量 ≈ 1.9%%, Deep quasi-static 区。';
-    '--- DRO (penumbra 2196 s, tau_r/tau_th ≈ 86.9) ---';
-    'B_RSS ≈ 769, 动态附加量 ≈ 0.1%%, 动态贡献可忽略。';
-    '但不能据此判断其准静态热变形幅值较小。'; '';
-    '--- 容差临界半影时间判据 ---';
-    sprintf('10%% 动态附加量: tau_r >= %.0f s (LEO/SSO 接近此边界)', crit_table{1,4});
-    sprintf('5%%  动态附加量: tau_r >= %.0f s', crit_table{2,4});
-    sprintf('2%%  动态附加量: tau_r >= %.0f s', crit_table{3,4});
-    sprintf('1%%  动态附加量: tau_r >= %.0f s', crit_table{4,4});
-    '以上为解析容差判据, 不是 FEM 临界值。'; '';
-    '--- 时间尺度灵敏度分解 ---';
-    'LEO/SSO: B_RSS 主要受结构热特征时间影响 (S_tau_th ≈ 88-89%%)。';
-    'MEO: 开始由轨道过渡时间占主导 (S_tau_r ≈ 76%%)。';
-    'GEO/DRO: B_RSS 几乎完全受轨道过渡时间控制 (S_tau_r > 97%%)。';
-    '注意: 这是 B_RSS 对时间尺度的局部对数灵敏度, 不是能量或位移占比。'; '';
-    '--- 数据来源 ---';
-    'LEO/GEO/DRO: LITERATURE_REPLAY (Jiang et al. 2025, REF_METADATA_REQUIRES_CONFIRMATION)';
-    'SSO/MEO: REPRESENTATIVE_PRESET — 扩展筛查工况, 非 Jiang 文献验证点';
-    sprintf('GEO 高度: 36000 km (Jiang 2025), 非标准 GEO 35786 km'); '';
-    '--- 科学边界 ---';
-    '1. 本模块比较同一结构在不同半影过渡时间下的解析时间尺度。';
-    '2. 当前没有运行逐轨道瞬态热-结构 FEM。';
-    '3. DAF_RSS 不是实际位移峰值, 较小不代表温度梯度或热变形较小。';
-    '4. 完整轨道比较仍需太阳直射、红外、反照、姿态、beta 角和瞬态耦合计算。';
-    '5. 本分析仅为时间尺度筛查 (SCREENING_ONLY)。';
-};
-
-%% ── Output ─────────────────────────────────────────────────────────────
-result.f1 = f1; result.omega1 = omega1; result.tau_th = tau_th;
-result.B_classical = B_classical; result.DAF_classical = DAF_classical;
-result.tau_r_crit = tau_r_crit;
-
-result.tau_r_dense = tau_r_dense; result.tau_eff_dense = tau_eff_dense;
-result.B_eff_dense = B_eff_dense; result.DAF_eff_dense = DAF_eff_dense;
-result.alpha_dense = alpha_dense;
-
-result.orbits = struct('names', {orb_names}, 'alt_km', alt_km, 'period_s', period_s, ...
-    'umbra_s', umbra_s, 'pen_s', pen_s, 'B_RSS', B_RSS, 'DAF_RSS', DAF_RSS, ...
-    'regions', {regions}, 'data_status', {data_status});
-
-result.table = tbl; result.summary_cn = summary_cn;
-result.has_FEM = false; result.status = 'SCREENING_ONLY';
-end
-
-function s = iif_o4(cond, t, f)
-if cond; s = t; else; s = f; end
 end

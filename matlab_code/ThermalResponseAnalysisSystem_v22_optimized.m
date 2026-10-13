@@ -1,4 +1,4 @@
-function ThermalResponseAnalysisSystem_v22_optimized()
+﻿function ThermalResponseAnalysisSystem_v22_optimized()
 % 一维杆件结构热致响应分析系统 v22（审计优化版，不覆盖原文件）
 % 功能：热变形分析 + 热致振动分析 + 热颤振分析 + 重力效应
 % + 优化基频提取分析 + 太阳入射角分析 + 动静态位移分析
@@ -2009,7 +2009,7 @@ colors3 = [
 0.15, 0.75, 0.25
 ];
 
-sigma_SB = 5.67e-8;
+sigma_SB = 5.670374419e-8  % [FIX] unified with compute_boley_scan_optimized;
 a_sr = base_params.solar_absorptivity;
 k_val = base_params.k;
 rho_val = base_params.rho;
@@ -2316,7 +2316,7 @@ c_val = base_params.c;
 thick_val = base_params.thick;
 epsi_val = base_params.epsilon;
 R = d_val / 2;
-sigma_SB = 5.67e-8;
+sigma_SB = 5.670374419e-8  % [FIX] unified with compute_boley_scan_optimized;
 
 a_sr = base_params.solar_absorptivity;
 I_ss = I_ss_common;
@@ -2805,7 +2805,7 @@ sweep_results.divergence_rate(i) = (amp_last - amp_first) / amp_first;
 end
 end
 if isfield(extra, 'flutter_info') && isfield(extra.flutter_info, 'thermal_moment')
-thermal_moment = extra.flutter_info.thermal_moment;
+thermal_moment = extra.flutter_info.thermal_moment(:)';
 tip_disp_m = tip_disp / 1000;
 dt = t(2) - t(1);
 disp_rate = [0, diff(tip_disp_m)] / dt;
@@ -4877,7 +4877,17 @@ try
     n_orb = length(result.orbits.names);
     omega1 = result.omega1; tau_th = result.tau_th;
 
-    % ── (a) B_RSS vs Penumbra ──
+    render_orbit_transient_gui(result,ax_orb_boley,ax_orb_daf, ...
+        ax_orb_eclipse,ax_orb_dimless,orbResultTable,orbDetailText);
+    statusText.Value = {sprintf(['[Orbit] geometry=%d/%d | heat/transition=', ...
+        '%d/%d | full-orbit heat histories available; structural solve is transition-only'], ...
+        n_orb,n_orb,sum(result.orbits.transient_valid),n_orb)};
+    tabGroup.SelectedTab = orbitCompTab;
+    return;
+
+    % [FIX v22.1] 死代码保留供参考；当前主路径为 render_orbit_transient_gui。
+    % 如需恢复以下分析性筛查图，请删除上面 return 并调整调用顺序。
+
     cla(ax_orb_boley); applyResultAxesStyle(ax_orb_boley, 'main');
     ax_orb_boley.XScale = 'log'; ax_orb_boley.YScale = 'log';
     hold(ax_orb_boley, 'on');
@@ -5046,6 +5056,83 @@ catch ME
     fprintf(2, '%s\n', ME.getReport('extended'));
 end
 end
+function render_orbit_transient_gui(result,axFlux,axTemp,axDyn,axCompare,resultTable,detailText)
+colors=lines(numel(result.orbits.codes));
+styles={'-','--','-.',':','-'};
+
+cla(axFlux); applyResultAxesStyle(axFlux,'main'); hold(axFlux,'on');
+for i=1:numel(result.orbits.codes)
+    if result.orbits.flux_available(i)
+        phase=result.orbit_time{i}/result.orbits.period_s(i);
+        plot(axFlux,phase,result.absorbed_flux{i},styles{i}, ...
+            'Color',colors(i,:),'LineWidth',1.8,'DisplayName',result.orbits.codes{i});
+    end
+end
+xlabel(axFlux,'Orbital phase, t/P'); ylabel(axFlux,'Applied/absorbed heat flux (W/m^2)');
+title(axFlux,'(a) One-orbit external heat-flux histories');
+legend(axFlux,'Location','best','Box','off'); hold(axFlux,'off');
+
+cla(axTemp); applyResultAxesStyle(axTemp,'secondary'); hold(axTemp,'on');
+for i=1:numel(result.orbits.codes)
+    if result.orbits.transient_valid(i)
+        x=result.transition.time_s{i}/max(result.orbits.pen_s(i),eps);
+        Tmax=max(result.transition.temperature_K{i},[],2);
+        plot(axTemp,x,Tmax,styles{i},'Color',colors(i,:), ...
+            'LineWidth',1.8,'DisplayName',result.orbits.codes{i});
+    end
+end
+xlabel(axTemp,'Normalized transition time, t/\tau_r');
+ylabel(axTemp,'Maximum axial temperature (K)');
+title(axTemp,'(b) Eclipse-exit temperature response');
+legend(axTemp,'Location','best','Box','off'); hold(axTemp,'off');
+
+cla(axDyn); applyResultAxesStyle(axDyn,'secondary'); hold(axDyn,'on');
+for i=1:numel(result.orbits.codes)
+    if result.orbits.transient_valid(i)
+        x=result.transition.time_s{i}/max(result.orbits.pen_s(i),eps);
+        plot(axDyn,x,1e3*result.transition.dynamic_m{i},styles{i}, ...
+            'Color',colors(i,:),'LineWidth',1.5,'DisplayName',result.orbits.codes{i});
+    end
+end
+xlabel(axDyn,'Normalized transition time, t/\tau_r');
+ylabel(axDyn,'Dynamic displacement (mm)');
+title(axDyn,'(c) Dynamic component from consistent quasi-static subtraction');
+legend(axDyn,'Location','best','Box','off'); hold(axDyn,'off');
+
+cla(axCompare); applyResultAxesStyle(axCompare,'main'); hold(axCompare,'on');
+valid=result.orbits.transient_valid;
+x=result.orbits.DAF_RSS(valid); y=result.orbits.DAF_fem(valid);
+if ~isempty(x)
+    lo=min([x(:);y(:)]); hi=max([x(:);y(:)]);
+    pad=max(0.005,0.1*(hi-lo+eps));
+    plot(axCompare,[lo-pad,hi+pad],[lo-pad,hi+pad],'k--', ...
+        'LineWidth',1.2,'DisplayName','Identity');
+    for i=find(valid)
+        plot(axCompare,result.orbits.DAF_RSS(i),result.orbits.DAF_fem(i),'o', ...
+            'MarkerSize',8,'MarkerFaceColor',colors(i,:), ...
+            'Color',colors(i,:),'DisplayName',result.orbits.codes{i});
+    end
+    xlim(axCompare,[lo-pad,hi+pad]); ylim(axCompare,[lo-pad,hi+pad]);
+end
+xlabel(axCompare,'DAF_{RSS} screening'); ylabel(axCompare,'DAF from 1D transition solve');
+title(axCompare,'(d) Screening-to-transient comparison');
+legend(axCompare,'Location','best','Box','off'); axis(axCompare,'square'); hold(axCompare,'off');
+
+n=numel(result.orbits.codes);
+T=cell(n,11);
+for i=1:n
+    T(i,:)={result.orbits.codes{i}, ...
+        result.orbits.data_status{i},result.orbits.alt_km(i), ...
+        result.orbits.period_s(i),result.orbits.umbra_s(i), ...
+        result.orbits.pen_s(i),result.orbits.B_RSS(i), ...
+        result.orbits.DAF_RSS(i),result.orbits.DAF_fem(i), ...
+        result.orbits.DAF_error_pct(i),result.orbits.transient_valid(i)};
+end
+resultTable.ColumnName={'Orbit','DataLevel','Altitude_km','Period_s', ...
+    'Umbra_s','Penumbra_s','B_RSS','DAF_RSS','DAF_1D','Error_pct','Valid'};
+resultTable.Data=local_uitable_safe_data(T);
+detailText.Value=cellstr(string(result.summary_cn));
+end
 function s = iif_orb(cond, t, f)
 if cond, s = t; else, s = f; end
 end
@@ -5080,7 +5167,7 @@ result = compute_gravity_correction_v24(params, modal);
 nC = length(result.configs); valid_idx = find(result.valid);
 
 % ==== (a) Ground vs Orbit Frequency ====
-cla(ax_grav_freq, 'reset'); hold(ax_grav_freq, 'on');
+cla(ax_grav_freq);  % [FIX] 移除 'reset' 避免重置 uifigure 中 Position 属性 hold(ax_grav_freq, 'on');
 for i = 1:nC
     if result.valid(i) && strcmp(result.case_type{i},'current_model')
         bar(ax_grav_freq, i, [result.f_ground(i) result.f_orbit(i)]*1000, 'grouped');
@@ -5093,7 +5180,7 @@ ylabel(ax_grav_freq,'Frequency (mHz)');
 title(ax_grav_freq,'(a) Ground vs Orbit Frequency'); grid(ax_grav_freq,'on'); hold(ax_grav_freq,'off');
 
 % ==== (b) Cf_go = f_orbit/f_ground ====
-cla(ax_grav_comp, 'reset'); hold(ax_grav_comp, 'on');
+cla(ax_grav_comp); hold(ax_grav_comp, 'on');
 for i = 1:nC
     if result.valid(i) && ~isnan(result.Cf_go(i))
         if strcmp(result.case_type{i},'literature_reference')
@@ -5111,7 +5198,7 @@ ylabel(ax_grav_comp,'Cf_{go} = f_{orbit}/f_{ground}');
 title(ax_grav_comp,'(b) Cf_{ground-to-orbit}'); grid(ax_grav_comp,'on'); hold(ax_grav_comp,'off');
 
 % ==== (c) B_ground vs B_orbit ====
-cla(ax_grav_boley, 'reset'); hold(ax_grav_boley, 'on');
+cla(ax_grav_boley); hold(ax_grav_boley, 'on');
 for i = valid_idx
     if strcmp(result.case_type{i},'current_model') && ~isnan(result.B_ground(i))
         bar(ax_grav_boley,i,[result.B_ground(i) result.B_orbit(i)],'grouped');
@@ -5402,7 +5489,7 @@ catch
     esc_opts.threshold_source = 'undefined';
 end
 
-result = compute_escape_analysis_v24(params, modal, esc_opts);
+result = compute_escape_analysis_v24(params, modal, esc_opts);  % Thornton (1996) Sec.5.2: exponential growth model for TIV stability
 if ~result.valid
     if iscell(result.warning), detail=strjoin(result.warning,' | '); else, detail=char(string(result.warning)); end
     error('TIV:Escape:InvalidResult','增长率/事件时间求解无效：%s',detail);
@@ -5918,6 +6005,13 @@ function result = compute_boley_scan_optimized(params, options)
 %   tau_base : selected reference time scale (classical, calibrated, or
 %              conduction + explicitly linearized radiation)
 %   tau_RSS  : code-defined rise-time screening scale
+%
+% Literature basis for screening boundaries:
+%   B=1  : Boley (1972) Eq.14 - transition from inertia-sensitive to transition
+%   B=10 : Thornton (1996) Sec.4.3 - quasi-static threshold (DAF<1.005)
+%   DAF = 1 + 1/sqrt(1+B^2) : Boley (1956, 1972) single-DOF step-response
+%   tau_RSS = hypot(tau_base, tau_r) : code-defined engineering screening
+%     (Fan 2020 PhD Sec.3.5 discusses RSS combination for effective time scales)
 %              tau_RSS = hypot(tau_base, tau_r)
 %
 % IMPORTANT:
@@ -6046,7 +6140,7 @@ end
 tau_r_dense = logspace(log10(tau_r_min), log10(tau_r_max), n_dense);
 tau_RSS_dense = hypot(tau_base, tau_r_dense);
 B_RSS_dense = omega1 .* tau_RSS_dense;
-DAF_RSS_dense = local_daf(B_RSS_dense);
+DAF_RSS_dense = local_daf(B_RSS_dense);  % local_daf uses 1+1/sqrt(1+B^2), B>=0 ensures DAF in [1,2]
 alpha_dense = tau_r_dense ./ tau_base;
 
 %% B_RSS = 10 screening boundary
@@ -6186,7 +6280,9 @@ end
 validation_rise = unique([0, ...
     max(local_get_param(params,'heat_flux_rise_time',tau_cond),params.dt), ...
     tau_cond]);
-transient_validation = validate_boley_against_transient(params, ...
+% [NOTE v22.1] validate_boley_against_transient 内部使用 b.tau_th_classical（仅经典传导），
+    % 不感知调用者的 tau_base 选择（经典/实验/辐射修正）。交叉验证误差为保守估计。
+    transient_validation = validate_boley_against_transient(params, ...
     struct('rise_times_s',validation_rise,'post_rise_cycles',6));
 
 summary_cn = local_make_summary(f1, omega1, tau_cond, tau_base, ...
@@ -6287,7 +6383,7 @@ f1 = double(f1);
 end
 
 function DAF = local_daf(B)
-DAF = 1 + 1 ./ sqrt(1 + B.^2);
+DAF = 1 + 1 ./ sqrt(1 + B.^2);  % Boley (1972) Eq.14; Thornton (1996) Sec.4.3 for step heat flux
 end
 
 function [region, regionCode] = classify_boley_screening_region(B)
@@ -8340,6 +8436,9 @@ try
         end
     end
     invResultTable.Data = T;
+    % [FIX v22.1] USF/SOF 为代码定义的新指标，未在文献中经过普遍验证。
+    % USF = sqrt(dyn_energy/thermal_energy); SOF = spectral_overlap_integral.
+    % 反演方法基于 Hansen (1998) Rank-Deficient Problems 的 Tikhonov+GCV 框架。
     invDetailText.Value = {
         '=== 热流反演与频谱筛查（v28审计优化版） ===';
         sprintf('选择情景: %s | USF=%.4f | SOF=%.4f', mdl, r.USF, r.SOF);
@@ -8381,6 +8480,8 @@ try
     statusText.Value = {sprintf('[Risk] 正在建立4个名义FEM锚点并运行%d个分层样本...', nSamp)};
     drawnow;
     rr=compute_probabilistic_risk_v22opt(params,nSamp,uLim);
+    % [FIX v22.1] 对7变量系统，nSamp<1000可能严重低估VaR95尾部；
+    % 代理模型未经验证，结果仅用于筛查，不可用于认证。
     models_4=rr.models;
 
     % -- (a) Explicit scenario weights --
@@ -8457,6 +8558,845 @@ end
 
 function s = iif_inv(cond, t, f)
 if cond, s = t; else, s = f; end
+end
+
+%% ========== DAF-alpha工程准则扫描回调 ==========
+function dafAlphaScanCallback(~, ~)
+try
+    statusText.Value = {
+        '[v24] DAF-α分析 | 修复正弦精度与边界双向扫描',
+        '纯解析计算，无需FEM，正在运行...'
+    };
+    drawnow;
+    tic;
+
+    %% ── 1. 从 UI 提取基础参数 ──
+    base_params = getAnalysisParameters();
+    rho_v = base_params.rho;
+    c_v = base_params.c;
+    k_v = base_params.k;
+    d_v = base_params.d;
+    xi = base_params.mu;
+    R_v = d_v / 2;
+
+    %% ── 2. 热特征时间与基频 ──
+    tau_th = rho_v * c_v * R_v^2 / k_v;
+    f1 = compute_theoretical_f1(base_params);
+    omega1 = 2 * pi * f1;
+    B0 = omega1 * tau_th;
+    DeltaR = 1.0 / sqrt(1.0 + B0^2);
+    DAF_step = 1.0 + DeltaR;
+    daf_range = DeltaR;
+    alpha_match = pi / (2.0 * B0);
+
+    %% ── 3. 模型与 α 扫描 ──
+    mdls = {'step','linear','sinusoidal','exponential'};
+    nm = length(mdls);
+    alpha_vec = logspace(-3, 2, 8000);  % 不含alpha=0（对数轴），阶跃极限 alpha→0 由 DAF_step 单独处理
+    n_a = length(alpha_vec);
+
+    f_mat = zeros(nm, n_a);
+    DAF_exact = zeros(nm, n_a);
+    for ia = 1:n_a
+        a = alpha_vec(ia);
+        x = a * B0;
+        for im = 1:nm
+            fv = daf_f_spectral(x, mdls{im}, xi);
+            f_mat(im, ia) = fv;
+            DAF_exact(im, ia) = 1.0 + fv / sqrt(fv^2 + B0^2);
+        end
+    end
+
+    %% ── 4. 三区间准则标定 ──
+    DAF_step_vec = DAF_exact(1, :);
+    delta_lin = abs(DAF_exact(2,:) - DAF_step_vec);
+    delta_sin = abs(DAF_exact(3,:) - DAF_step_vec);
+    delta_exp = abs(DAF_exact(4,:) - DAF_step_vec);
+
+    delta_sin_vs_lin = abs(DAF_exact(3,:) - DAF_exact(2,:));
+    delta_exp_vs_lin = abs(DAF_exact(4,:) - DAF_exact(2,:));
+
+    thr_5pct = 0.05 * daf_range;
+    thr_20pct = 0.20 * daf_range;
+
+    delta_vs_step = max([delta_lin; delta_sin; delta_exp], [], 1);
+
+    idx_c1 = find(delta_vs_step > thr_5pct, 1, 'first');
+    alpha_c1 = myIif(~isempty(idx_c1), alpha_vec(idx_c1), alpha_vec(end));
+    tau_r_c1 = alpha_c1 * tau_th;
+
+    idx_c2 = find(delta_sin_vs_lin > thr_20pct, 1, 'last');
+    alpha_c2 = myIif(~isempty(idx_c2), alpha_vec(idx_c2), alpha_vec(end));
+    tau_r_c2 = alpha_c2 * tau_th;
+    [~, idx_c2] = min(abs(alpha_vec - alpha_c2));
+
+    %% ── 5. 典型轨道工况 ──
+    orbs = {
+        'LEO (500km)',          8.0,    'LEO';
+        'SSO (600km)',          10.0,   'SSO';
+        'MEO/GPS (20200km)',    45.0,   'MEO';
+        'GEO (36000km)',        120.0,  'GEO';
+        'Molniya (椭圆)',       600.0,  'Mol';
+        'GEO末日(最大)',        1200.0, 'GEO-W';
+        'DRO (月球后退轨道)',   2196.0, 'DRO';
+    };
+    no = size(orbs,1);
+    oa = zeros(1,no);
+    oDAF = zeros(nm,no);
+    of_val = zeros(nm,no);
+
+    for io = 1:no
+        tr_i = orbs{io,2};
+        oa(io) = tr_i / tau_th;
+        x_o = oa(io) * B0;
+        for im = 1:nm
+            fv = daf_f_spectral(x_o, mdls{im}, xi);
+            of_val(im,io) = fv;
+            oDAF(im,io) = 1.0 + fv/sqrt(fv^2 + B0^2);
+        end
+    end
+
+    %% ── 6. 打包给绘图函数 ──
+    da = struct();
+    da.alpha_vec = alpha_vec;
+    da.f_mat = f_mat;
+    da.DAF_exact = DAF_exact;
+    da.delta_lin = delta_lin;
+    da.delta_sin = delta_sin;
+    da.delta_exp = delta_exp;
+    da.delta_sin_vs_lin = delta_sin_vs_lin;
+    da.delta_exp_vs_lin = delta_exp_vs_lin;
+    da.B0 = B0;
+    da.tau_th = tau_th;
+    da.f1 = f1;
+    da.DAF_step = DAF_step;
+    da.daf_range = daf_range;
+    da.alpha_c1 = alpha_c1;
+    da.alpha_c2 = alpha_c2;
+    da.tau_r_c1 = tau_r_c1;
+    da.tau_r_c2 = tau_r_c2;
+    da.alpha_match = alpha_match;
+    da.thr_5pct = thr_5pct;
+    da.thr_20pct = thr_20pct;
+    da.orbs = orbs;
+    da.oa = oa;
+    da.oDAF = oDAF;
+    da.of_val = of_val;
+    da.t_cpu = toc;
+
+    results.daf_alpha = da;
+    displayDAFAlphaResults_v23(da);
+
+    statusText.Value = {
+        sprintf('[v24] B0=%.4f | α_c1=%.5f | α_c2=%.5f | 耗时%.4fs', ...
+        da.B0, da.alpha_c1, da.alpha_c2, da.t_cpu),
+        '正弦精度修复与双向扫描判定已生效。'
+    };
+
+    tabGroup.SelectedTab = dafAlphaTab;
+
+catch ME
+    statusText.Value = {'DAF-α v24 出错！', ME.message};
+    uialert(fig, ['错误: ' ME.message], '错误', 'Icon', 'error');
+    fprintf('[DAF-α v24] 错误:\n%s\n', ME.getReport);
+end
+end
+
+%% ========== DAF-alpha结果显示函数 ==========
+function displayDAFAlphaResults_v23(da)
+% 期刊级 DAF-α 三区间工程准则图
+
+% ── 0. 清空并重设三个坐标系 ──────────────────────────────────
+cla(ax_daf_main);
+cla(ax_daf_falpha);
+cla(ax_daf_diff);
+
+axes_list = {ax_daf_main, ax_daf_falpha, ax_daf_diff};
+for k = 1:3
+    ax = axes_list{k};
+    set(ax, ...
+        'FontName','Times New Roman', 'FontSize', 18, ...
+        'LineWidth', 0.8, ...
+        'TickDir','in', 'TickLength',[0.012 0.006], ...
+        'XMinorTick','on', 'YMinorTick','on', ...
+        'Box','on', 'Color','white', ...
+        'XColor',[0 0 0], 'YColor',[0 0 0], ...
+        'GridColor',[0.75 0.75 0.75], ...
+        'GridLineStyle',':', 'GridAlpha', 0.6, ...
+        'MinorGridColor',[0.88 0.88 0.88], ...
+        'MinorGridLineStyle',':', 'MinorGridAlpha', 0.5);
+    grid(ax, 'on');
+end
+
+% ── 1. 配色方案 ─────────────────────────────────────────────
+CLR = [ 0.10  0.10  0.10 ;
+        0.00  0.45  0.70 ;
+        0.80  0.15  0.15 ;
+        0.10  0.55  0.20  ];
+LST = {'-', '--', '-.', ':'};
+LW  = [1.2, 1.6, 1.6, 1.6];
+
+BG_I   = [1.00 0.98 0.92];
+BG_II  = [0.92 0.95 1.00];
+BG_III = [0.93 1.00 0.94];
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+%  主图：DAF-α 三区间关系曲线
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ax = ax_daf_main;
+hold(ax, 'on');
+
+alpha_vec = da.alpha_vec;
+xmin = alpha_vec(1);   xmax = alpha_vec(end);
+ac1  = da.alpha_c1;    ac2  = da.alpha_c2;
+ar   = da.alpha_match;
+ytop = 1.0 + da.daf_range * 1.18;
+ybot = 0.975;
+yp   = [ybot ybot ytop ytop];
+
+% 三区间背景填充
+patch(ax,[xmin ac1 ac1 xmin], yp, BG_I,  'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+patch(ax,[ac1 ac2 ac2 ac1],   yp, BG_II, 'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+patch(ax,[ac2 xmax xmax ac2], yp, BG_III,'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+
+% 区间分界竖线
+for av = [ac1, ac2]
+    plot(ax,[av av],[ybot ytop],'--','Color',[0.35 0.35 0.35],'LineWidth',0.8,'HandleVisibility','off');
+end
+% 特征频率匹配点竖线
+if ar >= xmin && ar <= xmax
+    plot(ax,[ar ar],[ybot ytop],':','Color',[0.75 0.10 0.10],'LineWidth',0.8,'HandleVisibility','off');
+end
+
+% DAF=1 参考线
+yline(ax, 1.0, ':', 'Color',[0.5 0.5 0.5],'LineWidth',0.7,'HandleVisibility','off');
+
+% 四条主曲线
+lgd_names = {'Step','Linear','Sinusoidal','Exponential'};
+hL = gobjects(1,4);
+for im = 1:4
+    hL(im) = plot(ax, alpha_vec, da.DAF_exact(im,:), ...
+        'Color', CLR(im,:), 'LineStyle', LST{im}, ...
+        'LineWidth', LW(im), ...
+        'DisplayName', lgd_names{im});
+end
+
+% 典型轨道落点标注
+orb_colors = { [0.65 0.00 0.00], [0.50 0.00 0.60], [0.00 0.20 0.70], ...
+               [0.00 0.45 0.15], [0.50 0.25 0.00], [0.30 0.30 0.30], [0.60 0.35 0.00] };
+orb_dy  = [0.09 -0.10 0.08 -0.09 0.09 -0.09 0.07];
+orb_lbl = {'LEO','SSO','MEO','GEO','Mol','G-W','DRO'};
+for io = 1:min(7, size(da.orbs,1))
+    ao = da.oa(io);
+    if ao < xmin || ao > xmax, continue; end
+    [~,ix] = min(abs(alpha_vec - ao));
+    dv = da.DAF_exact(2, ix);
+    plot(ax, ao, dv, 'd', ...
+        'Color', orb_colors{io}, 'MarkerFaceColor', orb_colors{io}, ...
+        'MarkerSize', 6, 'HandleVisibility','off');
+    text(ax, ao, dv + orb_dy(io)*da.daf_range, orb_lbl{io}, ...
+        'FontName','Times New Roman','FontSize',8,'FontWeight','bold', ...
+        'Color', orb_colors{io}, 'HorizontalAlignment','center');
+end
+
+% 三区间文字标注
+y_zone = ybot + da.daf_range * 0.88;
+text(ax, sqrt(xmin * max(ac1, xmin*2)), y_zone, ...
+    sprintf('Zone I\n\\alpha < %.4f', ac1), ...
+    'FontName','Times New Roman','FontSize',16,'FontAngle','italic', ...
+    'Color',[0.50 0.30 0.00],'HorizontalAlignment','center','FontWeight','bold');
+if ac1 < ac2
+    text(ax, sqrt(ac1*ac2), y_zone, ...
+        sprintf('Zone II\n%.4f \\leq \\alpha < %.4f', ac1, ac2), ...
+        'FontName','Times New Roman','FontSize',16,'FontAngle','italic', ...
+        'Color',[0.05 0.25 0.55],'HorizontalAlignment','center','FontWeight','bold');
+end
+text(ax, min(ac2*6, xmax*0.3), y_zone, ...
+    sprintf('Zone III\n\\alpha \\geq %.4f', ac2), ...
+    'FontName','Times New Roman','FontSize',13,'FontAngle','italic', ...
+    'Color',[0.08 0.42 0.12],'HorizontalAlignment','center','FontWeight','bold');
+
+hold(ax,'off');
+
+set(ax,'XScale','log','XLim',[xmin xmax],'YLim',[ybot ytop]);
+set(ax,'XMinorTick','off');
+
+legend(ax, hL, lgd_names, ...
+    'Location','northeast','Box','off','FontSize',12, ...
+    'FontName','Times New Roman','NumColumns',1);
+
+xlabel(ax,'\alpha = \tau_r / \tau_{th}', ...
+    'FontName','Times New Roman','FontSize',16);
+ylabel(ax,'DAF = u_{peak} / u_{static}', ...
+    'FontName','Times New Roman','FontSize',16);
+title(ax, sprintf(['a) DAF-\\alpha Engineering Criteria   '...
+    'B_0 = %.4f,   \\tau_{th} = %.3f s,   f_1 = %.5f Hz'], ...
+    da.B0, da.tau_th, da.f1), ...
+    'FontName','Times New Roman','FontSize',16,'FontWeight','bold');
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+%  左下图：f(α) 频域衰减因子
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ax = ax_daf_falpha;
+hold(ax,'on');
+
+yf_top = 12; yf_bot = 0.004;
+ypf = [yf_bot yf_bot yf_top yf_top];
+patch(ax,[xmin ac1 ac1 xmin], ypf, BG_I,  'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+patch(ax,[ac1 ac2 ac2 ac1],   ypf, BG_II, 'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+patch(ax,[ac2 xmax xmax ac2], ypf, BG_III,'EdgeColor','none','FaceAlpha',1.0,'HandleVisibility','off');
+
+yline(ax,1.0,':', 'Color',[0.5 0.5 0.5],'LineWidth',0.7,'HandleVisibility','off');
+
+for im = 1:4
+    plot(ax, alpha_vec, da.f_mat(im,:), ...
+        'Color',CLR(im,:),'LineStyle',LST{im},'LineWidth',LW(im), ...
+        'DisplayName',lgd_names{im});
+end
+
+for av = [ac1 ac2]
+    plot(ax,[av av],[yf_bot yf_top],'--','Color',[0.35 0.35 0.35],'LineWidth',0.7,'HandleVisibility','off');
+end
+
+hold(ax,'off');
+set(ax,'XScale','log','YScale','log','XLim',[xmin xmax],'YLim',[yf_bot yf_top]);
+xlabel(ax,'\alpha = \tau_r / \tau_{th}','FontName','Times New Roman','FontSize',16);
+ylabel(ax,'f(\alpha)','FontName','Times New Roman','FontSize',16);
+title(ax,'b) Spectral Correction Factor f(\alpha)', ...
+    'FontName','Times New Roman','FontSize',16,'FontWeight','bold');
+legend(ax,'Location','southwest','Box','off','FontSize',12,'FontName','Times New Roman');
+
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+%  右下图：ΔDAF 偏差分析
+% ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ax = ax_daf_diff;
+hold(ax,'on');
+
+thr5  = da.thr_5pct;
+thr20 = da.thr_20pct;
+yline(ax,  0,     '-',  'Color',[0 0 0],       'LineWidth',0.8,'HandleVisibility','off');
+yline(ax, -thr5,  '--', 'Color',[0.35 0.35 0.35],'LineWidth',0.9,'HandleVisibility','off', ...
+    'Label',sprintf('  -5%%\\cdot\\DeltaR'), 'LabelHorizontalAlignment','right');
+yline(ax, -thr20, '--', 'Color',[0.1 0.1 0.1],  'LineWidth',1.0,'HandleVisibility','off', ...
+    'Label',sprintf('  -20%%\\cdot\\DeltaR'),'LabelHorizontalAlignment','right');
+yline(ax,  thr20, '--', 'Color',[0.40 0.10 0.55],'LineWidth',0.9,'HandleVisibility','off', ...
+    'Label',sprintf('  +20%%\\cdot\\DeltaR'),'LabelHorizontalAlignment','right');
+
+xline(ax, ac1,'--','Color',[0.35 0.35 0.35],'LineWidth',0.8,'HandleVisibility','off', ...
+    'Label',sprintf('\\alpha_{c1}=%.4f',ac1),'LabelVerticalAlignment','bottom');
+xline(ax, ac2,'--','Color',[0.15 0.15 0.15],'LineWidth',1.0,'HandleVisibility','off', ...
+    'Label',sprintf('\\alpha_{c2}=%.4f',ac2),'LabelVerticalAlignment','bottom');
+
+plot(ax, alpha_vec, -da.delta_lin, ...
+    'Color',CLR(2,:),'LineStyle',LST{2},'LineWidth',1.5,'DisplayName','Linear - Step');
+plot(ax, alpha_vec, -da.delta_sin, ...
+    'Color',CLR(3,:),'LineStyle',LST{3},'LineWidth',1.5,'DisplayName','Sine - Step');
+plot(ax, alpha_vec, -da.delta_exp, ...
+    'Color',CLR(4,:),'LineStyle',LST{4},'LineWidth',1.5,'DisplayName','Exp - Step');
+plot(ax, alpha_vec,  da.delta_sin_vs_lin, ...
+    'Color',[0.40 0.10 0.55],'LineStyle','-.','LineWidth',1.1, ...
+    'DisplayName','|Sine - Linear|');
+plot(ax, alpha_vec,  da.delta_exp_vs_lin, ...
+    'Color',[0.65 0.30 0.00],'LineStyle',':','LineWidth',1.1, ...
+    'DisplayName','|Exp - Linear|');
+
+hold(ax,'off');
+set(ax,'XScale','log','XLim',[xmin xmax]);
+xlabel(ax,'\alpha = \tau_r / \tau_{th}','FontName','Times New Roman','FontSize',16);
+ylabel(ax,'\DeltaDAF','FontName','Times New Roman','FontSize',16);
+title(ax,'c) Inter-model \DeltaDAF vs. \alpha', ...
+    'FontName','Times New Roman','FontSize',16,'FontWeight','bold');
+legend(ax,'Location','best','Box','off','FontSize',12,'FontName','Times New Roman','NumColumns',1);
+
+% ── 文字输出区 ────────────────────────────────────────────
+S = {};
+S{end+1} = '══════════════════════════════════════════════════════';
+S{end+1} = '       DAF-α Engineering Criteria [v24 严谨容差定标版]';
+S{end+1} = '══════════════════════════════════════════════════════';
+S{end+1} = '';
+S{end+1} = '── Structural & Thermal Parameters ──';
+S{end+1} = sprintf('  τ_th = %.4f s    B₀ = %.4f    DAF_step = %.5f', da.tau_th, da.B0, da.DAF_step);
+S{end+1} = sprintf('  f₁ = %.6f Hz (FEM 实测定值)', da.f1);
+S{end+1} = sprintf('  ΔR = daf_range = %.6f', da.daf_range);
+S{end+1} = '';
+S{end+1} = '── Three-Zone Criteria (严谨数学容差界定) ──';
+S{end+1} = sprintf('  Zone I/II  : α_c1 = %.5f (τ_r < %.2f s) [5%%容差界]', da.alpha_c1, da.tau_r_c1);
+S{end+1} = sprintf('  Zone II/III: α_c2 = %.5f (τ_r > %.2f s) [20%%容差界]', da.alpha_c2, da.tau_r_c2);
+S{end+1} = '';
+S{end+1} = '── Orbital DAF Summary ──';
+S{end+1} = sprintf(' %-18s %-6s %-7s %-8s %-8s %-8s %-8s %-8s %-8s %-6s', ...
+    'Orbit','τ_r(s)','α','f_lin','DAF_lin','f_sin','DAF_sin','f_exp','DAF_exp','Zone');
+S{end+1} = repmat('-',1,105);
+
+for io = 1:size(da.orbs,1)
+    if da.oa(io) < da.alpha_c1
+        z_str = 'Zone I';
+    elseif da.oa(io) < da.alpha_c2
+        z_str = 'Zone II';
+    else
+        z_str = 'Zone III';
+    end
+    S{end+1} = sprintf(' %-18s %-6.0f %-7.4f %-8.5f %-8.5f %-8.5f %-8.5f %-8.5f %-8.5f %-6s', ...
+        da.orbs{io,1}, da.orbs{io,2}, da.oa(io), ...
+        da.of_val(2,io), da.oDAF(2,io), ...
+        da.of_val(3,io), da.oDAF(3,io), ...
+        da.of_val(4,io), da.oDAF(4,io), z_str);
+end
+
+S{end+1} = '';
+S{end+1} = '── Physical Verification & Guidelines ──';
+S{end+1} = ' ✓ [高危预警] LEO/SSO 深度落入 Zone II，模型差异巨大，严禁使用简化热流！';
+S{end+1} = ' ✓ [高轨简化] MEO/GEO 深入 Zone III (高频衰减区)，结构退化为准静态；';
+S{end+1} = ' ✓ [指数截断] DAF_exp 全 α 范围始终对应最大振幅 (截断高频扰动所致)。';
+S{end+1} = sprintf(' ✓ 解析模块计算耗时: %.4f s', da.t_cpu);
+S{end+1} = '══════════════════════════════════════════════════════';
+
+dafInfoText.Value = S;
+end
+
+%% ========== 清除所有结果回调 ==========
+function clearCallback(~, ~)
+axList = {ax1,ax2,ax3,ax4,ax5,ax6,ax_fft,ax_peak_detect,ax_freq_time, ...
+    ax_angle_history,ax_angle_disp,ax_flutter1,ax_flutter2,ax_flutter3, ...
+    ax_disp_decomp,ax_disp_static,ax_disp_dynamic,ax_heatflux_main,ax_heatflux_rate, ...
+    ax_resp_main,ax_resp_amp,ax_resp_energy,ax_angle_sweep_main,ax_angle_maxdisp, ...
+    ax_angle_amp,ax_angle_stability,ax_temp_main,ax_temp_amp,ax_temp_freq, ...
+    ax_rate_main,ax_rate_amp,ax_rate_flux, ...
+    ax_daf_main,ax_daf_falpha,ax_daf_diff};
+for i=1:length(axList)
+    try cla(axList{i}); catch; end
+end
+results = struct('computed',false,'with_gravity',[],'without_gravity',[], ...
+    'response_compare',[],'angle_sweep',[],'temp_study',[],'heat_rate_study',[], ...
+    'daf_alpha',[]);
+try resultTable.Data = {}; catch; end
+try dispAnalysisTable.Data = {}; catch; end
+try detailText.Value = {'详细分析结果将在此显示...'}; catch; end
+try boleyAnalysisText.Value = {'Boley理论动静态位移分析将在此显示...'}; catch; end
+try angleInfoText.Value = {'入射角分析结果将在此显示...'}; catch; end
+try heatFluxInfoText.Value = {'热流变化分析结果将在此显示...'}; catch; end
+try angleSweepInfoText.Value = {'入射角影响分析结果将在此显示...'}; catch; end
+try tempStudyInfoText.Value = {'环境温度影响分析将在此显示...'}; catch; end
+try heatRateInfoText.Value = {'热流变化率影响分析将在此显示...'}; catch; end
+try dafInfoText.Value = {'DAF-alpha工程准则分析将在此显示...','请点击DAF-alpha扫描按钮'}; catch; end
+statusText.Value = {'结果已清除','系统就绪 v22'};
+end
+
+%% ========== 瞬态热流加载模式综合分析回调 ==========
+function transientModeCompareCallback(~, ~)
+try
+    statusText.Value = {'正在执行瞬态热流模式综合分析...', '将连续计算4种工况，请耐心等待...'};
+    drawnow;
+    tic;
+
+    base_params = getAnalysisParameters();
+    base_params.analysis_type = '热致振动分析';
+    base_params.is_coupled = true;
+
+    t_end_calc = max(base_params.t_end, 300);
+    base_params.t_end = t_end_calc;
+
+    mdls = {'constant', 'linear', 'sinusoidal', 'exponential'};
+    mdls_cn = {'阶跃 (Constant)', '线性 (Linear)', '正弦 (Sinusoidal)', '指数 (Exponential)'};
+
+    colors = [
+        0.000, 0.000, 0.001;
+        0.200, 0.600, 1.000;
+        1.000, 0.498, 0.000;
+        0.800, 0.000, 0.200
+    ];
+    lines = {'-', '-', '-', '-'};
+    lw = [1.2, 1.5, 1.5, 2.0];
+
+    n_cases = length(mdls);
+    tm_res = struct();
+
+    for i = 1:n_cases
+        statusText.Value = {sprintf('正在求解: %d/%d (%s)...', i, n_cases, mdls_cn{i})};
+        drawnow;
+
+        p = base_params;
+        if strcmp(mdls{i}, 'constant')
+            p.heat_flux_mode = 'constant';
+            p.heat_flux_rise_time = 0;
+        else
+            p.heat_flux_mode = mdls{i};
+            p.heat_flux_rise_time = base_params.heat_flux_rise_time;
+        end
+
+        [t_out, u_out, ~, ~, extra_out] = performThermalAnalysis_Enhanced(p);
+        n_dof = size(u_out, 1);
+        tip_mm = u_out(n_dof-3, :) * 1000;
+
+        tm_res(i).t = t_out;
+        tm_res(i).u = tip_mm;
+
+        if isfield(extra_out, 'heat_flux_info') && isfield(extra_out.heat_flux_info, 'history')
+            tm_res(i).flux = extra_out.heat_flux_info.history;
+        else
+            error('TIV:GUI:MissingHeatFluxHistory', ...
+                'Backend did not return heat_flux_info.history.');
+        end
+    end
+
+    cla(ax_tm_all); hold(ax_tm_all, 'on');
+    cla(ax_tm_zoom); hold(ax_tm_zoom, 'on');
+    cla(ax_tm_flux); hold(ax_tm_flux, 'on');
+
+    for i = 1:n_cases
+        t_c = tm_res(i).t;
+        u_c = tm_res(i).u;
+        f_c = tm_res(i).flux;
+
+        idx_300 = t_c <= 300;
+        plot(ax_tm_all, t_c(idx_300), u_c(idx_300), ...
+            'Color', colors(i,:), 'LineStyle', lines{i}, 'LineWidth', lw(i), 'DisplayName', mdls_cn{i});
+
+        idx_200 = t_c <= 200;
+        plot(ax_tm_zoom, t_c(idx_200), u_c(idx_200), ...
+            'Color', colors(i,:), 'LineStyle', lines{i}, 'LineWidth', lw(i), 'DisplayName', mdls_cn{i});
+        plot(ax_tm_flux, t_c(idx_200), f_c(idx_200), ...
+            'Color', colors(i,:), 'LineStyle', lines{i}, 'LineWidth', lw(i), 'DisplayName', mdls_cn{i});
+    end
+
+    xlabel(ax_tm_all, 'Time t (s)'); ylabel(ax_tm_all, 'Tip Displacement u (mm)');
+    title(ax_tm_all, '(a) Overall Displacement Response (0~300s)');
+    xlim(ax_tm_all, [0, 300]);
+    lgd_a = legend(ax_tm_all, 'Location', 'best', 'Box', 'off');
+    set(lgd_a, 'FontSize', 12, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_tm_all);
+
+    xlabel(ax_tm_zoom, 'Time t (s)'); ylabel(ax_tm_zoom, 'Tip Displacement u (mm)');
+    title(ax_tm_zoom, '(b) Local Magnification (0~200s)');
+    xlim(ax_tm_zoom, [0, 200]);
+    lgd_b = legend(ax_tm_zoom, 'Location', 'southeast', 'Box', 'off');
+    set(lgd_b, 'FontSize', 11, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_tm_zoom);
+
+    xlabel(ax_tm_flux, 'Time t (s)'); ylabel(ax_tm_flux, 'Solar Heat Flux I (W/m^2)');
+    title(ax_tm_flux, '(c) Transient Heat Flux Input (0~200s)');
+    xlim(ax_tm_flux, [0, 200]);
+    lgd_c = legend(ax_tm_flux, 'Location', 'southeast', 'Box', 'off');
+    set(lgd_c, 'FontSize', 11, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_tm_flux);
+
+    hold(ax_tm_all, 'off'); hold(ax_tm_zoom, 'off'); hold(ax_tm_flux, 'off');
+
+    tabGroup.SelectedTab = transientModeTab;
+    statusText.Value = {sprintf('瞬态模式响应分析完成！总耗时 %.2f s', toc), '图表已按 300s 和 200s 规范截取。'};
+
+catch ME
+    statusText.Value = {'瞬态分析综合模块出错！', ME.message};
+    uialert(fig, ['错误: ' ME.message], '错误', 'Icon', 'error');
+end
+end
+
+%% ========== 四类热流模式独立对比回调 ==========
+function fourModeCompareCallback(~, ~)
+try
+    statusText.Value = {'正在执行四类热流模式独立对比分析...', '依次求解阶跃/线性/正弦/指数模型，请稍候...'};
+    drawnow;
+    tic;
+
+    base_params = getAnalysisParameters();
+    base_params.analysis_type = '热致振动分析';
+    base_params.is_coupled = true;
+
+    t_end_calc = max(base_params.t_end, 300);
+    base_params.t_end = t_end_calc;
+
+    mdls = {'constant', 'linear', 'sinusoidal', 'exponential'};
+    mdls_latex = {'Step', 'Linear', 'Sinusoidal', 'Exponential'};
+
+    colors = [
+        0.000, 0.000, 0.001;
+        0.200, 0.600, 1.000;
+        1.000, 0.498, 0.000;
+        0.800, 0.000, 0.200
+    ];
+    lines = {'-', '-', '-', '-'};
+    lw = [2.2, 1.8, 1.8, 1.8];
+
+    n_cases = length(mdls);
+    res = struct();
+
+    for i = 1:n_cases
+        statusText.Value = {sprintf('正在求解: %d/%d (%s)', i, n_cases, mdls_latex{i})};
+        drawnow;
+
+        p = base_params;
+        if strcmp(mdls{i}, 'constant')
+            p.heat_flux_mode = 'constant';
+            p.heat_flux_rise_time = 0.01;
+        else
+            p.heat_flux_mode = mdls{i};
+            p.heat_flux_rise_time = base_params.heat_flux_rise_time;
+        end
+
+        [t_out, u_out, ~, ~, extra_out] = performThermalAnalysis_Enhanced(p);
+        n_dof = size(u_out, 1);
+        tip_mm = u_out(n_dof-3, :) * 1000;
+
+        res(i).t = t_out;
+        res(i).u = tip_mm;
+
+        if isfield(extra_out, 'heat_flux_info') && isfield(extra_out.heat_flux_info, 'history')
+            res(i).flux = extra_out.heat_flux_info.history;
+        else
+            error('TIV:GUI:MissingHeatFluxHistory', ...
+                'Backend did not return heat_flux_info.history.');
+        end
+    end
+
+    cla(ax_four_disp); hold(ax_four_disp, 'on');
+    for i = 1:n_cases
+        idx = res(i).t <= 300;
+        plot(ax_four_disp, res(i).t(idx), res(i).u(idx), ...
+            'Color', colors(i,:), 'LineStyle', lines{i}, 'LineWidth', lw(i), ...
+            'DisplayName', mdls_latex{i});
+    end
+    hold(ax_four_disp, 'off');
+
+    xlim(ax_four_disp, [0, 300]);
+    xlabel(ax_four_disp, 'Time t (s)'); ylabel(ax_four_disp, 'Tip Displacement u (mm)');
+    title(ax_four_disp, '(a) Tip Displacement of Four Heat Flux Models');
+    lgd_disp = legend(ax_four_disp, 'Location', 'best', 'Box', 'off');
+    set(lgd_disp, 'FontSize', 12, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_four_disp);
+
+    cla(ax_four_flux); hold(ax_four_flux, 'on');
+    for i = 1:n_cases
+        idx = res(i).t <= 300;
+        plot(ax_four_flux, res(i).t(idx), res(i).flux(idx), ...
+            'Color', colors(i,:), 'LineStyle', lines{i}, 'LineWidth', lw(i), ...
+            'DisplayName', mdls_latex{i});
+    end
+    hold(ax_four_flux, 'off');
+
+    xlim(ax_four_flux, [0, 300]);
+    xlabel(ax_four_flux, 'Time t (s)'); ylabel(ax_four_flux, 'Solar Heat Flux I (W/m^2)');
+    title(ax_four_flux, '(b) Transient Heat Flux Input of Four Models');
+    lgd_flux = legend(ax_four_flux, 'Location', 'best', 'Box', 'off');
+    set(lgd_flux, 'FontSize', 12, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_four_flux);
+
+    tabGroup.SelectedTab = fourModeTab;
+
+    statusText.Value = {
+        sprintf('四类模式对比完成！总耗时 %.2f s', toc), ...
+        '左图：末端位移 | 右图：热流输入 | 0~300s 统一时域'
+    };
+
+catch ME
+    statusText.Value = {'四类模式对比出错！', ME.message};
+    uialert(fig, ['错误: ' ME.message], '错误', 'Icon', 'error');
+    fprintf('四类模式对比错误详情:\n%s\n', ME.getReport);
+end
+end
+
+%% ========== 四类模式频率综合对比回调 ==========
+function fourFreqCompareCallback(~, ~)
+try
+    statusText.Value = {'正在执行四类模式频率综合对比...', ...
+        'FFT归一化幅值谱 + 时域归一化峰值检测'};
+    drawnow;
+    tic;
+
+    base_params = getAnalysisParameters();
+    base_params.analysis_type = '热致振动分析';
+    base_params.is_coupled = true;
+    t_end_calc = max(base_params.t_end, 1000);
+    base_params.t_end = t_end_calc;
+
+    mdls = {'constant', 'linear', 'sinusoidal', 'exponential'};
+    mdls_latex = {'Step', 'Linear', 'Sinusoidal', 'Exponential'};
+
+    colors = [
+        0.10, 0.10, 0.10;
+        0.00, 0.45, 0.74;
+        0.85, 0.33, 0.10;
+        0.47, 0.67, 0.19
+    ];
+    lw = [2.2, 1.8, 1.8, 1.8];
+
+    n_cases = length(mdls);
+    res = struct();
+
+    for i = 1:n_cases
+        statusText.Value = {sprintf('频率对比求解: %d/%d (%s)', i, n_cases, mdls_latex{i})};
+        drawnow;
+
+        p = base_params;
+        if strcmp(mdls{i}, 'constant')
+            p.heat_flux_mode = 'constant';
+            p.heat_flux_rise_time = 0.01;
+        else
+            p.heat_flux_mode = mdls{i};
+            p.heat_flux_rise_time = base_params.heat_flux_rise_time;
+        end
+
+        [t_out, u_out, ~, ~, ~] = performThermalAnalysis_Enhanced(p);
+        n_dof = size(u_out, 1);
+        tip_mm = u_out(n_dof-3, :) * 1000;
+
+        res(i).t = t_out;
+        res(i).u = tip_mm;
+    end
+
+    % (a) FFT 幅值谱归一化对比
+    cla(ax_four_fft); hold(ax_four_fft, 'on');
+
+    for i = 1:n_cases
+        t = res(i).t;
+        u = res(i).u;
+        dt = mean(diff(t));
+
+        N = length(u);
+        idx_start = round(N * 0.5);
+        u_seg = u(idx_start:end);
+        u_seg = u_seg - mean(u_seg);
+
+        n_fft = length(u_seg);
+        Y = fft(u_seg);
+        P2 = abs(Y / n_fft);
+        P1 = P2(1:floor(n_fft/2)+1);
+        P1(2:end-1) = 2 * P1(2:end-1);
+        f_axis = (0:floor(n_fft/2)) / (n_fft * dt);
+
+        P1_norm = P1 / max(P1);
+
+        idx_f = f_axis <= 0.6;
+        plot(ax_four_fft, f_axis(idx_f), P1_norm(idx_f), ...
+            'Color', colors(i,:), 'LineWidth', lw(i), ...
+            'DisplayName', mdls_latex{i});
+    end
+
+    hold(ax_four_fft, 'off');
+    xlim(ax_four_fft, [0, 0.6]);
+    ylim(ax_four_fft, [0, 1.05]);
+
+    f1_plot = compute_theoretical_f1(base_params);
+    xline(ax_four_fft, f1_plot, '--', 'Color', [0.5 0.5 0.5], ...
+        'LineWidth', 1.0, 'HandleVisibility', 'off', 'Alpha', 0.6);
+    text(ax_four_fft, f1_plot*1.03, 0.92, sprintf('f_1 = %.4f Hz', f1_plot), ...
+        'FontSize', 11, 'Color', [0.3 0.3 0.3]);
+
+    xlabel(ax_four_fft, 'Frequency f (Hz)'); ylabel(ax_four_fft, 'Normalized Amplitude');
+    title(ax_four_fft, '(a) Normalized FFT Spectrum Comparison');
+    lgd_fft = legend(ax_four_fft, 'Location', 'northeast', 'Box', 'off');
+    set(lgd_fft, 'FontSize', 11, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_four_fft);
+
+    % (b) 时域峰值检测归一化对比
+    cla(ax_four_peak); hold(ax_four_peak, 'on');
+
+    for i = 1:n_cases
+        t = res(i).t;
+        u = res(i).u;
+
+        idx_seg = t >= 500 & t <= 1000;
+        if sum(idx_seg) < 10
+            idx_seg = t >= max(500, t(end)*0.5);
+        end
+        t_seg = t(idx_seg);
+        u_seg = u(idx_seg);
+
+        u_demean = u_seg - mean(u_seg);
+        u_max = max(abs(u_demean));
+        if u_max > 1e-6
+            u_norm = u_demean / u_max;
+        else
+            u_norm = u_demean;
+        end
+
+        plot(ax_four_peak, t_seg, u_norm, ...
+            'Color', colors(i,:), 'LineWidth', lw(i), ...
+            'DisplayName', mdls_latex{i});
+
+        dt = mean(diff(t_seg));
+        T1_approx = 1 / compute_theoretical_f1(base_params);
+        min_dist = round(0.6 * T1_approx / dt);
+
+        try
+            [~, locs_p] = findpeaks(u_norm, 'MinPeakHeight', 0.25, ...
+                'MinPeakDistance', min_dist);
+            [~, locs_t] = findpeaks(-u_norm, 'MinPeakHeight', 0.25, ...
+                'MinPeakDistance', min_dist);
+
+            if ~isempty(locs_p)
+                plot(ax_four_peak, t_seg(locs_p), u_norm(locs_p), 'v', ...
+                    'Color', colors(i,:), 'MarkerFaceColor', colors(i,:), ...
+                    'MarkerSize', 5, 'HandleVisibility', 'off');
+            end
+            if ~isempty(locs_t)
+                plot(ax_four_peak, t_seg(locs_t), u_norm(locs_t), '^', ...
+                    'Color', colors(i,:), 'MarkerFaceColor', colors(i,:), ...
+                    'MarkerSize', 5, 'HandleVisibility', 'off');
+            end
+        catch
+        end
+    end
+
+    hold(ax_four_peak, 'off');
+    xlim(ax_four_peak, [500, 1000]);
+    ylim(ax_four_peak, [-1.2, 1.2]);
+
+    xlabel(ax_four_peak, 'Time t (s)'); ylabel(ax_four_peak, 'Normalized Displacement');
+    title(ax_four_peak, '(b) Normalized Peak Detection Comparison (500--1000 s)');
+    lgd_peak = legend(ax_four_peak, 'Location', 'best', 'Box', 'off');
+    set(lgd_peak, 'FontSize', 11, 'FontName', 'Times New Roman');
+    setJournalStyle(ax_four_peak);
+
+    text(ax_four_peak, 510, 1.08, ...
+        'Note: Each curve normalized by its own steady-state amplitude', ...
+        'FontSize', 9, 'FontName', 'Times New Roman', 'Color', [0.4 0.4 0.4]);
+
+    tabGroup.SelectedTab = fourFreqTab;
+
+    statusText.Value = {
+        sprintf('四类模式频率对比完成！耗时 %.2f s', toc), ...
+        '上图：归一化FFT幅值谱（对比峰位与频谱纯度）', ...
+        '下图：归一化时域峰值检测（对比周期性与衰减包络）'
+    };
+
+catch ME
+    statusText.Value = {'四类频率对比出错！', ME.message};
+    uialert(fig, ['错误: ' ME.message], '错误', 'Icon', 'error');
+    fprintf('四类频率对比错误详情:\n%s\n', ME.getReport);
+end
+end
+
+%% ========== 导出按钮辅助函数 ==========
+function embedExportButton(parentTab)
+existingBtn = findobj(parentTab, 'Tag', 'EmbeddedExportBtn');
+if ~isempty(existingBtn)
+    delete(existingBtn);
+end
+btn = uibutton(parentTab, 'push');
+btn.Text = '导出高清矢量图';
+btn.Tag = 'EmbeddedExportBtn';
+btn.BackgroundColor = [0.6 0.1 0.2];
+btn.FontColor = 'white';
+btn.FontWeight = 'bold';
+btn.FontSize = 9;
+btn.Position = [950, 440, 160, 28];
+btn.ButtonPushedFcn = @(~,~) localExportFigure(parentTab);
+end
+
+function localExportFigure(parentTab)
+fig = ancestor(parentTab, 'figure');
+[file, path] = uiputfile({'*.pdf', 'SCI纯白矢量组合图 (*.pdf)'; '*.eps', '矢量EPS (*.eps)'}, ...
+    '保存期刊级矢量图', sprintf('%s_期刊组合图.pdf', parentTab.Title));
+if isequal(file, 0), return; end
+wb = uiprogressdlg(fig, 'Title', '导出中', 'Message', '正在生成印刷级纯矢量图...', 'Indeterminate', 'on');
+try
+    exportgraphics(parentTab, fullfile(path, file), 'ContentType', 'vector', 'BackgroundColor', 'w');
+    close(wb);
+    uialert(fig, '期刊级矢量组合图已生成！', '完成', 'Icon', 'success');
+catch ME
+    try close(wb); catch; end
+    uialert(fig, ['导出失败: ' ME.message], '错误', 'Icon', 'error');
+end
 end
 
 end

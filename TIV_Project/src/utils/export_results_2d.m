@@ -1,55 +1,104 @@
-%% export_results_2d.m — 二维结果导出模块
-%  提取自: plate_export.m (v2.0)
-
-function export_results_2d(result, outputDir)
-% export_results_2d — 导出二维板 TIV 分析结果
+%% export_results_2d.m — 二维结果导出模块 (canonical v5.4 schema)
+function manifest = export_results_2d(result, outputDir)
+% export_results_2d exports complete, self-describing GUI results.
 %
-% 输入:
-%   result    — 求解结果结构体
-%   outputDir — 输出目录
-%
-% 生成:
-%   - displacement_timeseries.csv  (位移时程)
-%   - temperature_timeseries.csv   (温度时程)
-%   - summary.txt                  (分析摘要)
-%   - results.mat                  (MAT 格式完整结果)
+% Files:
+%   displacement_timeseries.csv
+%   temperature_timeseries.csv
+%   heatflux_energy_timeseries.csv
+%   mechanical_energy_timeseries.csv
+%   summary.txt
+%   results.mat
 
-if nargin < 2, outputDir = 'results'; end
-if ~exist(outputDir, 'dir'), mkdir(outputDir); end
-
-%% ── 1. 位移时程 CSV ──────────────────────────────────────────────────
-if isfield(result, 't') && isfield(result, 'w_center')
-    T_csv = table(result.t(:), result.w_center(:), result.w_corner(:), ...
-        result.w_mid(:), result.w_max(:), ...
-        'VariableNames', {'Time_s', 'w_center_mm', 'w_corner_mm', 'w_mid_mm', 'w_max_mm'});
-    writetable(T_csv, fullfile(outputDir, 'displacement_timeseries.csv'));
-    fprintf('  [export_results_2d] displacement_timeseries.csv\n');
+if nargin < 2 || isempty(outputDir)
+    outputDir = 'results';
+end
+if ~exist(outputDir,'dir')
+    mkdir(outputDir);
+end
+if ~isfield(result,'status') || ~strcmp(result.status,'OK')
+    error('export_results_2d:InvalidResult', ...
+        'Only a completed result with status OK can be exported.');
 end
 
-%% ── 2. 温度时程 CSV ──────────────────────────────────────────────────
-if isfield(result, 'T_avg') && isfield(result, 'pp')
-    obs = result.pp.obs;
-    nSteps = size(result.T_avg, 2);
-    time_col = result.t(:);
-    T_center = result.T_avg(obs.center, :)';
-    T_corner = result.T_avg(obs.corner, :)';
-    T_csv = table(time_col, T_center, T_corner, ...
-        'VariableNames', {'Time_s', 'T_center_K', 'T_corner_K'});
-    writetable(T_csv, fullfile(outputDir, 'temperature_timeseries.csv'));
-    fprintf('  [export_results_2d] temperature_timeseries.csv\n');
+t = result.t_vec(:);
+obs = result.observation;
+Wtotal = result.dyn.W_total*1000;
+Wqs = result.dyn.W_qs*1000;
+Wdyn = result.dyn.W_dyn*1000;
+
+displacementFile = fullfile(outputDir,'displacement_timeseries.csv');
+displacementTable = table( ...
+    t, ...
+    Wtotal(obs.centerNode,:)', ...
+    Wtotal(obs.primaryObs,:)', ...
+    Wtotal(obs.freeEdgeMidNode,:)', ...
+    max(abs(Wtotal),[],1)', ...
+    Wqs(obs.primaryObs,:)', ...
+    Wdyn(obs.primaryObs,:)', ...
+    'VariableNames',{'Time_s','w_center_mm','w_primary_mm', ...
+    'w_mid_edge_mm','w_field_absmax_mm','w_primary_qs_mm', ...
+    'w_primary_dynamic_mm'});
+writetable(displacementTable,displacementFile);
+
+temperatureFile = fullfile(outputDir,'temperature_timeseries.csv');
+temperatureTable = table( ...
+    t, ...
+    result.thermal.T_avg(obs.centerNode,:)', ...
+    result.thermal.T_avg(obs.primaryObs,:)', ...
+    result.thermal.T_top(obs.centerNode,:)', ...
+    result.thermal.T_bot(obs.centerNode,:)', ...
+    max(result.thermal.T_avg,[],1)', ...
+    min(result.thermal.T_avg,[],1)', ...
+    max(abs(result.thermal.T_diff),[],1)', ...
+    'VariableNames',{'Time_s','Tavg_center_K','Tavg_primary_K', ...
+    'Ttop_center_K','Tbottom_center_K','Tavg_field_max_K', ...
+    'Tavg_field_min_K','dT_thickness_absmax_K'});
+writetable(temperatureTable,temperatureFile);
+
+heatEnergyFile = fullfile(outputDir,'heatflux_energy_timeseries.csv');
+hf = result.heatFluxAudit;
+eb = result.thermal.energyBalance;
+heatEnergyTable = table( ...
+    t,hf.nominalIncident(:),hf.projectedIncident(:), ...
+    hf.absorbedTotal(:),hf.radiatedIntervalAverage(:), ...
+    hf.netIntervalAverage(:),eb.E_stored(:),eb.residual(:), ...
+    'VariableNames',{'Time_s','q_nominal_W_m2', ...
+    'q_projected_incident_W_m2','q_absorbed_W_m2', ...
+    'q_radiated_interval_W_m2','q_net_interval_W_m2', ...
+    'stored_energy_increment_J','energy_residual_relative'});
+writetable(heatEnergyTable,heatEnergyFile);
+
+mechanicalEnergyFile = fullfile(outputDir,'mechanical_energy_timeseries.csv');
+me = result.dyn.energy;
+mechanicalEnergyTable = table( ...
+    t,me.kinetic_J(:),me.strain_J(:), ...
+    me.dampingDissipation_J(:),me.externalWork_J(:), ...
+    me.balanceAbsolute_J(:),me.balanceRelative(:), ...
+    'VariableNames',{'Time_s','kinetic_energy_J','strain_energy_J', ...
+    'damping_dissipation_J','external_work_J', ...
+    'mechanical_balance_J','mechanical_balance_relative'});
+writetable(mechanicalEnergyTable,mechanicalEnergyFile);
+
+summaryFile = fullfile(outputDir,'summary.txt');
+fid = fopen(summaryFile,'w','n','UTF-8');
+if fid<0
+    error('export_results_2d:FileOpen','Cannot open %s.',summaryFile);
 end
+cleanupFile = onCleanup(@()fclose(fid));
+fprintf(fid,'%s',result.summary);
+clear cleanupFile;
 
-%% ── 3. 摘要 TXT ──────────────────────────────────────────────────────
-if isfield(result, 'summary')
-    fid = fopen(fullfile(outputDir, 'summary.txt'), 'w');
-    fprintf(fid, '%s', result.summary);
-    fclose(fid);
-    fprintf('  [export_results_2d] summary.txt\n');
-end
+matFile = fullfile(outputDir,'results.mat');
+save(matFile,'result','-v7.3');
 
-%% ── 4. MAT 结果 ──────────────────────────────────────────────────────
-save(fullfile(outputDir, 'results.mat'), '-struct', 'result', '-v7.3');
-fprintf('  [export_results_2d] results.mat (v7.3)\n');
-
-fprintf('  [export_results_2d] 完成: 所有文件已保存到 %s\n', outputDir);
+manifest = struct( ...
+    'outputDir',outputDir, ...
+    'displacementCsv',displacementFile, ...
+    'temperatureCsv',temperatureFile, ...
+    'heatEnergyCsv',heatEnergyFile, ...
+    'mechanicalEnergyCsv',mechanicalEnergyFile, ...
+    'summary',summaryFile, ...
+    'mat',matFile);
+fprintf('  [export_results_2d] Complete: %s\n',outputDir);
 end

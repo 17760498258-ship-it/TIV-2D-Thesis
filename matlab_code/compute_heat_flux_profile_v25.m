@@ -13,7 +13,7 @@ function [q_total,info]=compute_heat_flux_profile_v25(t,params)
 
 t=double(t(:)');
 if isempty(t)||any(~isfinite(t))||any(diff(t)<0), error('TIV:HeatFlux:BadTime','t must be finite and nondecreasing.'); end
-mode='linear'; if isfield(params,'heat_flux_mode'), mode=lower(params.heat_flux_mode); end
+mode='constant'; if isfield(params,'heat_flux_mode'), mode=lower(params.heat_flux_mode); end
 qmax=1372; if isfield(params,'heat_flux_max'), qmax=params.heat_flux_max; end
 tr=100; if isfield(params,'heat_flux_rise_time'), tr=max(0,params.heat_flux_rise_time); end
 t0=0; if isfield(params,'heat_flux_start_time'), t0=params.heat_flux_start_time; end
@@ -134,10 +134,15 @@ switch mode
         f=min(max(x,0),1);
     case {'sinusoidal','quarter_sine'}
         f(t>=t0 & t<t0+tr)=sin(pi/2*x(t>=t0 & t<t0+tr)); f(t>=t0+tr)=1;
-    case {'half_cosine','smooth_sine'}
+    case {'half_cosine','raised_cosine','smooth_sine','smooth_trigonometric'}
         f(t>=t0 & t<t0+tr)=0.5*(1-cos(pi*x(t>=t0 & t<t0+tr))); f(t>=t0+tr)=1;
     case 'exponential'
         id=t>=t0 & t<t0+tr; f(id)=(1-exp(-4*x(id)))/(1-exp(-4)); f(t>=t0+tr)=1;
+    case 'exponential_continuous'
+        tau=max(tr,eps)/log(9);
+        id=t>=t0; f(id)=1-exp(-(t(id)-t0)/tau);
+    case 'exponential_truncated_legacy'
+        id=t>=t0 & t<t0+tr; f(id)=1-exp(-4*x(id)); f(t>=t0+tr)=1;
     otherwise
         error('TIV:HeatFlux:UnknownMode','Unknown heat-flux mode: %s',mode);
 end

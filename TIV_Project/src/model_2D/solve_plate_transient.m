@@ -12,6 +12,7 @@ function dyn = solve_plate_transient(sys, bc, F_T_history, t_vec, options)
 %   F_T_history — 热载荷历史 (nDOF × nSteps, N)
 %   t_vec     — 时间向量 (1×nSteps, s)
 %   options   — .damping (struct), .F_gravity (nDOF×1), .verbose
+%               .observationNode (DAF/FFT primary node)
 %
 % 输出 dyn:
 %   .U_total, .V_total, .A_total — 位移/速度/加速度历史
@@ -32,26 +33,32 @@ freeDOF = bc.freeDOF;
 nFree = length(freeDOF);
 
 K = sys.K; M = sys.M;
+Kff = K(freeDOF, freeDOF);
+Mff = M(freeDOF, freeDOF);
+KffFactor = decomposition(Kff,'auto');
+MffFactor = decomposition(Mff,'auto');
 
 %% ── Rayleigh 阻尼 ────────────────────────────────────────────────────
+% Reuse this modal solution for both damping calibration and modal DAF.
+modal_p = solve_plate_modes(K, M, freeDOF, 4);
 if isfield(options,'damping') && isfield(options.damping,'type') ...
-   && strcmp(options.damping.type,'RAYLEIGH')
-    a0 = options.damping.a0;
-    a1 = options.damping.a1;
-    C = a0 * M + a1 * K;
-else
-    % 默认: 1% 临界阻尼比在基频
-    modal = solve_plate_modes(K, M, freeDOF, 4);
-    if modal.success
-        omega1 = 2 * pi * modal.f1;
-        zeta = 0.01;
-        a0 = 2 * zeta * omega1;
-        a1 = 2 * zeta / omega1;
+        && strcmpi(options.damping.type,'RAYLEIGH')
+    if isfield(options.damping,'zeta')
+        zeta = options.damping.zeta;
+        [a0,a1] = fit_rayleigh_coefficients(modal_p,zeta);
+    elseif isfield(options.damping,'a0') && isfield(options.damping,'a1')
+        a0 = options.damping.a0;
+        a1 = options.damping.a1;
+        zeta = NaN;
     else
-        a0 = 0.1; a1 = 1e-5;
+        error('solve_plate_transient:InvalidDamping',...
+            'RAYLEIGH damping requires zeta or both a0 and a1.');
     end
-    C = a0 * M + a1 * K;
+else
+    zeta = 0.01;
+    [a0,a1] = fit_rayleigh_coefficients(modal_p,zeta);
 end
+C = a0 * M + a1 * K;
 
 %% ── 重力静态响应 ─────────────────────────────────────────────────────
 if isfield(options,'F_gravity') && ~isempty(options.F_gravity)
@@ -62,8 +69,7 @@ end
 
 U_gravity = zeros(nDOF, 1);
 if any(F_g)
-    Kff = K(freeDOF, freeDOF);
-    U_gravity(freeDOF) = stable_linear_solve(Kff, F_g(freeDOF));
+    U_gravity(freeDOF) = KffFactor \ F_g(freeDOF);
 end
 
 %% ── Newmark 参数 ──────────────────────────────────────────────────────
@@ -74,8 +80,9 @@ c2 = 1/(beta_n*dt);    c3 = 1/(2*beta_n) - 1;
 c4 = gamma_n/beta_n - 1; c5 = dt*(gamma_n/(2*beta_n) - 1);
 c6 = dt*(1 - gamma_n); c7 = gamma_n*dt;
 
-Kff = K(freeDOF, freeDOF); Mff = M(freeDOF, freeDOF); Cff = C(freeDOF, freeDOF);
+Cff = C(freeDOF, freeDOF);
 K_eff = Kff + c0*Mff + c1*Cff;
+KeffFactor = decomposition(K_eff,'auto');
 
 %% ── 初始化 ───────────────────────────────────────────────────────────
 U_total = zeros(nDOF, nSteps);
@@ -85,6 +92,29 @@ U_qs    = zeros(nDOF, nSteps);  % 时变准静态
 U_dyn   = zeros(nDOF, nSteps);  % 热动态分量
 
 status = 'OK';
+failureMessage = '';
+
+% The quasi-static systems share a constant stiffness matrix.  Solve all
+% time columns with one factorization instead of refactorizing at every step.
+try
+    U_qs(freeDOF,:) = KffFactor \ F_T_history(freeDOF,:);
+catch ME
+    status = 'FAILED';
+    failureMessage = ['Quasi-static history solve failed: ' ME.message];
+end
+
+% Initial quasi-static state and acceleration.  For a suddenly applied
+% gravity load, U_dyn(0)=-U_gravity makes the decomposition exact while the
+% total displacement still starts from zero.
+U_dyn(:,1) = U_total(:,1) - U_qs(:,1) - U_gravity;
+F0 = F_T_history(:,1) + F_g;
+try
+    A_total(freeDOF,1) = MffFactor \ ...
+        (F0(freeDOF)-Cff*V_total(freeDOF,1)-Kff*U_total(freeDOF,1));
+catch ME
+    status = 'FAILED';
+    failureMessage = ['Initial acceleration solve failed: ' ME.message];
+end
 
 %% ── 时间推进 ─────────────────────────────────────────────────────────
 if options.verbose
@@ -95,22 +125,15 @@ for n = 1:nSteps-1
     Un = U_total(:, n); Vn = V_total(:, n); An = A_total(:, n);
     Fn = F_T_history(:, n+1) + F_g;
 
-    % ── 时变准静态: K·u_qs = F_T(t) ──────────────────────────────────
-    U_qs_n = zeros(nDOF, 1);
-    try
-        U_qs_n(freeDOF) = stable_linear_solve(Kff, F_T_history(freeDOF, n+1));
-    catch
-        U_qs_n(freeDOF) = 0;
-        status = 'FAILED';
-    end
-    U_qs(:, n+1) = U_qs_n;
+    % ── 时变准静态: K·u_qs = F_T(t)（已在循环外批量求解）───────────────
+    U_qs_n = U_qs(:,n+1);
 
     % ── Newmark 步 ───────────────────────────────────────────────────
     Fn_free = Fn(freeDOF);
     P_eff = Fn_free + Mff*(c0*Un(freeDOF) + c2*Vn(freeDOF) + c3*An(freeDOF)) ...
                      + Cff*(c1*Un(freeDOF) + c4*Vn(freeDOF) + c5*An(freeDOF));
 
-    Unp1_free = stable_linear_solve(K_eff, P_eff);
+    Unp1_free = KeffFactor \ P_eff;
     if any(isnan(Unp1_free)) || any(isinf(Unp1_free))
         status = 'FAILED';
         Unp1_free = Un(freeDOF);
@@ -134,21 +157,33 @@ W_dyn   = U_dyn(3:5:end, :);
 W_grav  = U_gravity(3:5:end);      % (nNodes × 1, m)
 
 %% ── DAF 计算 (重定义) ────────────────────────────────────────────────
-% 关键点 DAF (角点)
-nid_corner = nNodes;  % 右下角
-w_total_c = abs(W_total(nid_corner, :) - W_grav(nid_corner));
-w_qs_c     = abs(W_qs(nid_corner, :));
-DAF_point  = max(w_total_c) / max(max(w_qs_c), eps);
+% 关键点 DAF (由边界条件选择主观测点，避免使用受约束角点)
+nid_primary = nNodes;
+if isfield(options,'observationNode') && ~isempty(options.observationNode)
+    nid_primary = max(1,min(nNodes,round(options.observationNode)));
+end
+w_total_p = abs(W_total(nid_primary, :) - W_grav(nid_primary));
+w_qs_p    = abs(W_qs(nid_primary, :));
+denomPoint = max(w_qs_p);
+if denomPoint > 1e-12*max(max(w_total_p),1)
+    DAF_point = max(w_total_p)/denomPoint;
+else
+    DAF_point = NaN;
+end
 
 % 全场 DAF
 w_total_all = max(abs(W_total - W_grav), [], 1);
 w_qs_all     = max(abs(W_qs), [], 1);
-DAF_field    = max(w_total_all) / max(max(w_qs_all), eps);
+denomField = max(w_qs_all);
+if denomField > 1e-12*max(max(w_total_all),1)
+    DAF_field = max(w_total_all)/denomField;
+else
+    DAF_field = NaN;
+end
 
 % 模态 DAF (使用质量归一化模态)
 modal_daf = struct('values', [], 'status', 'NOT_COMPUTED');
 try
-    modal_p = solve_plate_modes(K, M, freeDOF, 4);
     if modal_p.success && ~isempty(modal_p.modes)
         phi = zeros(nDOF, size(modal_p.modes, 2));
         phi(freeDOF, :) = modal_p.modes;
@@ -185,6 +220,30 @@ for n = 1:nSteps
 end
 max_identity_residual = max(identity_residual);
 
+% Mechanical energy/work audit. For the average-acceleration Newmark
+% scheme, kinetic + strain + dissipated energy must track external work.
+kineticEnergy = 0.5*sum(V_total.*(M*V_total),1);
+strainEnergy = 0.5*sum(U_total.*(K*U_total),1);
+dampingDissipation = zeros(1,nSteps);
+externalWork = zeros(1,nSteps);
+F_total_history = F_T_history + F_g;
+for n = 1:nSteps-1
+    displacementIncrement = U_total(:,n+1)-U_total(:,n);
+    averageVelocity = 0.5*(V_total(:,n)+V_total(:,n+1));
+    dampingDissipation(n+1) = dampingDissipation(n) + ...
+        displacementIncrement'*C*averageVelocity;
+    averageForce = 0.5*(F_total_history(:,n)+F_total_history(:,n+1));
+    externalWork(n+1) = externalWork(n) + averageForce'*displacementIncrement;
+end
+initialMechanicalEnergy = kineticEnergy(1)+strainEnergy(1);
+energyBalanceAbsolute = kineticEnergy + strainEnergy + ...
+    dampingDissipation - externalWork - initialMechanicalEnergy;
+energyScale = abs(kineticEnergy)+abs(strainEnergy)+ ...
+    abs(dampingDissipation)+abs(externalWork)+ ...
+    abs(initialMechanicalEnergy);
+energyBalanceRelative = abs(energyBalanceAbsolute)./max(energyScale,eps);
+maxMechanicalEnergyResidual = max(energyBalanceRelative);
+
 %% ── 打包输出 ─────────────────────────────────────────────────────────
 dyn = struct();
 dyn.t_vec    = t_vec;
@@ -194,11 +253,43 @@ dyn.W_total  = W_total;   dyn.W_qs     = W_qs;      dyn.W_dyn    = W_dyn;
 dyn.DAF_point = DAF_point; dyn.DAF_field = DAF_field;
 dyn.DAF_modal = modal_daf;
 dyn.status    = status;
+dyn.failureMessage = failureMessage;
 dyn.identity_residual_max = max_identity_residual;
+dyn.energy = struct( ...
+    'kinetic_J',kineticEnergy, ...
+    'strain_J',strainEnergy, ...
+    'dampingDissipation_J',dampingDissipation, ...
+    'externalWork_J',externalWork, ...
+    'balanceAbsolute_J',energyBalanceAbsolute, ...
+    'balanceRelative',energyBalanceRelative, ...
+    'maxRelativeResidual',maxMechanicalEnergyResidual);
 dyn.nSteps = nSteps; dyn.dt = dt; dyn.nDOF = nDOF;
+dyn.observationNode = nid_primary;
+dyn.damping = struct('type','RAYLEIGH','zetaTarget',zeta,'a0',a0,'a1',a1);
 
 if options.verbose
     fprintf('  [solve_plate_transient] DAF_point=%.3f, DAF_field=%.3f, ', DAF_point, DAF_field);
     fprintf('ident_resid=%.2e, status=%s\n', max_identity_residual, status);
+end
+end
+
+function [a0,a1] = fit_rayleigh_coefficients(modal,zeta)
+% Match the requested damping ratio at the first two elastic modes.
+% If only one mode is available, use mass-proportional damping at omega1.
+if ~modal.success || isempty(modal.frequencies) || ~isfinite(modal.f1)
+    a0 = 0.1;
+    a1 = 0;
+    return;
+end
+omega = 2*pi*modal.frequencies(:);
+omega = omega(isfinite(omega) & omega>0);
+if numel(omega)>=2 && abs(omega(2)-omega(1))>eps
+    coeff = [1/omega(1),omega(1);1/omega(2),omega(2)] \ ...
+        (2*zeta*ones(2,1));
+    a0 = coeff(1);
+    a1 = coeff(2);
+else
+    a0 = 2*zeta*omega(1);
+    a1 = 0;
 end
 end

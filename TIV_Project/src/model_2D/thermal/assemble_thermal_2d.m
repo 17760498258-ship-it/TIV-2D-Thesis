@@ -1,7 +1,7 @@
 %% assemble_thermal_2d.m — 二维双表面热有限元系统组装 (M2)
 %  每节点 2 热 DOF (T_top, T_bottom), 共 2*nNodes 自由度
 
-function thermal_sys = assemble_thermal_2d(mesh, material, surface, heatFlux, t_current, options)
+function thermal_sys = assemble_thermal_2d(mesh, material, surface, ~, ~, options)
 % assemble_thermal_2d — 组装 C_T·Tdot + K_T·T + R_rad(T) = Q_abs(t)
 %
 % 输入:
@@ -40,27 +40,18 @@ alpha_s_bot = surface.bottom.absorptivity;
 eps_top     = surface.top.emissivity;
 eps_bot     = surface.bottom.emissivity;
 
-q_solar = heatFlux.q_solar;
-
-% 存储单位热流参考用于后续缩放
-thermal_sys.q_solar_ref = q_solar;
-if q_solar < eps, q_solar = 1; end  % 避免除零
-
 C_T = sparse(nThermalDOF, nThermalDOF);
 K_T = sparse(nThermalDOF, nThermalDOF);
-Q_abs = zeros(nThermalDOF, 1);
+H_surface = sparse(nNodes, nNodes);
 
 %% ── 单元循环 ────────────────────────────────────────────────────────
 for eid = 1:nElem
     nodes = elemConn(eid, :);
     xy = nodeCoords(nodes, :);
 
-    % 单位热流下的吸收 (1 W/m²), 后续在求解器中缩放
-    q_abs_top_elem = alpha_s_top * 1.0;
-    q_abs_bot_elem = alpha_s_bot * 1.0;
-
-    [C_e, K_e, F_e, ~] = element_heat_q4(xy, h, kx, ky, kz, rho, cp, ...
-        q_abs_top_elem, q_abs_bot_elem);
+    [C_e, K_e, ~, ~] = element_heat_q4( ...
+        xy,h,kx,ky,kz,rho,cp,0,0);
+    H_e = surface_interpolation_matrix_q4(xy);
 
     % 全局 DOF: 每节点 [T_top, T_bot]
     edof = zeros(1, 8);
@@ -70,10 +61,20 @@ for eid = 1:nElem
         edof(2*(k-1)+2) = 2*(nd-1) + 2;  % T_bot
     end
 
-    C_T(edof, edof) = C_T(edof, edof) + C_e;
-    K_T(edof, edof) = K_T(edof, edof) + K_e;
-    Q_abs(edof) = Q_abs(edof) + F_e;
+    C_T(edof, edof) = C_T(edof, edof) + C_e; %#ok<SPRIX>
+    K_T(edof, edof) = K_T(edof, edof) + K_e; %#ok<SPRIX>
+    H_surface(nodes,nodes) = H_surface(nodes,nodes) + H_e; %#ok<SPRIX>
 end
+
+% Consistent map from nodal incident heat flux [W/m^2] to thermal nodal
+% power [W]. It enables genuine in-plane q(x,y,t) distributions while
+% reproducing the original uniform-flux vector exactly.
+surfaceToTop = sparse(1:2:nThermalDOF,1:nNodes,alpha_s_top, ...
+    nThermalDOF,nNodes);
+surfaceToBottom = sparse(2:2:nThermalDOF,1:nNodes,alpha_s_bot, ...
+    nThermalDOF,nNodes);
+Q_abs_matrix = (surfaceToTop+surfaceToBottom)*H_surface;
+Q_abs = Q_abs_matrix*ones(nNodes,1);
 
 %% ── 辐射向量 (P0 FIX: Q4 consistent surface integral) ─────────────────
 sigma_SB = 5.67e-8;
@@ -98,6 +99,8 @@ thermal_sys = struct();
 thermal_sys.C_T         = C_T;
 thermal_sys.K_T         = K_T;
 thermal_sys.Q_abs       = Q_abs;
+thermal_sys.Q_abs_matrix = Q_abs_matrix;
+thermal_sys.H_surface   = H_surface;
 thermal_sys.R_rad_func  = R_rad_func;
 thermal_sys.nThermalDOF = nThermalDOF;
 thermal_sys.rad_params  = rad_params;
@@ -115,4 +118,27 @@ T_bot = T(2:2:end);
 [R_bot, ~, ~] = assemble_surface_radiation_q4(p.mesh, T_bot, p.eps_bot, p.sigma_SB, p.T_space);
 R(1:2:end) = R_top;
 R(2:2:end) = R_bot;
+end
+
+function H_e = surface_interpolation_matrix_q4(xy)
+gp = [-1/sqrt(3),1/sqrt(3)];
+H_e = zeros(4,4);
+for i = 1:2
+    for j = 1:2
+        xi = gp(i);
+        eta = gp(j);
+        N = 0.25*[(1-xi)*(1-eta);(1+xi)*(1-eta); ...
+            (1+xi)*(1+eta);(1-xi)*(1+eta)];
+        dN_dxi = 0.25*[-(1-eta);(1-eta);(1+eta);-(1+eta)];
+        dN_deta = 0.25*[-(1-xi);-(1+xi);(1+xi);(1-xi)];
+        J = [dN_dxi'*xy(:,1),dN_dxi'*xy(:,2); ...
+             dN_deta'*xy(:,1),dN_deta'*xy(:,2)];
+        detJ = det(J);
+        if detJ <= 0
+            error('assemble_thermal_2d:NegativeJacobian', ...
+                'Surface load integration encountered det(J)<=0.');
+        end
+        H_e = H_e + (N*N')*detJ;
+    end
+end
 end

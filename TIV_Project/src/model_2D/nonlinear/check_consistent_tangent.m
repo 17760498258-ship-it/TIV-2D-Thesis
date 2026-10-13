@@ -6,6 +6,7 @@ function result = check_consistent_tangent(xy, material, thermal_e, options)
 if nargin < 4, options = struct(); end
 if ~isfield(options,'n_tests'), options.n_tests = 5; end
 if ~isfield(options,'eps_fd'), options.eps_fd = 1e-6; end
+if ~isfield(options,'tolerance'), options.tolerance = 1e-4; end
 
 fprintf('\n========================================\n');
 fprintf('  Consistent Tangent Check (FD)\n');
@@ -29,7 +30,7 @@ for itest = 1:options.n_tests
     end
 
     % Compute f_int and K_t
-    [f_int, K_t, ~] = element_mindlin_vk_q4(xy, d_e, thermal_e, material, options);
+    [~, K_t, ~] = element_mindlin_vk_q4(xy, d_e, thermal_e, material, options);
 
     % Random direction for FD check
     p = randn(20,1); p = p / norm(p);
@@ -45,16 +46,20 @@ for itest = 1:options.n_tests
     result.errors(end+1) = err;
 
     fprintf('  Test %d (scale=%.1e*h): err=%.2e %s\n', ...
-        itest, itest*0.01, err, iif_str(err < 1e-4, 'PASS', 'FAIL'));
+        itest, itest*0.01, err, ...
+        iif_str(err < options.tolerance, 'PASS', 'FAIL'));
 end
 
 result.max_error = max(result.errors);
-result.passed = result.max_error < 5e-3;  % Geometric stiffness FD limit ~1e-3
+result.tolerance = options.tolerance;
+result.passed = all(result.errors < result.tolerance);
 
 if result.passed
-    fprintf('  OVERALL: PASS (max err=%.2e < 1e-3)\n', result.max_error);
+    fprintf('  OVERALL: PASS (max err=%.2e < %.1e)\n', ...
+        result.max_error,result.tolerance);
 else
-    fprintf('  OVERALL: FAIL (max err=%.2e >= 1e-3)\n', result.max_error);
+    fprintf('  OVERALL: FAIL (max err=%.2e >= %.1e)\n', ...
+        result.max_error,result.tolerance);
 end
 end
 

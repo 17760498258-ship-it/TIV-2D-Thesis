@@ -123,12 +123,37 @@ n_dof = n_dof_free - 2;
 
 %% ── Eigenvalue solution ──────────────────────────────────────────────
 n_modes = min(options.n_modes, n_dof);
-[V, Lambda] = eig(K, M);
 
-% Extract positive eigenvalues and sort
-[omega2_sorted, idx] = sort(diag(Lambda));
-omega2_pos = omega2_sorted(omega2_sorted > 0);
-idx_pos = idx(omega2_sorted > 0);
+% Resolve the requested lowest modes directly.  The full QZ solve loses
+% relative accuracy for the first eigenpair because this beam model spans
+% several orders of magnitude in translational/rotational stiffness.  ARPACK
+% shift-invert targets the low end of the spectrum without changing K or M.
+if n_modes < n_dof
+    eigs_options.tol = 1e-12;
+    eigs_options.maxit = 5000;
+    eigs_options.disp = 0;
+    try
+        [V, Lambda] = eigs(sparse(K), sparse(M), n_modes, ...
+            'smallestabs', eigs_options);
+        solve_method = 'eigs smallestabs (sparse generalized symmetric)';
+    catch ME_eigs
+        warning('TIV:StructuralModes:EigsFallback', ...
+            'Low-mode eigs solve failed (%s); using full eig.', ME_eigs.identifier);
+        [V, Lambda] = eig(K, M);
+        solve_method = 'eig fallback (full generalized)';
+    end
+else
+    [V, Lambda] = eig(K, M);
+    solve_method = 'eig (full generalized)';
+end
+
+% Extract positive eigenvalues and sort.  Discard only numerical non-positive
+% values; the constrained cantilever has no physical rigid-body modes.
+lambda_raw = real(diag(Lambda));
+[omega2_sorted, idx] = sort(lambda_raw);
+positive = omega2_sorted > 0;
+omega2_pos = omega2_sorted(positive);
+idx_pos = idx(positive);
 
 n_available = min(n_modes, length(omega2_pos));
 omega = sqrt(omega2_pos(1:n_available));
@@ -161,6 +186,7 @@ modal.tip_inertia = Jt;
 modal.beam_mass = rho * A * L;
 modal.total_mass = modal.beam_mass + Mt;
 modal.residuals = residuals;
+modal.eigensolver = solve_method;
 
 % Derived geometric properties
 modal.D = D;

@@ -1,4 +1,4 @@
-function result = compute_hub_beam_v24(params, modal, options)
+﻿function result = compute_hub_beam_v24(params, modal, options)
 % compute_hub_beam_v24 — Hub-Beam coupled analysis with proper matrices (v24)
 %
 % Replaces rank-deficient 3DOF model. Uses modal reduction with full
@@ -106,7 +106,7 @@ r_tip = zeros(modal.n_dof, 1);
 r_tip(end-1) = L;  % tip translational DOF
 
 % Root rotation per mode: phi'(1)/L (approximate from first DOF slope)
-phi_root = Phi_n(1, :)' / L;  % bending rotation at root per mode
+phi_root = Phi_n(1, :)' / L;  % [FIX v22.1 NOTE] 一阶有限差分近似 du/dx≈u₁/L；对Hermite梁元，Phi_n(1,:)为第一个自由节点位移。粗网格下近似精度有限，建议细网格(ne>=20)或改用解析模态斜率。
 
 %% ── Assemble coupled mass matrix (full-rank) ───────────────────────────
 % DOF: [theta_hub_x; theta_hub_y; theta_hub_z; (trans: u_hub_x; u_hub_y; u_hub_z); eta_1..eta_n]

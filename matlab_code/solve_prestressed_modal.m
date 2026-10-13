@@ -35,7 +35,11 @@ L_elem = L_beam / ne;
 E = params.E;
 rho_val = params.rho;
 A = params.A;
-Iy = pi * params.d^3 * params.thick / 8;  % thin-wall inertia
+Di = params.d-2*params.thick;
+if Di <= 0
+    error('TIV:Prestress:Geometry','Wall thickness must be smaller than the outer radius.');
+end
+Iy = pi/64*(params.d^4-Di^4); % exact annular second moment [m^4]
 
 n_dof = (ne + 1) * 2;  % 2 DOFs per node (v, θ)
 K_mat = zeros(n_dof, n_dof);
@@ -79,9 +83,10 @@ K_free = K_mat(free_dofs, free_dofs) + K_geo(free_dofs, free_dofs);
 M_free = M_mat(free_dofs, free_dofs);
 
 % Solve generalized eigenvalue problem
-[~, D] = eig(K_free, M_free);
-omega2 = real(diag(D));
-omega2 = omega2(omega2 > 0);  % discard negative eigenvalues (buckled modes)
+[modes_raw, D] = eig((K_free+K_free')/2, (M_free+M_free')/2);
+omega2_raw = real(diag(D));
+positive = isfinite(omega2_raw) & omega2_raw > 0;
+omega2 = omega2_raw(positive);
 omega = sqrt(omega2);
 freq = omega / (2 * pi);
 
@@ -90,7 +95,8 @@ freq = omega / (2 * pi);
 omega = omega(idx);
 
 result = struct();
-result.valid = ~isempty(freq) && all(isfinite(freq)) && freq(1) > 0;
+result.valid = ~isempty(freq) && all(isfinite(freq)) && freq(1) > 0 && ...
+    all(omega2_raw > -1e-10*max(max(abs(omega2_raw)),1));
 result.frequencies = freq;
 result.omega = omega;
 result.f1_hz = NaN;
@@ -98,10 +104,21 @@ if result.valid, result.f1_hz = freq(1); end
 result.Kg_assembled = use_Kg;
 result.n_modes = length(freq);
 result.warning = '';
+result.K_material = K_mat(free_dofs,free_dofs);
+result.K_geometric = K_geo(free_dofs,free_dofs);
+result.K_total = K_free;
+result.M = M_free;
+result.raw_eigenvalues_rad2_s2 = omega2_raw;
+result.num_nonpositive_eigenvalues = sum(omega2_raw<=0);
+result.mass_symmetric = norm(M_free-M_free','fro') <= 1e-10*max(norm(M_free,'fro'),1);
+result.stiffness_symmetric = norm(K_free-K_free','fro') <= 1e-10*max(norm(K_free,'fro'),1);
+result.units = struct('frequency','Hz','angular_frequency','rad/s', ...
+    'axial_force','N','stiffness','N/m','mass','kg');
+result.model_scope = 'Planar Euler-Bernoulli beam-column prestressed modal screening.';
 
-if ~result.valid
+if isempty(freq)
     result.warning = 'No positive eigenvalues found — structure may be buckled or unstable.';
-elseif any(omega2(free_dofs(1)-2:end) < 0)
+elseif any(omega2_raw <= 0)
     result.warning = 'Some eigenvalues negative — geometric stiffness may cause instability.';
 end
 end

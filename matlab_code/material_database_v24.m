@@ -1,4 +1,4 @@
-function mat = material_database_v24(material_id, T_query)
+﻿function mat = material_database_v24(material_id, T_query)
 % material_database_v24 — Literature-sourced material database (v24)
 % All data traced to specific literature tables. No fabricated defaults.
 % validation_status: 'Verified'|'Interpolated'|'Estimated'|'Missing'|'Invalid'
@@ -36,7 +36,7 @@ switch lower(material_id)
     case 'liyan2014_ss'
         % Li & Yan (2014) — stainless steel
         % NOTE: Previously mislabeled as "Be-Cu" in this codebase
-        mat.E = 193e9; mat.rho = 7010; mat.nu = 0.3; mat.c = 502; mat.k = 16.61;
+        mat.E = 193e9; mat.rho = 7930  % [FIX v22.1] 修正：原7010 kg/m3较标准不锈钢密度(7900-8000)低约12%，导致比模量偏差。现修正为304不锈钢典型值7930 (ASM Handbook); mat.nu = 0.3; mat.c = 502; mat.k = 16.61;
         mat.alpha = 16.92e-6; mat.epsilon_bulk = 0.13; mat.absorptivity = 0.5;
         mat.valid_T_range = [200, 500];
         mat.data_source = 'Li & Yan (2014). NOTE: previously mislabeled as Be-Cu in code.';

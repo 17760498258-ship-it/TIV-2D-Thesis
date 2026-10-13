@@ -22,15 +22,17 @@ if nargin < 2, modal = solve_structural_modes(params); end
 f_orbit = modal.frequencies(1); omega_o = modal.omega(1);
 L = modal.L; E = modal.E; Iy = modal.Iy; A = modal.A; rho_mod = modal.rho;
 beam_mass = modal.beam_mass; Mtip = modal.tip_mass;
-g = 9.81;
+g = 9.80665;
+if isfield(params,'g'), g=params.g; end
+validateattributes(g,{'numeric'},{'scalar','finite','nonnegative'});
 
 % Explicit load decomposition
 P_tip_weight = Mtip * g;
 W_beam = beam_mass * g;
 P_eff_legacy = Mtip*g + beam_mass/2*g;  % legacy effective axial load
 
-try; bb = evaluate_boley(params, modal); tau_th = bb.tau_th_classical;
-catch; tau_th = NaN; end
+bb = evaluate_boley(params, modal);
+tau_th = bb.tau_th_classical;
 
 P_cr_euler = pi^2 * E * Iy / (4 * L^2);
 
@@ -42,6 +44,7 @@ nC = length(configs);
 f_gr = nan(1,nC); f_orb_v = nan(1,nC);
 f_gr_fem = nan(1,nC);  % prestressed FEM frequency (v22 phase4)
 Cf_go = nan(1,nC); Cf_og = nan(1,nC);
+Cf_go_fem = nan(1,nC); Cf_og_fem = nan(1,nC);
 stab_s = cell(1,nC); valid_f = false(1,nC);
 B_gr = nan(1,nC); B_orb = nan(1,nC); DAF_gr = nan(1,nC); DAF_orb = nan(1,nC);
 P_rat = nan(1,nC); model_l = cell(1,nC); warn_c = cell(1,nC);
@@ -50,6 +53,8 @@ data_src = cell(1,nC); val_status = cell(1,nC);
 data_level = cell(1,nC);
 legacy_fem_err = nan(1,nC);  % legacy vs FEM relative error [%]
 has_prestressed_fem = false(1,nC);
+static_deflection_m = nan(1,nC);
+prestress_details = cell(1,nC);
 
 for i = 1:nC
     case_t{i} = 'current_model';
@@ -58,6 +63,7 @@ for i = 1:nC
         case 'orbit'
             f_orb_v(i)=f_orbit; f_gr(i)=f_orbit; f_gr_fem(i)=f_orbit;
             Cf_go(i)=1; Cf_og(i)=1;
+            Cf_go_fem(i)=1; Cf_og_fem(i)=1;
             valid_f(i)=true; stab_s{i}='stable'; model_l{i}='zero-gravity reference';
             data_src{i}='definition'; val_status{i}='VERIFIED';
             data_level{i}='definition';
@@ -80,6 +86,11 @@ for i = 1:nC
                     f_gr_fem(i) = ps_result.f1_hz;
                     has_prestressed_fem(i) = true;
                     legacy_fem_err(i) = abs(f_gr(i) - f_gr_fem(i)) / f_gr_fem(i) * 100;
+                    Cf_go_fem(i)=f_orbit/f_gr_fem(i);
+                    Cf_og_fem(i)=1/Cf_go_fem(i);
+                    prestress_details{i}=ps_result;
+                    data_level{i}='PRESTRESSED_FEM';
+                    model_l{i}='VARIABLE_AXIAL_FORCE_PRESTRESSED_FEM';
                 end
             catch ME_fem
                 warn_c{i} = [warn_c{i} ' | FEM: ' ME_fem.message];
@@ -102,6 +113,26 @@ for i = 1:nC
             Cf_go(i)=f_orbit/max(f_gr(i),1e-10); Cf_og(i)=1/max(Cf_go(i),1e-10);
             valid_f(i)=(soft_r>1e-10); model_l{i}='LEGACY_BEAM_COLUMN (compression softening)';
             data_src{i}='Euler buckling analogy'; data_level{i}='LEGACY_BEAM_COLUMN';
+            try
+                N_compression = @(x) -(Mtip*g + rho_mod*A*g*(L-x));
+                ps_result = solve_prestressed_modal(params,N_compression);
+                prestress_details{i}=ps_result;
+                if ps_result.valid && ps_result.f1_hz>0
+                    f_gr_fem(i)=ps_result.f1_hz;
+                    has_prestressed_fem(i)=true;
+                    legacy_fem_err(i)=abs(f_gr(i)-f_gr_fem(i))/f_gr_fem(i)*100;
+                    Cf_go_fem(i)=f_orbit/f_gr_fem(i);
+                    Cf_og_fem(i)=1/Cf_go_fem(i);
+                    data_level{i}='PRESTRESSED_FEM';
+                    model_l{i}='VARIABLE_AXIAL_FORCE_PRESTRESSED_FEM';
+                else
+                    valid_f(i)=false;
+                    stab_s{i}='BUCKLED_OR_NONPOSITIVE_TANGENT_MODE';
+                    warn_c{i}=ps_result.warning;
+                end
+            catch ME_fem
+                warn_c{i}=[warn_c{i} ' | FEM: ' ME_fem.message];
+            end
 
         case 'horizontal'
             valid_f(i)=false; stab_s{i}='not modeled';
@@ -109,6 +140,9 @@ for i = 1:nC
             val_status{i}='SCREENING_ONLY'; data_level{i}='NOT_MODELED';
             warn_c{i}='Horizontal gravity needs nonlinear static solve + prestressed modal. Not implemented.';
             data_src{i}='NOT_APPLICABLE';
+            static_deflection_m(i)=Mtip*g*L^3/(3*E*Iy)+rho_mod*A*g*L^4/(8*E*Iy);
+            warn_c{i}=sprintf(['Linear small-deflection screening gives %.6g m, but ', ...
+                'frequency/TIV correction requires nonlinear equilibrium.'],static_deflection_m(i));
 
         case 'suspended'
             valid_f(i)=false; stab_s{i}='not modeled';
@@ -139,7 +173,8 @@ end
 tbl_labels = {'CaseType','Configuration','ModelLevel','Valid','Stability',...
     'g/g0','GravityDir','P_tip_weight_N','W_beam_N','P_eff_legacy_N',...
     'P_over_Pcr','f_ground_legacy_Hz','f_ground_FEM_Hz','f_orbit_Hz','Cf_go','Cf_og',...
-    'Legacy-FEM_err_%','B_ground_screen','B_orbit_screen','DAF_screen_ground','DAF_screen_orbit',...
+    'Cf_go_FEM','Cf_og_FEM','Legacy-FEM_err_%','StaticDeflection_m', ...
+    'B_ground_screen','B_orbit_screen','DAF_screen_ground','DAF_screen_orbit',...
     'PeakGroundTIV_mm','PeakOrbitTIV_mm','DataLevel','DataSource','Warning'};
 tbl = cell(nC, length(tbl_labels));
 for i = 1:nC
@@ -156,14 +191,17 @@ for i = 1:nC
     tbl{i,14}=iif_g4(isfinite(f_orb_v(i)),sprintf('%.6f',f_orb_v(i)),'N/A');
     tbl{i,15}=iif_g4(isfinite(Cf_go(i)),sprintf('%.4f',Cf_go(i)),'N/A');
     tbl{i,16}=iif_g4(isfinite(Cf_og(i)),sprintf('%.4f',Cf_og(i)),'N/A');
-    tbl{i,17}=iif_g4(isfinite(legacy_fem_err(i)),sprintf('%.2f',legacy_fem_err(i)),'N/A');
-    tbl{i,18}=iif_g4(isfinite(B_gr(i)),sprintf('%.2f',B_gr(i)),'N/A');
-    tbl{i,19}=iif_g4(isfinite(B_orb(i)),sprintf('%.2f',B_orb(i)),'N/A');
-    tbl{i,20}=iif_g4(isfinite(DAF_gr(i)),sprintf('%.4f',DAF_gr(i)),'N/A');
-    tbl{i,21}=iif_g4(isfinite(DAF_orb(i)),sprintf('%.4f',DAF_orb(i)),'N/A');
-    tbl{i,22}='N/A'; tbl{i,23}='N/A';  % TIV amplitudes — not run
-    tbl{i,24}=data_level{i}; tbl{i,25}=data_src{i};
-    tbl{i,26}=iif_g4(~isempty(warn_c{i}),warn_c{i},'');
+    tbl{i,17}=iif_g4(isfinite(Cf_go_fem(i)),sprintf('%.4f',Cf_go_fem(i)),'N/A');
+    tbl{i,18}=iif_g4(isfinite(Cf_og_fem(i)),sprintf('%.4f',Cf_og_fem(i)),'N/A');
+    tbl{i,19}=iif_g4(isfinite(legacy_fem_err(i)),sprintf('%.2f',legacy_fem_err(i)),'N/A');
+    tbl{i,20}=iif_g4(isfinite(static_deflection_m(i)),sprintf('%.6g',static_deflection_m(i)),'N/A');
+    tbl{i,21}=iif_g4(isfinite(B_gr(i)),sprintf('%.2f',B_gr(i)),'N/A');
+    tbl{i,22}=iif_g4(isfinite(B_orb(i)),sprintf('%.2f',B_orb(i)),'N/A');
+    tbl{i,23}=iif_g4(isfinite(DAF_gr(i)),sprintf('%.4f',DAF_gr(i)),'N/A');
+    tbl{i,24}=iif_g4(isfinite(DAF_orb(i)),sprintf('%.4f',DAF_orb(i)),'N/A');
+    tbl{i,25}='N/A'; tbl{i,26}='N/A';  % TIV amplitudes — not run
+    tbl{i,27}=data_level{i}; tbl{i,28}=data_src{i};
+    tbl{i,29}=iif_g4(~isempty(warn_c{i}),warn_c{i},'');
 end
 
 summary_cn = {
@@ -171,8 +209,8 @@ summary_cn = {
     '  重力构型审计与地面—在轨修正 — 自动总结';
     '══════════════════════════════════════════════'; '';
     '【1. 分析等级】';
-    '  SCREENING ONLY — 解析beam-column筛选，无FEM';
-    '  未运行预应力有限元、非线性静平衡或瞬态TIV'; '';
+    sprintf('  变轴力几何刚度FEM有效构型: %d/%d；瞬态TIV未运行。',sum(has_prestressed_fem),nC);
+    '  水平构型尚未运行非线性静平衡；线性挠度仅作适用性报警。'; '';
     '【2. 当前结构基准】';
     sprintf('  f_orbit = %.6f Hz', f_orbit);
     sprintf('  P_cr(Euler, pinned-free) = %.2f N', P_cr_euler);
@@ -190,7 +228,7 @@ summary_cn = {
     '  悬吊: PARAMETERS_REQUIRED — 需要悬丝参数';
     sprintf('  Fan参考: 独立文献 L=2.05m, Cf_go=%.4f', 0.188/0.422); '';
     '【5. 适用性与限制】';
-    '  • 当前仅使用解析beam-column公式，未组装几何刚度';
+    '  • 竖直构型组装了变轴力几何刚度；解析beam-column保留作交叉筛查';
     '  • B_ground/B_orbit/DAF为解析筛选，非FEM提取';
     '  • P/Pcr>=0.95为程序保守阈值，非精确临界';
     '  • 无时域TIV计算 → A_ground/A_orbit均为N/A';
@@ -214,8 +252,11 @@ result.tau_th = tau_th;
 result.f_ground = f_gr; result.f_orbit = f_orb_v;
 result.f_ground_fem = f_gr_fem;  % phase4: prestressed FEM frequencies
 result.has_prestressed_fem = has_prestressed_fem;
+result.prestress_details = prestress_details;
 result.legacy_fem_error_pct = legacy_fem_err;
 result.Cf_go = Cf_go; result.Cf_og = Cf_og; result.valid = valid_f;
+result.Cf_go_fem = Cf_go_fem; result.Cf_og_fem = Cf_og_fem;
+result.static_deflection_m = static_deflection_m;
 result.stability_status = stab_s; result.P_ratio = P_rat;
 result.B_ground = B_gr; result.B_orbit = B_orb;
 result.DAF_ground = DAF_gr; result.DAF_orbit = DAF_orb;
@@ -224,6 +265,8 @@ result.warnings = warn_c; result.data_source = data_src;
 result.val_status = val_status;
 result.table = tbl; result.table_labels = tbl_labels;
 result.summary_cn = summary_cn;
-result.has_FEM = false; result.status = 'SCREENING_ONLY';
+result.has_FEM = any(has_prestressed_fem);
+result.status = 'PRESTRESSED_MODAL_PARTIAL_NO_TRANSIENT_TIV';
+result.units = tiv_units_schema();
 end
 function s=iif_g4(cond,t,f); if cond; s=t; else; s=f; end; end

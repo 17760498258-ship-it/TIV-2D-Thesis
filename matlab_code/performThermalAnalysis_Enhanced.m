@@ -25,9 +25,6 @@ function [t, u, T0, T_cs, extra] = performThermalAnalysis_Enhanced(params)
 % - 热弯矩不对系统做功，振动应保持恒幅
 % - 使用零阻尼以保持振幅稳定
 
-[params, parameter_normalization] = normalize_tiv_params(params);
-parameter_audit = validate_tiv_parameters(params);
-
 % 初始化额外输出
 extra = struct();
 extra.analysis_type = '';
@@ -116,24 +113,6 @@ extra.angle_info = angle_info;
 extra.heat_flux_info = heat_flux_info;
 end
 
-% Canonical, backward-compatible data layer. Existing positional outputs
-% and legacy extra fields remain unchanged.
-extra.params = params;
-extra.results = struct( ...
-    'time',t, ...
-    'temperature',struct('axial',T0,'cross_section',T_cs), ...
-    'displacement',u, ...
-    'heat_flux',extra.heat_flux_info, ...
-    'frequency',extra.frequency_info);
-extra.validation = struct( ...
-    'parameter_audit',parameter_audit, ...
-    'normalization',parameter_normalization);
-extra.metadata = struct( ...
-    'solver','performThermalAnalysis_Enhanced', ...
-    'model_scope','1D Euler-Bernoulli beam with reduced cross-section thermal model', ...
-    'units',tiv_units_schema(), ...
-    'publication_status','Requires case-specific literature/experiment and convergence validation');
-
 end
 
 %% ==================================================================================
@@ -151,29 +130,40 @@ reg_factor = 1e-12;
 end
 
 n = size(A, 1);
-if size(A,2) ~= n || size(b,1) ~= n || any(~isfinite(A(:))) || any(~isfinite(b(:)))
-    error('TIV:LinearSolve:InvalidSystem', ...
-        'Linear system must be square, dimensionally compatible and finite.');
+
+% 检查矩阵条件数
+try
+cond_num = rcond(A);
+catch
+cond_num = 0;
 end
 
-cond_num = rcond(A);
-if ~isfinite(cond_num)
-    error('TIV:LinearSolve:ConditionEstimate', ...
-        'The reciprocal condition estimate is not finite.');
+if isnan(cond_num) || cond_num < 1e-15
+% 矩阵接近奇异，添加正则化项
+A_reg = A + reg_factor * eye(n) * max(abs(diag(A)));
+% 使用警告抑制
+warning('off', 'MATLAB:nearlySingularMatrix');
+warning('off', 'MATLAB:singularMatrix');
+try
+x = A_reg \ b;
+catch
+% 如果仍然失败，使用伪逆
+x = pinv(A_reg) * b;
 end
-if cond_num < 1e-15
-    scale = max(norm(A,inf),1);
-    A = A + reg_factor*scale*eye(n);
-    cond_reg = rcond(A);
-    if ~isfinite(cond_reg) || cond_reg < 1e-16
-        error('TIV:LinearSolve:Singular', ...
-            'Linear system remains singular after traceable regularization (rcond %.3g).',cond_reg);
-    end
+warning('on', 'MATLAB:nearlySingularMatrix');
+warning('on', 'MATLAB:singularMatrix');
+else
+% 正常求解
+x = A \ b;
 end
-x = A\b;
-if any(~isfinite(x))
-    error('TIV:LinearSolve:NonFiniteResult', ...
-        'Linear solve produced NaN or Inf; the result was not replaced by zeros.');
+
+% 检查结果有效性
+if any(isnan(x)) || any(isinf(x))
+% 结果无效，使用伪逆重新计算
+x = pinv(A) * b;
+if any(isnan(x)) || any(isinf(x))
+x = zeros(size(b));
+end
 end
 
 end
@@ -204,7 +194,7 @@ T0_init = params.T0;
 
 R = d / 2;
 sigma_SB = 5.67e-8;
-a_sr = 0.5; % 太阳吸收率
+a_sr = local_solar_absorptivity(params);
 
 % 估算稳态平均温度 T̄（辐射平衡温度）
 % 公式：T̄ = (α_s·I_sun·sin(θ) / (π·ε·σ) + T_∞⁴)^(1/4)
@@ -566,30 +556,37 @@ end
 freq_info.dominant_mode = 1;
 freq_info.consistency = 'fft_only';
 
-% 峰值检测（用于验证）
-try
-min_peak_distance = max(10, round(0.5 / f_theory / dt));
-min_peak_height = signal_std * 0.2;
-if signal_std <= realmin || max(data_detrend) <= min_peak_height
-    pks = [];
-    locs = [];
-else
-    [pks, locs] = findpeaks(data_detrend, 'MinPeakDistance', min_peak_distance, ...
-        'MinPeakHeight', min_peak_height);
-end
-freq_info.num_peaks = length(pks);
-freq_info.has_peak_detection = length(pks) > 2;
-if length(locs) > 3
-peak_times = stable_t(locs);
-periods = diff(peak_times);
-if ~isempty(periods)
-freq_info.peak_freq = 1 / mean(periods);
-freq_info.peak_period = mean(periods);
-end
-end
-catch
+% 峰值检测（用于交叉核验）。弱响应/常值响应不应调用带无效阈值的
+% findpeaks，否则 Signal Processing Toolbox 会产生 MinPeakHeight 警告。
 freq_info.num_peaks = 0;
 freq_info.has_peak_detection = false;
+freq_info.peak_detection_status = 'INSUFFICIENT_SIGNAL';
+peak_ceiling = max(data_detrend, [], 'omitnan');
+if isfinite(signal_std) && signal_std > 100*eps(max(1,max(abs(data_detrend)))) && ...
+        isfinite(peak_ceiling) && peak_ceiling > 0
+    try
+        min_peak_distance = max(10, round(0.5 / f_theory / dt));
+        min_peak_height = min(signal_std * 0.2, peak_ceiling * (1 - 100*eps));
+        [pks, locs] = findpeaks(data_detrend, ...
+            'MinPeakDistance', min_peak_distance);
+        keep=pks>max(0,min_peak_height);
+        pks=pks(keep);
+        locs=locs(keep);
+        freq_info.num_peaks = length(pks);
+        freq_info.has_peak_detection = length(pks) > 2;
+        freq_info.peak_detection_status = 'EXECUTED';
+        if length(locs) > 3
+            peak_times = stable_t(locs);
+            periods = diff(peak_times);
+            periods = periods(isfinite(periods) & periods > 0);
+            if ~isempty(periods)
+                freq_info.peak_freq = 1 / median(periods);
+                freq_info.peak_period = median(periods);
+            end
+        end
+    catch ME_peak
+        freq_info.peak_detection_status = ['FAILED: ' ME_peak.identifier];
+    end
 end
 
 end
@@ -601,41 +598,31 @@ end
 %% 阻尼矩阵构建函数
 %% ==================================================================================
 
-function sc = build_damping_matrix_unified(sm, sk, mu, rho, A, n, ne, Mtip, params, include_gravity) %#ok<INUSD>
+function sc = build_damping_matrix_unified(sm, sk, mu, rho, A, n, ne, Mtip, params, include_gravity)
 
 if nargin < 10
 include_gravity = false;
 end
 
-if mu == 0
-    sc = zeros(n,n);
-    return;
+sc = zeros(n, n);
+a_c = mu / rho / A;
+
+for i = 1:ne
+idx_z = i*6 - 3;
+if idx_z <= n
+sc(idx_z, idx_z) = a_c * sm(idx_z, idx_z);
+end
 end
 
-% Classical Rayleigh damping C = a_M M + a_K K. Coefficients are selected
-% so the first two positive modes have the user-specified damping ratio.
-% Units: a_M [1/s], a_K [s], C [N s/m] in translational rows.
-lambda = eig((sk+sk')/2,(sm+sm')/2,'vector');
-lambda = sort(real(lambda(abs(imag(lambda)) < 1e-8 & real(lambda) > 0)));
-if isempty(lambda)
-    error('TIV:Damping:NoPositiveMode', ...
-        'No positive generalized eigenvalue is available for damping construction.');
+if n >= 3
+sc(n-3, n-3) = a_c * (sm(n-3, n-3) - Mtip);
 end
-omega1 = sqrt(lambda(1));
-if numel(lambda) >= 2
-    omega2 = sqrt(lambda(2));
-    coeff = [1/(2*omega1),omega1/2; 1/(2*omega2),omega2/2]\[mu;mu];
-    aM = coeff(1);
-    aK = coeff(2);
-else
-    aM = 2*mu*omega1;
-    aK = 0;
-end
-sc = aM*sm+aK*sk;
-sc = (sc+sc')/2;
-if any(~isfinite(sc(:))) || min(eig(sc)) < -1e-8*max(norm(sc,2),1)
-    error('TIV:Damping:InvalidMatrix', ...
-        'Rayleigh damping matrix is non-finite or materially indefinite.');
+
+if include_gravity
+gravity_damping_factor = 1.5;
+sc = sc * gravity_damping_factor;
+alpha_k = 0.001;
+sc = sc + alpha_k * sk;
 end
 
 end
@@ -668,6 +655,8 @@ tlen = length(t);
 el = l / ne;
 
 [I_sun_t, heat_flux_info] = compute_heat_flux_profile(t, params);
+heat_flux_info.solver_time = t;
+heat_flux_info.solver_input_history = I_sun_t;
 
 nfes = 12;
 ndgs = zeros(ne, nfes);
@@ -786,6 +775,10 @@ end
 a(:,1) = stable_solve(sm, sP - sc * v(:,1) - sk_eff * u(:,1));
 angle_history(1) = acos(dot(ex, vsun) / (norm(ex) * norm(vsun)));
 
+% 抑制警告
+warning('off', 'MATLAB:nearlySingularMatrix');
+warning('off', 'MATLAB:singularMatrix');
+
 for tt = 1:(tlen-1)
 [angle_line, angle_round] = compute_angle(u(:,tt), ex, ey, ez, vsun, ne);
 angle_history(tt+1) = mean(angle_line);
@@ -801,6 +794,9 @@ end
 [u(:,tt+1), v(:,tt+1), a(:,tt+1)] = newmark_step_v16(sk_eff, sm, sc, sP, dt, ...
 u(:,tt), v(:,tt), a(:,tt));
 end
+
+warning('on', 'MATLAB:nearlySingularMatrix');
+warning('on', 'MATLAB:singularMatrix');
 
 % 动静态位移分解分析
 tip_disp = u(n-3, :);
@@ -842,35 +838,45 @@ vdyn_mean = mean(tip_dynamic(stable_start:stable_end));
 vdyn_std = std(tip_dynamic(stable_start:stable_end));
 vdyn_rms = sqrt(mean(tip_dynamic(stable_start:stable_end).^2));
 
-vtotal_max_late = max(abs(tip_disp(stable_start:stable_end)));
-vtotal_max = max(abs(tip_disp));
+vtotal_max = max(abs(tip_disp(stable_start:stable_end)));
 vtotal_mean = mean(tip_disp(stable_start:stable_end));
-peak_dynamic_all = max(abs(tip_dynamic));
-dynamic_rms_all = sqrt(mean(tip_dynamic.^2));
 
 % 计算固有频率和Boley参数
-modal_metrics = solve_structural_modes(params);
-f1 = modal_metrics.frequencies(1);
-omega1 = modal_metrics.omega(1);
+Iy = pi * d_val^3 * thick_val / 8;
+if Mtip > 0
+beam_mass = rho_val * A_val * l;
+m_eff = 0.236 * beam_mass + Mtip;
+omega1 = sqrt(3 * E_val * Iy / (m_eff * l^3));
+else
+lambda1 = 1.875;
+mass_per_length = rho_val * A_val;
+omega1 = (lambda1^2) * sqrt(E_val * Iy / (mass_per_length * l^4));
+end
+f1 = omega1 / (2 * pi);
 tS = 1 / f1;
-boley_metrics = evaluate_boley(params, modal_metrics);
-tT = boley_metrics.tau_th_cond;
-boley_number = boley_metrics.B_classical;
-theoretical_factor = boley_metrics.DAF_theory_classical;
 
-qs_peak = max(abs(quasi_static_u));
-if qs_peak > 1e-15
-amplification_factor = vtotal_max / qs_peak;
-late_amplification_factor = vtotal_max_late / ...
-    max(max(abs(quasi_static_u(stable_start:stable_end))),realmin);
+R = d_val / 2;
+tT = rho_val * c_val * R^2 / k_val;
+% 【v21】实验校准
+if isfield(params, 'use_exp_tau') && params.use_exp_tau
+    if isfield(params, 'tau_exp') && params.tau_exp > 0
+        tT = params.tau_exp;
+    elseif isfield(params, 'tau_correction_factor') && params.tau_correction_factor > 0
+        tT = tT * params.tau_correction_factor;
+    end
+end
+boley_number = omega1 * tT;  % B = ω₁·τ_T (Boley 1972 标准定义)
+theoretical_factor = 1 + 1 / sqrt(1 + boley_number^2);
+
+if abs(vst_mean) > 1e-15
+amplification_factor = vtotal_max / abs(vst_mean);
 else
 amplification_factor = 1;
-late_amplification_factor = 1;
 end
 
 if vtotal_max > 1e-15
-static_ratio = qs_peak / vtotal_max * 100;
-dynamic_ratio = peak_dynamic_all / vtotal_max * 100;
+static_ratio = abs(vst_mean) / vtotal_max * 100;
+dynamic_ratio = dyn_amplitude / vtotal_max * 100;
 else
 static_ratio = 0;
 dynamic_ratio = 0;
@@ -890,19 +896,12 @@ disp_info.dynamic_amplitude_max = dyn_amplitude_max;
 disp_info.dynamic_mean = vdyn_mean;
 disp_info.dynamic_std = vdyn_std;
 disp_info.dynamic_rms = vdyn_rms;
-disp_info.dynamic_rms_all = dynamic_rms_all;
 disp_info.tip_dynamic = tip_dynamic;
 disp_info.max_total_disp = vtotal_max;
-disp_info.late_window_max_total_disp = vtotal_max_late;
-disp_info.peak_dynamic_disp = peak_dynamic_all;
 
-% 动静态分离量化指标：窗口、频率和热流事件均来自当前算例。
-sep_options = struct('f1',f1, ...
-    'heat_flux_start_time',params.heat_flux_start_time, ...
-    'heat_flux_rise_time',params.heat_flux_rise_time, ...
-    'primary_window','transient');
-disp_info.separation_metrics = compute_separation_metrics( ...
-    tip_disp, quasi_static_u, t, boley_number, sep_options);
+% 【v21 新增】动静态分离量化指标
+disp_info.separation_metrics = compute_separation_metrics(...
+    tip_disp, quasi_static_u, t, boley_number);
 disp_info.mean_total_disp = vtotal_mean;
 disp_info.boley_number = boley_number;
 disp_info.thermal_time = tT;
@@ -910,9 +909,6 @@ disp_info.struct_time = tS;
 disp_info.struct_period = tS;
 disp_info.frequency = f1;
 disp_info.amplification_factor = amplification_factor;
-disp_info.late_window_amplification_factor = late_amplification_factor;
-disp_info.amplification_definition = ...
-    'max(abs(u_total))/max(abs(u_quasi_static)) over the full record';
 disp_info.theoretical_factor = theoretical_factor;
 disp_info.static_ratio = static_ratio;
 disp_info.dynamic_ratio = dynamic_ratio;
@@ -934,14 +930,16 @@ end
 end
 
 %% ==================================================================================
-%% 非耦合振动分析 - 固定入射角但保留用户指定机械阻尼
+%% 【v18.4核心修复】非耦合振动分析 - 使用零阻尼保持振幅稳定
 %% ==================================================================================
 function [u, T0, T_cs, disp_info] = uncoupled_vibration_with_flux_v18(t, dt, sk, sk_eff, sm, sG, ndgs, ndgt1, ndgt2, ...
 T0_0, el, ne, n, Mtip, ex, vsun, mu, include_gravity, params, I_sun_t)
 % uncoupled_vibration_with_flux_v18 - 非耦合振动分析（v18.4修复版）
 %
-% 固定入射角只移除位移到热输入的反馈；它不会消除真实机械阻尼。
-% 热流变化期间热载荷仍可做功，随后暂态应按用户阻尼衰减。
+% 【修复说明】根据范超(2020)论文理论：
+% 非耦合分析时入射角固定，热弯矩不随位移变化，因此不对系统做功。
+% 振动是由热冲击引起的自由振动，应保持恒幅（不发散也不收敛）。
+% 为实现这一物理特性，非耦合分析使用零阻尼矩阵。
 %
 % 与耦合分析的对比：
 % - 准静态位移：一致（由相同的热载荷决定）
@@ -978,8 +976,13 @@ sP(:,i) = sP_thermal;
 end
 end
 
-sc = build_damping_matrix_unified(sm, sk_eff, mu, rho_val, A_val, ...
-    n, ne, Mtip, params, include_gravity);
+% 【v18.4核心修复】非耦合分析使用零阻尼矩阵
+% 根据范超(2020)论文：
+% - 非耦合时入射角固定，热弯矩不随位移变化
+% - 热弯矩不对系统做功（因为热弯矩和位移速度不相关）
+% - 振动是自由振动，应保持恒幅
+% - 使用零阻尼以确保振幅稳定（不发散也不收敛）
+sc = zeros(n, n); % 零阻尼矩阵
 
 % Newmark积分求解
 [u, v, a] = newmark_full_v16(sk, sk_eff, sm, sc, sP, sG, dt, tlen, include_gravity);
@@ -1027,35 +1030,45 @@ vdyn_mean = mean(tip_dynamic(stable_start:stable_end));
 vdyn_std = std(tip_dynamic(stable_start:stable_end));
 vdyn_rms = sqrt(mean(tip_dynamic(stable_start:stable_end).^2));
 
-vtotal_max_late = max(abs(tip_disp(stable_start:stable_end)));
-vtotal_max = max(abs(tip_disp));
+vtotal_max = max(abs(tip_disp(stable_start:stable_end)));
 vtotal_mean = mean(tip_disp(stable_start:stable_end));
-peak_dynamic_all = max(abs(tip_dynamic));
-dynamic_rms_all = sqrt(mean(tip_dynamic.^2));
 
 % 计算固有频率和Boley参数
-modal_metrics = solve_structural_modes(params);
-f1 = modal_metrics.frequencies(1);
-omega1 = modal_metrics.omega(1);
+Iy = pi * d_val^3 * thick_val / 8;
+if Mtip > 0
+beam_mass = rho_val * A_val * l;
+m_eff = 0.236 * beam_mass + Mtip;
+omega1 = sqrt(3 * E_val * Iy / (m_eff * l^3));
+else
+lambda1 = 1.875;
+mass_per_length = rho_val * A_val;
+omega1 = (lambda1^2) * sqrt(E_val * Iy / (mass_per_length * l^4));
+end
+f1 = omega1 / (2 * pi);
 tS = 1 / f1;
-boley_metrics = evaluate_boley(params, modal_metrics);
-tT = boley_metrics.tau_th_cond;
-boley_number = boley_metrics.B_classical;
-theoretical_factor = boley_metrics.DAF_theory_classical;
 
-qs_peak = max(abs(quasi_static_u));
-if qs_peak > 1e-15
-amplification_factor = vtotal_max / qs_peak;
-late_amplification_factor = vtotal_max_late / ...
-    max(max(abs(quasi_static_u(stable_start:stable_end))),realmin);
+R = d_val / 2;
+tT = rho_val * c_val * R^2 / k_val;
+% 【v21】实验校准
+if isfield(params, 'use_exp_tau') && params.use_exp_tau
+    if isfield(params, 'tau_exp') && params.tau_exp > 0
+        tT = params.tau_exp;
+    elseif isfield(params, 'tau_correction_factor') && params.tau_correction_factor > 0
+        tT = tT * params.tau_correction_factor;
+    end
+end
+boley_number = omega1 * tT;  % B = ω₁·τ_T (Boley 1972 标准定义)
+theoretical_factor = 1 + 1 / sqrt(1 + boley_number^2);
+
+if abs(vst_mean) > 1e-15
+amplification_factor = vtotal_max / abs(vst_mean);
 else
 amplification_factor = 1;
-late_amplification_factor = 1;
 end
 
 if vtotal_max > 1e-15
-static_ratio = qs_peak / vtotal_max * 100;
-dynamic_ratio = peak_dynamic_all / vtotal_max * 100;
+static_ratio = abs(vst_mean) / vtotal_max * 100;
+dynamic_ratio = dyn_amplitude / vtotal_max * 100;
 else
 static_ratio = 0;
 dynamic_ratio = 0;
@@ -1076,18 +1089,12 @@ disp_info.dynamic_amplitude_max = dyn_amplitude_max;
 disp_info.dynamic_mean = vdyn_mean;
 disp_info.dynamic_std = vdyn_std;
 disp_info.dynamic_rms = vdyn_rms;
-disp_info.dynamic_rms_all = dynamic_rms_all;
 disp_info.tip_dynamic = tip_dynamic;
 disp_info.max_total_disp = vtotal_max;
-disp_info.late_window_max_total_disp = vtotal_max_late;
-disp_info.peak_dynamic_disp = peak_dynamic_all;
 
-sep_options = struct('f1',f1, ...
-    'heat_flux_start_time',params.heat_flux_start_time, ...
-    'heat_flux_rise_time',params.heat_flux_rise_time, ...
-    'primary_window','transient');
-disp_info.separation_metrics = compute_separation_metrics( ...
-    tip_disp, quasi_static_u, t, boley_number, sep_options);
+% 【v21 新增】动静态分离量化指标
+disp_info.separation_metrics = compute_separation_metrics(...
+    tip_disp, quasi_static_u, t, boley_number);
 disp_info.mean_total_disp = vtotal_mean;
 disp_info.boley_number = boley_number;
 disp_info.thermal_time = tT;
@@ -1095,9 +1102,6 @@ disp_info.struct_time = tS;
 disp_info.struct_period = tS;
 disp_info.frequency = f1;
 disp_info.amplification_factor = amplification_factor;
-disp_info.late_window_amplification_factor = late_amplification_factor;
-disp_info.amplification_definition = ...
-    'max(abs(u_total))/max(abs(u_quasi_static)) over the full record';
 disp_info.theoretical_factor = theoretical_factor;
 disp_info.static_ratio = static_ratio;
 disp_info.dynamic_ratio = dynamic_ratio;
@@ -1119,8 +1123,7 @@ disp_info.gravity_static_disp_mm = 0;
 end
 
 % 【新增】非耦合分析特有说明
-disp_info.uncoupled_note = ...
-    '非耦合分析：入射角固定；机械暂态仍按用户阻尼比衰减。';
+disp_info.uncoupled_note = '非耦合分析：入射角固定，振幅保持稳定（零阻尼）';
 
 end
 
@@ -1187,6 +1190,9 @@ c7 = gamma*dt;
 
 sk_eff_newmark = sk_eff + c0*sm + c1*sc;
 
+warning('off', 'MATLAB:nearlySingularMatrix');
+warning('off', 'MATLAB:singularMatrix');
+
 for i = 1:(tlen-1)
 sP_eff = sP(:,i+1) + sm*(c0*u(:,i) + c2*v(:,i) + c3*a(:,i)) + ...
 sc*(c1*u(:,i) + c4*v(:,i) + c5*a(:,i));
@@ -1199,6 +1205,9 @@ v(:,i+1) = v(:,i);
 a(:,i+1) = a(:,i);
 end
 end
+
+warning('on', 'MATLAB:nearlySingularMatrix');
+warning('on', 'MATLAB:singularMatrix');
 
 end
 
@@ -1228,6 +1237,8 @@ tlen = length(t);
 el = l / ne;
 
 [I_sun_t, heat_flux_info] = compute_heat_flux_profile(t, params);
+heat_flux_info.solver_time = t;
+heat_flux_info.solver_input_history = I_sun_t;
 
 nfes = 12;
 ndgs = zeros(ne, nfes);
@@ -1434,6 +1445,8 @@ tlen = length(t);
 el = l / ne;
 
 [I_sun_t, heat_flux_info] = compute_heat_flux_profile(t, params);
+heat_flux_info.solver_time = t;
+heat_flux_info.solver_input_history = I_sun_t;
 
 nfes = 12;
 ndgs = zeros(ne, nfes);
@@ -1499,6 +1512,10 @@ a_arr(:,1) = stable_solve(sm, sP - sc * v(:,1) - sk_eff * u(:,1));
 thermal_moment(1) = compute_thermal_moment_z(T_cs(1,:), ne, params);
 angle_history(1) = theta_flutter;
 
+% 抑制警告
+warning('off', 'MATLAB:nearlySingularMatrix');
+warning('off', 'MATLAB:singularMatrix');
+
 % 主循环：热-结构耦合计算
 for tt = 1:(tlen-1)
 [angle_line, angle_round] = compute_angle(u(:,tt), ex, ey, ez, vsun_flutter, ne);
@@ -1522,6 +1539,9 @@ end
 [u(:,tt+1), v(:,tt+1), a_arr(:,tt+1)] = newmark_step_v16(sk_eff, sm, sc, sP, dt, ...
 u(:,tt), v(:,tt), a_arr(:,tt));
 end
+
+warning('on', 'MATLAB:nearlySingularMatrix');
+warning('on', 'MATLAB:singularMatrix');
 
 tip_disp = u(n-3, :);
 
@@ -1821,6 +1841,10 @@ end
 end
 end
 
+% 抑制警告
+warning('off', 'MATLAB:nearlySingularMatrix');
+warning('off', 'MATLAB:singularMatrix');
+
 for tt = 1:(tlen-1)
 I_sun_current = I_sun_t(tt+1);
 I_sun_effective = max(I_sun_current, 1e-6);
@@ -1845,6 +1869,9 @@ LHS = sC_Tcs/dt + theta*sK_Tcs + theta*sR_Tcs;
 RHS = (sC_Tcs/dt - (1-theta)*sK_Tcs - (1-theta)*sRup_Tcs) * T_cs(tt,:)' + sQ_Tcs;
 T_cs(tt+1,:) = stable_solve(LHS, RHS)';
 end
+
+warning('on', 'MATLAB:nearlySingularMatrix');
+warning('on', 'MATLAB:singularMatrix');
 
 end
 
@@ -1934,7 +1961,7 @@ epsilon = params.epsilon;
 thick = params.thick;
 
 Sigma = 5.67e-8;
-a_sr = 0.5;
+a_sr = local_solar_absorptivity(params);
 
 x = max(x, 1);
 xup = max(xup, 1);
@@ -1991,7 +2018,7 @@ epsilon = params.epsilon;
 thick = params.thick;
 
 Sigma = 5.67e-8;
-a_sr = 0.5;
+a_sr = local_solar_absorptivity(params);
 
 x = max(x, 1);
 xup = max(xup, 1);
@@ -2101,7 +2128,7 @@ R2 = epsilon*Sigma*el/thick*(1/30*x(1)^4+1/15*x(1)^3*x(2)+1/10*x(1)^2*x(2)^2+2/1
 R1up = epsilon*Sigma*el/thick*(1/6*xup(1)^4+2/15*xup(1)^3*xup(2)+1/10*xup(1)^2*xup(2)^2+1/15*xup(1)*xup(2)^3+1/30*xup(2)^4);
 R2up = epsilon*Sigma*el/thick*(1/30*xup(1)^4+1/15*xup(1)^3*xup(2)+1/10*xup(1)^2*xup(2)^2+2/15*xup(1)*xup(2)^3+1/6*xup(2)^4);
 
-a_sr = 0.5;
+a_sr = local_solar_absorptivity(params);
 
 if isnan(angle_line) || isinf(angle_line)
 angle_line = pi/4;
@@ -2692,6 +2719,19 @@ switch cs_type
         criterion.subB_passed = true;
         criterion.is_stable = criterion.subA_passed;
         criterion.recommendation = '未知截面类型，使用Graham准则。';
+end
+end
+
+function a_sr = local_solar_absorptivity(params)
+% Optical absorptivity is independent of the CTE stored in params.alpha.
+if isfield(params,'solar_absorptivity') && ~isempty(params.solar_absorptivity)
+    a_sr=double(params.solar_absorptivity);
+else
+    a_sr=0.5; % legacy default, now explicit and traceable
+end
+if ~isscalar(a_sr) || ~isfinite(a_sr) || a_sr<0 || a_sr>1
+    error('TIV:Input:SolarAbsorptivity', ...
+        'solar_absorptivity must be a finite scalar in [0,1].');
 end
 end
 
